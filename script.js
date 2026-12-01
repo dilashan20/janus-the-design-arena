@@ -1,883 +1,451 @@
-
-/* =====================================================
+/* =========================================================
    JANUS — THE DESIGN ARENA
-   FRONTEND JAVASCRIPT — VERSION 3.0
-   ===================================================== */
+   FRONTEND V4.0 — RESUMABLE FILE UPLOAD
+   ========================================================= */
 
 const JANUS_BACKEND_URL =
   'https://script.google.com/macros/s/AKfycbzx5smDAE3g9o72FCa42xCDed73omazcSrH_1DJlw9D0-mOGmmsruOcC5kwo5CpcFrlvA/exec';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const CHUNK_SIZE = 1024 * 1024;
+const REQUEST_TIMEOUT = 120000;
 
-const ALLOWED_FILE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf'
-];
+const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'psd', 'ai'];
 
-const JANUS_TIMEOUT = 90000;
+const MIME_TYPES = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  pdf: 'application/pdf',
+  psd: 'image/vnd.adobe.photoshop',
+  ai: 'application/postscript'
+};
 
-
-/* =====================================================
-   STEP 01 — PRELOADER
-   ===================================================== */
-
+/* PRELOADER */
 const preloader = document.getElementById('preloader');
-
 window.addEventListener('load', () => {
-  setTimeout(() => {
-    preloader?.classList.add('done');
-  }, 450);
+  setTimeout(() => preloader?.classList.add('done'), 450);
 });
 
-
-/* =====================================================
-   STEP 02 — MOBILE NAVIGATION
-   ===================================================== */
-
+/* MOBILE NAVIGATION */
 const menuToggle = document.getElementById('menuToggle');
 const mainNav = document.getElementById('mainNav');
 
 menuToggle?.addEventListener('click', () => {
-
   if (!mainNav) return;
-
   const open = mainNav.classList.toggle('open');
-
-  menuToggle.setAttribute(
-    'aria-expanded',
-    String(open)
-  );
-
+  menuToggle.setAttribute('aria-expanded', String(open));
 });
 
 mainNav?.querySelectorAll('a').forEach(link => {
-
   link.addEventListener('click', () => {
-
     mainNav.classList.remove('open');
-
-    menuToggle?.setAttribute(
-      'aria-expanded',
-      'false'
-    );
-
+    menuToggle?.setAttribute('aria-expanded', 'false');
   });
-
 });
 
-
-/* =====================================================
-   STEP 03 — FORM ELEMENTS
-   ===================================================== */
-
+/* FORM ELEMENTS */
 const entryForm = document.getElementById('entryForm');
 const fileInput = document.getElementById('designFile');
 const fileName = document.getElementById('fileName');
 const formFeedback = document.getElementById('formFeedback');
-
 let submissionPending = false;
-let submissionTimeout = null;
-let currentRequestId = null;
-let temporaryBackendForm = null;
 
-
-/* =====================================================
-   STEP 04 — SUCCESS POPUP DESIGN
-   ===================================================== */
-
-function installJanusPopupStyles() {
-
-  if (document.getElementById('janusPopupStyles')) {
-    return;
+function showJanusMessage(message) {
+  if (!formFeedback) return;
+  formFeedback.textContent = message;
+  if (message) {
+    formFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-
-  const style = document.createElement('style');
-
-  style.id = 'janusPopupStyles';
-
-  style.textContent = `
-    #janusSuccessOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    #janusSuccessOverlay.active {
-      display: flex;
-      animation: janusFadeIn .3s ease forwards;
-    }
-
-    .janus-success-card {
-      position: relative;
-      width: 100%;
-      max-width: 460px;
-      padding: 38px 28px;
-      text-align: center;
-      background:
-        radial-gradient(
-          circle at top,
-          rgba(190, 151, 65, .15),
-          transparent 55%
-        ),
-        #101014;
-      border: 1px solid #9D7B35;
-      border-radius: 18px;
-      box-shadow: 0 25px 90px rgba(0,0,0,.7);
-      animation: janusPopupIn .45s ease forwards;
-    }
-
-    .janus-success-icon {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #D5B15B;
-      border-radius: 50%;
-      color: #E6C879;
-      font-size: 38px;
-      box-shadow: 0 0 30px rgba(213,177,91,.2);
-    }
-
-    .janus-success-title {
-      margin: 0 0 12px;
-      color: #E5C778;
-      font-family: inherit;
-      font-size: clamp(22px, 5vw, 30px);
-      font-weight: 800;
-      letter-spacing: 1.5px;
-    }
-
-    .janus-success-description {
-      margin: 0 0 28px;
-      color: #C6C2B8;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .janus-id-label {
-      margin-bottom: 10px;
-      color: #C7A75A;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-
-    .janus-id-box {
-      padding: 17px 12px;
-      margin-bottom: 16px;
-      overflow-wrap: anywhere;
-      color: #F2D58C;
-      background: #24221D;
-      border: 1px solid rgba(213,177,91,.35);
-      border-radius: 9px;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-
-    .janus-copy-button {
-      width: 100%;
-      padding: 16px;
-      border: 0;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #E4C16B, #A77D2F);
-      color: #17130B;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-
-    .janus-copy-button:hover {
-      filter: brightness(1.12);
-      transform: translateY(-2px);
-    }
-
-    .janus-copy-button:disabled {
-      opacity: .7;
-      cursor: default;
-    }
-
-    .janus-save-note {
-      margin-top: 18px;
-      color: #AAA59A;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .janus-close-button {
-      position: absolute;
-      top: 12px;
-      right: 15px;
-      width: 36px;
-      height: 36px;
-      border: 0;
-      background: transparent;
-      color: #B9B2A2;
-      font-size: 26px;
-      cursor: pointer;
-    }
-
-    .janus-close-button:hover {
-      color: #E5C778;
-    }
-
-    @keyframes janusFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes janusPopupIn {
-      from {
-        opacity: 0;
-        transform: translateY(25px) scale(.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @media(max-width:480px) {
-      .janus-success-card {
-        padding: 34px 20px;
-      }
-
-      .janus-id-box {
-        font-size: 14px;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
 }
 
-
-/* =====================================================
-   STEP 05 — CREATE SUCCESS POPUP
-   ===================================================== */
-
-function createJanusSuccessPopup() {
-
-  if (document.getElementById('janusSuccessOverlay')) {
-    return;
-  }
-
-  installJanusPopupStyles();
-
-  const overlay = document.createElement('div');
-
-  overlay.id = 'janusSuccessOverlay';
-
-  overlay.innerHTML = `
-    <div
-      class="janus-success-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="janusSuccessTitle"
-    >
-
-      <button
-        type="button"
-        class="janus-close-button"
-        id="janusClosePopup"
-        aria-label="Close"
-      >&times;</button>
-
-      <div class="janus-success-icon">✓</div>
-
-      <h2
-        class="janus-success-title"
-        id="janusSuccessTitle"
-      >
-        APPLICATION RECEIVED!
-      </h2>
-
-      <p class="janus-success-description">
-        Welcome to JANUS — THE DESIGN ARENA.
-        Your application has been successfully submitted.
-      </p>
-
-      <div class="janus-id-label">
-        YOUR REGISTRATION ID
-      </div>
-
-      <div
-        class="janus-id-box"
-        id="janusRegistrationId"
-      ></div>
-
-      <button
-        type="button"
-        class="janus-copy-button"
-        id="janusCopyId"
-      >
-        COPY REGISTRATION ID
-      </button>
-
-      <p
-        class="janus-save-note"
-        id="janusCopyNote"
-      >
-        Please save your Registration ID for future reference.
-      </p>
-
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  document.getElementById('janusClosePopup')
-    ?.addEventListener('click', closeJanusSuccessPopup);
-
-  document.getElementById('janusCopyId')
-    ?.addEventListener('click', copyJanusRegistrationId);
-
-  overlay.addEventListener('click', event => {
-
-    if (event.target === overlay) {
-      closeJanusSuccessPopup();
-    }
-
-  });
-
+function getFileExtension(file) {
+  return file.name.split('.').pop().toLowerCase();
 }
 
+function validateDesignFile(file) {
+  if (!file) throw new Error('Please select your design file.');
 
-/* =====================================================
-   STEP 06 — SHOW SUCCESS POPUP
-   ===================================================== */
-
-function showJanusSuccessPopup(registrationId) {
-
-  if (!registrationId) {
-    showJanusError(
-      'The server did not return a Registration ID. Please contact JANUS support.'
-    );
-    return;
+  const extension = getFileExtension(file);
+  if (!ALLOWED_EXTENSIONS.includes(extension)) {
+    throw new Error('Supported formats: JPG, PNG, WEBP, PDF, PSD and AI.');
   }
 
-  createJanusSuccessPopup();
-
-  const overlay = document.getElementById(
-    'janusSuccessOverlay'
-  );
-
-  const idElement = document.getElementById(
-    'janusRegistrationId'
-  );
-
-  const copyNote = document.getElementById(
-    'janusCopyNote'
-  );
-
-  if (idElement) {
-    idElement.textContent = registrationId;
+  if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
+    throw new Error('Your design file must be 50 MB or smaller.');
   }
 
-  if (copyNote) {
-    copyNote.textContent =
-      'Please save your Registration ID for future reference.';
-  }
-
-  overlay?.classList.add('active');
-
-  document.body.style.overflow = 'hidden';
-
+  return extension;
 }
 
-
-function closeJanusSuccessPopup() {
-
-  const overlay = document.getElementById(
-    'janusSuccessOverlay'
-  );
-
-  overlay?.classList.remove('active');
-
-  document.body.style.overflow = '';
-
+function getFileMimeType(file) {
+  const extension = getFileExtension(file);
+  return MIME_TYPES[extension] || file.type || 'application/octet-stream';
 }
 
-
-/* =====================================================
-   STEP 07 — COPY REGISTRATION ID
-   ===================================================== */
-
-async function copyJanusRegistrationId() {
-
-  const idElement = document.getElementById(
-    'janusRegistrationId'
-  );
-
-  const copyButton = document.getElementById(
-    'janusCopyId'
-  );
-
-  const copyNote = document.getElementById(
-    'janusCopyNote'
-  );
-
-  const registrationId =
-    idElement?.textContent?.trim();
-
-  if (!registrationId) return;
-
-  try {
-
-    if (navigator.clipboard && window.isSecureContext) {
-
-      await navigator.clipboard.writeText(
-        registrationId
-      );
-
-    } else {
-
-      const temporaryInput =
-        document.createElement('textarea');
-
-      temporaryInput.value = registrationId;
-
-      temporaryInput.style.position = 'fixed';
-      temporaryInput.style.opacity = '0';
-
-      document.body.appendChild(temporaryInput);
-
-      temporaryInput.select();
-
-      const copied = document.execCommand('copy');
-
-      temporaryInput.remove();
-
-      if (!copied) {
-        throw new Error('Copy failed.');
-      }
-
-    }
-
-    if (copyButton) {
-      copyButton.textContent = 'COPIED SUCCESSFULLY ✓';
-      copyButton.disabled = true;
-    }
-
-    if (copyNote) {
-      copyNote.textContent =
-        'Your Registration ID has been copied successfully.';
-    }
-
-  } catch (error) {
-
-    if (copyNote) {
-      copyNote.textContent =
-        'Copy failed. Please select and copy your Registration ID manually.';
-    }
-
-  }
-
-}
-
-
-/* =====================================================
-   STEP 08 — ERROR MESSAGE
-   ===================================================== */
-
-function showJanusError(message) {
-
-  if (formFeedback) {
-    formFeedback.textContent = message;
-  }
-
-  formFeedback?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'nearest'
-  });
-
-}
-
-
-/* =====================================================
-   STEP 09 — FILE VALIDATION
-   ===================================================== */
-
+/* FILE SELECTION VALIDATION */
 fileInput?.addEventListener('change', () => {
-
   const file = fileInput.files?.[0];
 
   if (!file) {
-
-    if (fileName) {
-      fileName.textContent = 'NO FILE SELECTED';
-    }
-
-    return;
-  }
-
-  if (
-    !ALLOWED_FILE_TYPES.includes(file.type) ||
-    file.size > MAX_FILE_SIZE
-  ) {
-
-    fileInput.value = '';
-
-    if (fileName) {
-      fileName.textContent =
-        'INVALID FILE — USE JPG, PNG, WEBP OR PDF UNDER 5 MB';
-    }
-
-    showJanusError(
-      'Please select JPG, PNG, WEBP or PDF under 5 MB.'
-    );
-
-    return;
-  }
-
-  if (fileName) {
-    fileName.textContent = file.name;
-  }
-
-});
-
-
-/* =====================================================
-   STEP 10 — FILE TO BASE64
-   ===================================================== */
-
-function readFileAsBase64(file) {
-
-  return new Promise((resolve, reject) => {
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-
-      const result = String(reader.result || '');
-
-      const base64 = result.split(',')[1];
-
-      if (!base64) {
-        reject(
-          new Error('Unable to process design file.')
-        );
-        return;
-      }
-
-      resolve(base64);
-
-    };
-
-    reader.onerror = () => {
-
-      reject(
-        new Error('Unable to read the selected design file.')
-      );
-
-    };
-
-    reader.readAsDataURL(file);
-
-  });
-
-}
-
-
-/* =====================================================
-   STEP 11 — HIDDEN BACKEND IFRAME
-   ===================================================== */
-
-let janusFrame = document.getElementById(
-  'janusBackendFrame'
-);
-
-if (!janusFrame) {
-
-  janusFrame = document.createElement('iframe');
-
-  janusFrame.id = 'janusBackendFrame';
-  janusFrame.name = 'janusBackendFrame';
-  janusFrame.hidden = true;
-
-  document.body.appendChild(janusFrame);
-
-}
-
-
-/* =====================================================
-   STEP 12 — BACKEND RESPONSE HANDLER
-   ===================================================== */
-
-window.addEventListener('message', event => {
-
-  const message = event.data;
-
-  if (
-    !message ||
-    message.type !== 'JANUS_RESPONSE'
-  ) {
-    return;
-  }
-
-  // Match the unique ID of the active submission.
-  if (
-    !submissionPending ||
-    !currentRequestId ||
-    message.requestId !== currentRequestId
-  ) {
-    return;
-  }
-
-  const result = message.data;
-
-  submissionPending = false;
-
-  currentRequestId = null;
-
-  if (submissionTimeout) {
-    clearTimeout(submissionTimeout);
-    submissionTimeout = null;
-  }
-
-  if (temporaryBackendForm) {
-    temporaryBackendForm.remove();
-    temporaryBackendForm = null;
-  }
-
-  const submitButton = entryForm?.querySelector(
-    '[type="submit"]'
-  );
-
-  if (submitButton) {
-    submitButton.disabled = false;
-  }
-
-  if (result?.success) {
-
-    entryForm?.reset();
-
-    if (fileName) {
-      fileName.textContent = 'NO FILE SELECTED';
-    }
-
-    if (formFeedback) {
-      formFeedback.textContent =
-        'Application successfully received.';
-    }
-
-    showJanusSuccessPopup(
-      result.registrationId
-    );
-
-  } else {
-
-    showJanusError(
-      result?.message ||
-      'Application submission failed. Please try again.'
-    );
-
-  }
-
-});
-
-
-/* =====================================================
-   STEP 13 — APPLICATION SUBMISSION
-   ===================================================== */
-
-entryForm?.addEventListener('submit', async event => {
-
-  event.preventDefault();
-
-  if (!entryForm.reportValidity()) {
-    return;
-  }
-
-  if (submissionPending) {
-    return;
-  }
-
-  const submitButton = entryForm.querySelector(
-    '[type="submit"]'
-  );
-
-  const file = fileInput?.files?.[0];
-
-  if (!file) {
-
-    showJanusError(
-      'Please select your design file.'
-    );
-
-    return;
-  }
-
-  if (
-    !ALLOWED_FILE_TYPES.includes(file.type) ||
-    file.size > MAX_FILE_SIZE
-  ) {
-
-    showJanusError(
-      'Please upload JPG, PNG, WEBP or PDF under 5 MB.'
-    );
-
+    if (fileName) fileName.textContent = 'NO FILE SELECTED';
     return;
   }
 
   try {
-
-    if (submitButton) {
-      submitButton.disabled = true;
-    }
-
-    if (formFeedback) {
-      formFeedback.textContent =
-        'Preparing your application...';
-    }
-
-    const fileData = await readFileAsBase64(file);
-
-    const formData = new FormData(entryForm);
-
-    // Unique ID to match the backend response.
-    currentRequestId =
-      'JANUS-REQUEST-' +
-      Date.now() +
-      '-' +
-      Math.random().toString(36).slice(2, 12);
-
-    const payload = {
-
-      requestId: currentRequestId,
-
-      fullName: formData.get('fullName') || '',
-
-      email: formData.get('email') || '',
-
-      country: formData.get('country') || '',
-
-      ageRange: formData.get('ageRange') || '',
-
-      designerName: formData.get('designerName') || '',
-
-      portfolioLink: formData.get('portfolioLink') || '',
-
-      socialMediaLink: formData.get('socialMediaLink') || '',
-
-      category: formData.get('category') || '',
-
-      designTitle: formData.get('designTitle') || '',
-
-      description: formData.get('description') || '',
-
-      fileName: file.name,
-
-      mimeType: file.type,
-
-      fileData: fileData
-
-    };
-
-    const backendForm = document.createElement('form');
-
-    backendForm.method = 'POST';
-
-    backendForm.action = JANUS_BACKEND_URL;
-
-    backendForm.target = 'janusBackendFrame';
-
-    backendForm.style.display = 'none';
-
-    const payloadInput = document.createElement('input');
-
-    payloadInput.type = 'hidden';
-
-    payloadInput.name = 'payload';
-
-    payloadInput.value = JSON.stringify(payload);
-
-    backendForm.appendChild(payloadInput);
-
-    document.body.appendChild(backendForm);
-
-    temporaryBackendForm = backendForm;
-
-    submissionPending = true;
-
-    if (formFeedback) {
-      formFeedback.textContent =
-        'Submitting your application. Please wait...';
-    }
-
-    // Start timeout BEFORE sending.
-    submissionTimeout = setTimeout(() => {
-
-      if (!submissionPending) return;
-
-      submissionPending = false;
-
-      currentRequestId = null;
-
-      if (submitButton) {
-        submitButton.disabled = false;
-      }
-
-      showJanusError(
-        'The server response was not received. Your submission status is unknown. Check Google Sheets before trying again.'
-      );
-
-    }, JANUS_TIMEOUT);
-
-    backendForm.submit();
-
+    validateDesignFile(file);
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    if (fileName) fileName.textContent = file.name + ' — ' + sizeMB + ' MB';
+    showJanusMessage('');
   } catch (error) {
-
-    submissionPending = false;
-
-    currentRequestId = null;
-
-    if (submissionTimeout) {
-      clearTimeout(submissionTimeout);
-      submissionTimeout = null;
-    }
-
-    if (temporaryBackendForm) {
-      temporaryBackendForm.remove();
-      temporaryBackendForm = null;
-    }
-
-    const submitButton = entryForm.querySelector(
-      '[type="submit"]'
-    );
-
-    if (submitButton) {
-      submitButton.disabled = false;
-    }
-
-    showJanusError(
-      error.message ||
-      'Something went wrong. Please try again.'
-    );
-
+    fileInput.value = '';
+    if (fileName) fileName.textContent = 'INVALID FILE';
+    showJanusMessage(error.message);
   }
-
 });
 
+/* HIDDEN BACKEND IFRAME */
+let janusFrame = document.getElementById('janusBackendFrame');
+if (!janusFrame) {
+  janusFrame = document.createElement('iframe');
+  janusFrame.id = 'janusBackendFrame';
+  janusFrame.name = 'janusBackendFrame';
+  janusFrame.hidden = true;
+  document.body.appendChild(janusFrame);
+}
 
-/* =====================================================
-   JANUS FRONTEND INITIALIZED
-   ===================================================== */
+/* SEND ONE REQUEST TO APPS SCRIPT */
+function sendJanusRequest(payload) {
+  return new Promise((resolve, reject) => {
+    const requestId =
+      'JANUS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
 
-console.log(
-  'JANUS — THE DESIGN ARENA V3.0 initialized.'
-);
+    payload.requestId = requestId;
+
+    let finished = false;
+    const backendForm = document.createElement('form');
+
+    const cleanup = () => {
+      window.removeEventListener('message', onMessage);
+      clearTimeout(timeout);
+      backendForm.remove();
+    };
+
+    const finish = (callback, value) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      callback(value);
+    };
+
+    const onMessage = event => {
+      const message = event.data;
+      if (
+        !message ||
+        message.type !== 'JANUS_RESPONSE' ||
+        message.requestId !== requestId
+      ) return;
+
+      const result = message.data || {};
+      if (result.success) finish(resolve, result);
+      else finish(reject, new Error(result.message || 'Backend request failed.'));
+    };
+
+    const timeout = setTimeout(() => {
+      finish(reject, new Error('The server response timed out. Please retry after checking your application status.')); 
+    }, REQUEST_TIMEOUT);
+
+    window.addEventListener('message', onMessage);
+
+    backendForm.method = 'POST';
+    backendForm.action = JANUS_BACKEND_URL;
+    backendForm.target = 'janusBackendFrame';
+    backendForm.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'payload';
+    input.value = JSON.stringify(payload);
+
+    backendForm.appendChild(input);
+    document.body.appendChild(backendForm);
+
+    try {
+      backendForm.submit();
+    } catch (error) {
+      finish(reject, error);
+    }
+  });
+}
+
+/* CONVERT ONE SMALL CHUNK TO BASE64 */
+async function chunkToBase64(blob) {
+  const buffer = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const blockSize = 0x8000;
+
+  for (let i = 0; i < bytes.length; i += blockSize) {
+    const block = bytes.subarray(i, Math.min(i + blockSize, bytes.length));
+    binary += String.fromCharCode(...block);
+  }
+
+  return btoa(binary);
+}
+
+/* COLLECT APPLICATION DETAILS */
+function collectApplication(file) {
+  const formData = new FormData(entryForm);
+
+  return {
+    fullName: formData.get('fullName') || '',
+    email: formData.get('email') || '',
+    country: formData.get('country') || '',
+    ageRange: formData.get('ageRange') || '',
+    designerName: formData.get('designerName') || '',
+    portfolioLink: formData.get('portfolioLink') || '',
+    socialMediaLink: formData.get('socialMediaLink') || '',
+    category: formData.get('category') || '',
+    designTitle: formData.get('designTitle') || '',
+    description: formData.get('description') || '',
+    fileName: file.name,
+    mimeType: getFileMimeType(file),
+    fileSize: file.size
+  };
+}
+
+/* RESUMABLE UPLOAD */
+async function uploadDesignFile(file, application) {
+  const uploadId =
+    'UPLOAD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
+
+  showJanusMessage('Preparing your application and upload session...');
+
+  const started = await sendJanusRequest({
+    action: 'start',
+    uploadId,
+    application
+  });
+
+  const chunkSize = Number(started.chunkSize) || CHUNK_SIZE;
+  let offset = 0;
+  let recoveryAttempts = 0;
+
+  while (offset < file.size) {
+    const end = Math.min(offset + chunkSize, file.size);
+    const chunk = file.slice(offset, end);
+    const chunkData = await chunkToBase64(chunk);
+
+    const progress = Math.min(99, Math.round((offset / file.size) * 100));
+    showJanusMessage('Uploading your design... ' + progress + '%');
+
+    try {
+      const result = await sendJanusRequest({
+        action: 'chunk',
+        uploadId,
+        start: offset,
+        end,
+        chunkData
+      });
+
+      recoveryAttempts = 0;
+
+      if (result.complete) return result;
+      offset = Number(result.nextOffset);
+
+      if (!Number.isFinite(offset) || offset < end || offset > file.size) {
+        throw new Error('The server returned an invalid upload position.');
+      }
+    } catch (uploadError) {
+      recoveryAttempts++;
+
+      if (recoveryAttempts > 4) {
+        throw new Error(
+          'Upload connection failed repeatedly. Please check your internet connection and try again.'
+        );
+      }
+
+      showJanusMessage('Checking upload progress and reconnecting...');
+
+      const status = await sendJanusRequest({
+        action: 'status',
+        uploadId
+      });
+
+      if (status.complete) return status;
+
+      const serverOffset = Number(status.nextOffset);
+      if (
+        !Number.isFinite(serverOffset) ||
+        serverOffset < 0 ||
+        serverOffset > file.size
+      ) {
+        throw new Error('The upload progress could not be verified.');
+      }
+
+      offset = serverOffset;
+    }
+  }
+
+  /* Ask Drive to confirm final status if final chunk response was delayed. */
+  const finalStatus = await sendJanusRequest({
+    action: 'status',
+    uploadId
+  });
+
+  if (finalStatus.complete) return finalStatus;
+  throw new Error('The upload has not been confirmed as complete.');
+}
+
+/* SUCCESS POPUP */
+function createJanusSuccessPopup(registrationId) {
+  document.getElementById('janusSuccessOverlay')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'janusSuccessOverlay';
+
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '999999',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '20px',
+    background: 'rgba(0,0,0,.90)',
+    backdropFilter: 'blur(10px)'
+  });
+
+  const card = document.createElement('div');
+  Object.assign(card.style, {
+    width: '100%',
+    maxWidth: '460px',
+    padding: '38px 28px',
+    textAlign: 'center',
+    color: '#E5C778',
+    background: '#101014',
+    border: '1px solid #9D7B35',
+    borderRadius: '18px',
+    boxShadow: '0 25px 90px rgba(0,0,0,.7)'
+  });
+
+  const title = document.createElement('h2');
+  title.textContent = 'APPLICATION RECEIVED!';
+  title.style.letterSpacing = '1px';
+
+  const description = document.createElement('p');
+  description.textContent =
+    'Your JANUS application and design file have been received successfully.';
+  description.style.color = '#C6C2B8';
+  description.style.lineHeight = '1.7';
+
+  const label = document.createElement('p');
+  label.textContent = 'YOUR REGISTRATION ID';
+  label.style.fontSize = '11px';
+  label.style.letterSpacing = '2px';
+
+  const idBox = document.createElement('div');
+  idBox.textContent = registrationId;
+  Object.assign(idBox.style, {
+    padding: '17px 12px',
+    margin: '15px 0',
+    overflowWrap: 'anywhere',
+    color: '#F2D58C',
+    background: '#24221D',
+    border: '1px solid rgba(213,177,91,.35)',
+    borderRadius: '9px',
+    fontWeight: '800'
+  });
+
+  const copyButton = document.createElement('button');
+  copyButton.type = 'button';
+  copyButton.textContent = 'COPY REGISTRATION ID';
+  Object.assign(copyButton.style, {
+    width: '100%',
+    padding: '15px',
+    border: '0',
+    borderRadius: '8px',
+    background: 'linear-gradient(135deg,#E4C16B,#A77D2F)',
+    color: '#17130B',
+    fontWeight: '900',
+    cursor: 'pointer'
+  });
+
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(registrationId);
+      copyButton.textContent = 'COPIED SUCCESSFULLY ✓';
+    } catch (error) {
+      copyButton.textContent = 'PLEASE COPY THE ID MANUALLY';
+    }
+  });
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = 'CLOSE';
+  Object.assign(closeButton.style, {
+    marginTop: '15px',
+    padding: '10px 20px',
+    color: '#E5C778',
+    background: 'transparent',
+    border: '1px solid #9D7B35',
+    cursor: 'pointer'
+  });
+  closeButton.addEventListener('click', () => overlay.remove());
+
+  card.append(title, description, label, idBox, copyButton, closeButton);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+}
+
+/* APPLICATION SUBMISSION */
+entryForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  if (submissionPending || !entryForm.reportValidity()) return;
+
+  const file = fileInput?.files?.[0];
+
+  try {
+    validateDesignFile(file);
+  } catch (error) {
+    showJanusMessage(error.message);
+    return;
+  }
+
+  const submitButton = entryForm.querySelector('[type="submit"]');
+  submissionPending = true;
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = 'UPLOADING... PLEASE WAIT';
+  }
+
+  try {
+    const application = collectApplication(file);
+    const result = await uploadDesignFile(file, application);
+
+    if (!result.registrationId) {
+      throw new Error('The server did not return a Registration ID.');
+    }
+
+    entryForm.reset();
+    if (fileName) fileName.textContent = 'NO FILE SELECTED';
+    showJanusMessage('Application successfully received.');
+    createJanusSuccessPopup(result.registrationId);
+
+  } catch (error) {
+    showJanusMessage(
+      error.message || 'Something went wrong. Please try again.'
+    );
+  } finally {
+    submissionPending = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.innerHTML = 'SUBMIT APPLICATION <span>↗</span>';
+    }
+  }
+});
+
+console.log('JANUS — THE DESIGN ARENA V4.0 initialized.');
