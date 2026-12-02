@@ -99,3 +99,12 @@ body{background:#050505;color:#f5eee2}
 #janusSaveWinners{margin-top:14px;padding:12px 16px;background:#201707;border:1px solid #a87824;color:#f3c86e;font-size:9px;font-weight:800;cursor:pointer}
 .janus-published-winner{margin-top:14px;padding:12px;border-left:2px solid #e5a92f;color:#f0c56b;font-size:12px}
 @media(max-width:650px){.janus-voting-panel{padding:16px}.janus-voting-status{flex-direction:column}.janus-admin-voting{padding:14px}}
+
+/* PUBLIC WINNERS — DYNAMIC PUBLISHED RESULTS */
+#janusPublishedWinners{display:grid;gap:14px;margin:28px 0}
+.janus-published-winner{margin:0;padding:18px;border:1px solid rgba(232,189,84,.28);border-left:3px solid var(--gold);background:linear-gradient(135deg,rgba(232,189,84,.09),rgba(10,14,20,.55));}
+.janus-published-winner img{display:block;width:100%;max-height:260px;object-fit:cover;margin:0 0 16px;border:1px solid rgba(232,189,84,.2)}
+.janus-winner-label{display:block;font-size:8px;letter-spacing:2px;color:var(--gold);font-weight:800}
+.janus-published-winner h3{font:800 30px/1.05 var(--display);letter-spacing:.5px;color:#f4f1e9;margin:10px 0 6px}
+.janus-published-winner p{font-size:10px;letter-spacing:1.4px;color:#aeb8c3;margin:0}
+.janus-winners-message{padding:14px 16px;border:1px dashed rgba(232,189,84,.3);font-size:9px;line-height:1.8;letter-spacing:1px;color:#c2ad82;max-width:460px}
