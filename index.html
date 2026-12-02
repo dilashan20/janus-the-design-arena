@@ -329,18 +329,12 @@
 
       </div>
 
-      <div class="gallery-placeholder">
-
-        <div class="gallery-cross">✳</div>
-
-        <span>
-          THE NEXT ICONIC CREATION COULD BE YOURS.
-        </span>
-
-        <small>
-          OFFICIAL ENTRIES WILL APPEAR HERE
-        </small>
-
+      <div id="janusGallery" class="janus-gallery">
+        <div class="gallery-placeholder">
+          <div class="gallery-cross">✳</div>
+          <span>THE NEXT ICONIC CREATION COULD BE YOURS.</span>
+          <small>OFFICIAL APPROVED ENTRIES WILL APPEAR HERE</small>
+        </div>
       </div>
 
     </section>
@@ -706,10 +700,17 @@
 
       </div>
 
-      <div class="gallery-placeholder">
-        <div class="gallery-cross">♛</div>
-        <span>JANUS ADMINISTRATION</span>
-        <small>ADMIN ACCESS IS NOT AVAILABLE ON THIS PAGE</small>
+      <div class="janus-admin-login">
+        <div id="janusAdminGoogleSignIn"></div>
+        <p id="janusAdminStatus" role="status" aria-live="polite">Sign in with the JANUS administrator Google Account to access management tools.</p>
+      </div>
+
+      <div id="janusAdminDashboard" class="janus-admin-dashboard" hidden>
+        <div class="janus-admin-toolbar">
+          <h3>APPLICATION REVIEW</h3>
+          <button type="button" id="janusRefreshApplications">REFRESH APPLICATIONS</button>
+        </div>
+        <div id="janusApplicationsList"></div>
       </div>
 
     </section>
