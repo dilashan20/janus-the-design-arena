@@ -449,3 +449,84 @@ entryForm?.addEventListener('submit', async event => {
 });
 
 console.log('JANUS — THE DESIGN ARENA V4.0 initialized.');
+
+
+/* JANUS GOOGLE SIGN-IN — FRONTEND INITIALISATION
+   The returned ID token is held in memory only.
+   Server-side token verification must be completed before enabling votes/admin actions. */
+const JANUS_GOOGLE_CLIENT_ID =
+  '418882039432-3sqil9i502bt0l8n21bcd29pp9ufs4ni.apps.googleusercontent.com';
+
+let janusGoogleCredential = null;
+
+function handleJanusGoogleCredential(response) {
+  if (!response || !response.credential) {
+    janusGoogleCredential = null;
+    const status = document.getElementById('janusGoogleStatus');
+    if (status) status.textContent = 'Google sign-in could not be completed. Please try again.';
+    return;
+  }
+
+  // Do not trust decoded client-side profile data for identity or permissions.
+  // The backend must verify this ID token with Google before accepting a vote.
+  janusGoogleCredential = response.credential;
+
+  const status = document.getElementById('janusGoogleStatus');
+  if (status) {
+    status.textContent =
+      'Google account sign-in completed. Voting will remain locked until server verification is enabled.';
+  }
+
+  window.dispatchEvent(new CustomEvent('janus:google-signed-in'));
+}
+
+function initialiseJanusGoogleSignIn() {
+  const mount = document.getElementById('janusGoogleSignIn');
+  const status = document.getElementById('janusGoogleStatus');
+
+  if (!mount) return;
+
+  if (!window.google?.accounts?.id) {
+    if (status) {
+      status.textContent = 'Google Sign-In is loading. Refresh this page if it does not appear.';
+    }
+    return;
+  }
+
+  window.google.accounts.id.initialize({
+    client_id: JANUS_GOOGLE_CLIENT_ID,
+    callback: handleJanusGoogleCredential,
+    auto_select: false,
+    cancel_on_tap_outside: true
+  });
+
+  window.google.accounts.id.renderButton(mount, {
+    type: 'standard',
+    theme: 'filled_black',
+    size: 'large',
+    text: 'signin_with',
+    shape: 'rectangular',
+    logo_alignment: 'left'
+  });
+
+  if (status) status.textContent = 'Sign in with your Google Account to prepare for voting.';
+}
+
+window.addEventListener('load', () => {
+  let attempts = 0;
+  const waitForGoogle = () => {
+    if (window.google?.accounts?.id) {
+      initialiseJanusGoogleSignIn();
+      return;
+    }
+    attempts++;
+    if (attempts < 20) window.setTimeout(waitForGoogle, 250);
+    else {
+      const status = document.getElementById('janusGoogleStatus');
+      if (status) status.textContent = 'Google Sign-In could not load. Please refresh and try again.';
+    }
+  };
+  waitForGoogle();
+});
+
+console.log('JANUS Google Identity Services initialisation ready.');
