@@ -370,7 +370,9 @@
       <div class="gallery-placeholder">
         <div class="gallery-cross">✦</div>
         <span>VOTING HAS NOT OPENED YET.</span>
-        <small>STAY TUNED FOR OFFICIAL ANNOUNCEMENTS</small>
+        <small>Sign in with Google will be required before voting opens.</small>
+        <div id="janusGoogleSignIn" style="display:flex;justify-content:center;margin:24px auto 0;"></div>
+        <p id="janusGoogleStatus" role="status" aria-live="polite" style="margin-top:14px;color:#E5C778;font-size:13px;">Google sign-in is being prepared.</p>
       </div>
 
     </section>
@@ -740,6 +742,7 @@
 
 
   <!-- FRONTEND JAVASCRIPT -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="script.js"></script>
 
 </body>
