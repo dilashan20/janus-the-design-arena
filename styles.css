@@ -74,3 +74,28 @@ body{background:#050505;color:#f5eee2}
 .janus-admin-actions button:disabled{opacity:.5;cursor:wait}
 .janus-admin-empty{padding:28px;text-align:center;border:1px dashed #725321;color:#c4b18c;font-size:11px}
 @media(max-width:650px){.janus-admin-toolbar{align-items:stretch;flex-direction:column}.janus-admin-toolbar button{width:100%}.janus-admin-card{padding:15px}}
+
+
+/* JANUS V5.7 — VOTING UI */
+.janus-voting-panel{margin-top:38px;padding:26px;background:linear-gradient(145deg,#171109,#090807);border:1px solid #76551e}
+.janus-voting-status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#f0bd4e;font-size:10px;letter-spacing:1.5px;font-weight:800}
+.janus-voting-message{min-height:20px;text-align:center;color:#e5c778;font-size:11px;line-height:1.7}
+.janus-voting-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px}
+.janus-voting-card{padding:14px;background:#0d0a06;border:1px solid #604519}
+.janus-voting-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#050505}
+.janus-voting-card h3{font:700 21px 'Barlow Condensed',sans-serif;color:#f1c15a;margin:15px 0 5px}
+.janus-voting-card p{font-size:10px;color:#c9bda7;margin:6px 0}
+.janus-voting-card small{display:block;color:#d5a648;font-size:8px;letter-spacing:1px;margin:8px 0}
+.janus-vote-button{width:100%;margin-top:14px;padding:13px;background:linear-gradient(135deg,#ffe18a,#d68b13);border:1px solid #ffdf82;color:#17100a;font-size:9px;letter-spacing:1px;font-weight:900;cursor:pointer}
+.janus-vote-button:disabled{opacity:.48;cursor:not-allowed}
+.janus-voting-rule{margin-top:24px;text-align:center;color:#b5a17b;font-size:8px;letter-spacing:2px}
+.janus-admin-voting{margin-top:34px;padding:22px;background:#100c07;border:1px solid #76551e}
+.janus-admin-voting .janus-admin-toolbar{flex-wrap:wrap}
+.janus-admin-winner-controls{margin-top:24px;padding-top:20px;border-top:1px solid #604519}
+.janus-admin-winner-controls h3{font:700 22px 'Barlow Condensed',sans-serif;color:#f0bd4e}
+.janus-admin-winner-controls p,#janusAdminVotingSummary p{font-size:10px;color:#c9bda7;line-height:1.7}
+.janus-winner-choice{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #493516;color:#e5d7bc;font-size:10px}
+.janus-winner-choice input{accent-color:#e5a92f}
+#janusSaveWinners{margin-top:14px;padding:12px 16px;background:#201707;border:1px solid #a87824;color:#f3c86e;font-size:9px;font-weight:800;cursor:pointer}
+.janus-published-winner{margin-top:14px;padding:12px;border-left:2px solid #e5a92f;color:#f0c56b;font-size:12px}
+@media(max-width:650px){.janus-voting-panel{padding:16px}.janus-voting-status{flex-direction:column}.janus-admin-voting{padding:14px}}
