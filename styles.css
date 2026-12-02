@@ -46,3 +46,31 @@ body{background:#050505;color:#f5eee2}
 .site-footer{background:#050505;border-color:#604519}
 @media(max-width:850px){.hero-cinematic{padding-left:5%;padding-right:5%}.hero-portrait{width:54%;opacity:.82}.hero-copy{width:58%}.hero-highlights{margin-top:38px}}
 @media(max-width:650px){.site-header{height:70px}.main-nav{background:#080705;border-color:#75531c}.hero-cinematic{min-height:850px;padding:120px 6% 100px;align-items:flex-start}.hero-portrait{width:100%;height:55%;top:auto;bottom:0;opacity:.58}.hero-portrait:after{background:linear-gradient(0deg,transparent 55%,#050505 100%),linear-gradient(90deg,transparent,#050505aa)}.hero-copy{width:100%;max-width:100%;margin:0 auto;text-align:center}.hero-cinematic h1{font-size:clamp(82px,21vw,125px)}.hero-cinematic .hero-sub{font-size:15px;letter-spacing:4px}.hero-cinematic .hero-description{max-width:330px;font-size:12px}.hero-highlights{grid-template-columns:repeat(2,1fr);margin-top:35px;position:relative;z-index:3;background:#050505aa}.hero-highlights div:nth-child(2){border-right:0}.hero-highlights div{padding:7px 0}.hero-cinematic .hero-actions{gap:16px}.hero-cinematic .button-gold{padding:15px 20px}.hero-cinematic .hero-bottom{bottom:18px}}
+
+
+/* JANUS V5.6 — PUBLIC GALLERY + ADMIN REVIEW */
+.janus-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:28px}
+.janus-gallery-card{overflow:hidden;background:linear-gradient(145deg,#191207,#090807);border:1px solid #70501e;border-radius:10px}
+.janus-gallery-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#080706}
+.janus-gallery-card-copy{padding:18px}
+.janus-gallery-card h3{font:700 21px/1.2 'Barlow Condensed',sans-serif;color:#f2c15c;margin:0 0 8px}
+.janus-gallery-card p{font-size:11px;line-height:1.7;color:#c5b89f;margin:7px 0}
+.janus-gallery-meta{font-size:8px!important;letter-spacing:1.5px;text-transform:uppercase;color:#d5a648!important}
+.janus-admin-login{max-width:620px;margin:28px auto;padding:28px;background:#15100a;border:1px solid #76551e;text-align:center}
+#janusAdminGoogleSignIn{display:flex;justify-content:center}
+#janusAdminStatus{font-size:11px;line-height:1.7;color:#e5c778;margin:16px 0 0}
+.janus-admin-dashboard{margin-top:32px}
+.janus-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px;padding:18px;background:#171109;border:1px solid #76551e}
+.janus-admin-toolbar h3{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;color:#f0bd4e;margin:0}
+.janus-admin-toolbar button,.janus-admin-actions button{border:1px solid #a87824;background:#201707;color:#f3c86e;padding:11px 15px;font-size:9px;letter-spacing:1px;font-weight:700;cursor:pointer}
+.janus-admin-list{display:grid;gap:15px}
+.janus-admin-card{padding:20px;background:#120e09;border:1px solid #58401b}
+.janus-admin-card h4{font:700 22px 'Barlow Condensed',sans-serif;color:#f1c15a;margin:0 0 8px}
+.janus-admin-card p{font-size:10px;line-height:1.7;color:#c9bda7;margin:5px 0;overflow-wrap:anywhere}
+.janus-admin-card .janus-admin-status{color:#f0c56b;text-transform:uppercase;letter-spacing:1px;font-size:9px}
+.janus-admin-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.janus-admin-actions button.approve{background:#263018;border-color:#667d35;color:#d5e9a6}
+.janus-admin-actions button.reject{background:#2b1510;border-color:#85422f;color:#f1b09b}
+.janus-admin-actions button:disabled{opacity:.5;cursor:wait}
+.janus-admin-empty{padding:28px;text-align:center;border:1px dashed #725321;color:#c4b18c;font-size:11px}
+@media(max-width:650px){.janus-admin-toolbar{align-items:stretch;flex-direction:column}.janus-admin-toolbar button{width:100%}.janus-admin-card{padding:15px}}
