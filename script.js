@@ -779,3 +779,203 @@ window.addEventListener('load', () => {
 });
 
 console.log('JANUS Google Identity Services, server verification, public gallery and admin dashboard ready.');
+
+
+/* =========================================================
+   JANUS V5.7 — PUBLIC VOTING + ADMIN VOTING CONTROL
+   ========================================================= */
+let janusVotingSnapshot = null;
+
+function janusSetText(id, value) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = value || '';
+}
+
+async function loadJanusVoting() {
+  const container = document.getElementById('janusVotingEntries');
+  if (!container) return;
+  try {
+    const result = await sendJanusRequest({ action: 'getVotingStatus' });
+    janusVotingSnapshot = result;
+    janusSetText('janusVotingState', result.open ? 'VOTING IS OPEN' : 'VOTING IS CLOSED');
+    janusSetText('janusVotingCompetition', 'COMPETITION: ' + result.competitionId);
+    container.replaceChildren();
+    const entries = Array.isArray(result.entries) ? result.entries : [];
+    if (!entries.length) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-placeholder';
+      empty.textContent = 'NO APPROVED IMAGE ENTRIES ARE AVAILABLE FOR VOTING YET.';
+      container.appendChild(empty);
+      return;
+    }
+    entries.forEach(entry => {
+      const card = document.createElement('article');
+      card.className = 'janus-voting-card';
+      const image = document.createElement('img');
+      image.src = entry.imageUrl;
+      image.alt = entry.designTitle || 'JANUS entry';
+      image.loading = 'lazy';
+      const title = document.createElement('h3');
+      title.textContent = entry.designTitle || 'Untitled Design';
+      const creator = document.createElement('p');
+      creator.textContent = 'BY ' + (entry.designerName || 'JANUS CREATOR');
+      const category = document.createElement('small');
+      category.textContent = entry.category || 'JANUS ENTRY';
+      const vote = document.createElement('button');
+      vote.type = 'button';
+      vote.className = 'janus-vote-button';
+      vote.textContent = result.open ? 'VOTE FOR THIS DESIGN' : 'VOTING CLOSED';
+      vote.disabled = !result.open || !janusGoogleCredential || !janusGoogleVerifiedUser;
+      vote.addEventListener('click', () => castJanusVote(entry.registrationId, vote));
+      card.append(image, title, creator, category, vote);
+      container.appendChild(card);
+    });
+    if (!janusGoogleCredential) {
+      janusSetText('janusVotingMessage', result.open
+        ? 'Sign in with Google to cast your one permitted vote.'
+        : 'Voting is closed. Please check back when the competition opens.');
+    } else {
+      janusSetText('janusVotingMessage', result.open
+        ? 'Your Google account is verified. Select one design to cast your vote.'
+        : 'Your Google account is verified. Voting is currently closed.');
+    }
+  } catch (error) {
+    janusSetText('janusVotingState', 'VOTING STATUS UNAVAILABLE');
+    janusSetText('janusVotingMessage', error.message || 'Could not load voting.');
+  }
+}
+
+async function castJanusVote(registrationId, button) {
+  if (!janusGoogleCredential || !janusGoogleVerifiedUser) {
+    janusSetText('janusVotingMessage', 'Please sign in with Google first.');
+    return;
+  }
+  if (!window.confirm('Submit your vote for this design? You can vote only once in this competition.')) return;
+  button.disabled = true;
+  try {
+    const result = await sendJanusRequest({
+      action: 'submitVote',
+      credential: janusGoogleCredential,
+      registrationId
+    });
+    janusSetText('janusVotingMessage', result.message || 'Your vote has been recorded.');
+    await loadJanusVoting();
+  } catch (error) {
+    janusSetText('janusVotingMessage', error.message || 'Vote could not be recorded.');
+    button.disabled = false;
+  }
+}
+
+async function refreshJanusAdminVoting() {
+  if (!janusGoogleCredential || !janusGoogleVerifiedUser?.isAdmin) return;
+  try {
+    const result = await sendJanusRequest({
+      action: 'adminGetVotingSummary',
+      credential: janusGoogleCredential
+    });
+    janusSetText('janusAdminVotingStatus',
+      'Competition: ' + result.competitionId + ' · State: ' + result.state +
+      ' · Total votes: ' + result.totalVotes);
+    const summary = document.getElementById('janusAdminVotingSummary');
+    const choices = document.getElementById('janusWinnerChoices');
+    if (summary) {
+      summary.replaceChildren();
+      (result.entries || []).forEach(entry => {
+        const line = document.createElement('p');
+        line.textContent = entry.designTitle + ' — ' + entry.voteCount + ' vote(s)';
+        summary.appendChild(line);
+      });
+    }
+    if (choices) {
+      choices.replaceChildren();
+      (result.entries || []).forEach(entry => {
+        const label = document.createElement('label');
+        label.className = 'janus-winner-choice';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = entry.registrationId;
+        input.checked = (result.winners || []).some(w => w.registrationId === entry.registrationId);
+        const text = document.createElement('span');
+        text.textContent = entry.designTitle + ' — ' + (entry.designerName || 'JANUS CREATOR');
+        label.append(input, text);
+        choices.appendChild(label);
+      });
+    }
+  } catch (error) {
+    janusSetText('janusAdminVotingStatus', 'Voting summary error: ' + (error.message || 'Please retry.'));
+  }
+}
+
+async function setJanusVotingState(state) {
+  if (!janusGoogleCredential || !janusGoogleVerifiedUser?.isAdmin) {
+    janusSetText('janusAdminVotingStatus', 'Admin verification is required.');
+    return;
+  }
+  try {
+    const result = await sendJanusRequest({
+      action: 'adminSetVotingState',
+      credential: janusGoogleCredential,
+      state
+    });
+    janusSetText('janusAdminVotingStatus', result.message || 'Voting state updated.');
+    await refreshJanusAdminVoting();
+    await loadJanusVoting();
+  } catch (error) {
+    janusSetText('janusAdminVotingStatus', error.message || 'Could not change voting state.');
+  }
+}
+
+async function saveJanusWinners() {
+  if (!janusGoogleCredential || !janusGoogleVerifiedUser?.isAdmin) return;
+  const selected = Array.from(document.querySelectorAll('#janusWinnerChoices input:checked'))
+    .map(input => input.value);
+  try {
+    const result = await sendJanusRequest({
+      action: 'adminSetWinners',
+      credential: janusGoogleCredential,
+      registrationIds: selected
+    });
+    janusSetText('janusAdminVotingStatus', result.message || 'Winner selection saved.');
+    loadJanusWinners();
+  } catch (error) {
+    janusSetText('janusAdminVotingStatus', error.message || 'Could not save winners.');
+  }
+}
+
+async function loadJanusWinners() {
+  try {
+    const result = await sendJanusRequest({ action: 'getWinners' });
+    const section = document.querySelector('#winners .winner-copy');
+    if (!section) return;
+    let list = document.getElementById('janusPublishedWinners');
+    if (!list) {
+      list = document.createElement('div');
+      list.id = 'janusPublishedWinners';
+      section.appendChild(list);
+    }
+    list.replaceChildren();
+    (result.winners || []).forEach(winner => {
+      const item = document.createElement('p');
+      item.className = 'janus-published-winner';
+      item.textContent = winner.designTitle + ' — ' + (winner.designerName || 'JANUS CREATOR');
+      list.appendChild(item);
+    });
+  } catch (error) {
+    console.warn('JANUS winners could not be loaded:', error);
+  }
+}
+
+document.getElementById('janusOpenVoting')?.addEventListener('click', () => setJanusVotingState('OPEN'));
+document.getElementById('janusCloseVoting')?.addEventListener('click', () => setJanusVotingState('CLOSED'));
+document.getElementById('janusRefreshVoting')?.addEventListener('click', refreshJanusAdminVoting);
+document.getElementById('janusSaveWinners')?.addEventListener('click', saveJanusWinners);
+
+window.addEventListener('janus:google-verified', () => {
+  loadJanusVoting();
+  if (janusGoogleVerifiedUser?.isAdmin) refreshJanusAdminVoting();
+});
+window.addEventListener('load', () => {
+  loadJanusVoting();
+  loadJanusWinners();
+});
+
