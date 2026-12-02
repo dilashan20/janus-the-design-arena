@@ -361,12 +361,18 @@
 
       </div>
 
-      <div class="gallery-placeholder">
-        <div class="gallery-cross">✦</div>
-        <span>VOTING HAS NOT OPENED YET.</span>
-        <small>Sign in with Google will be required before voting opens.</small>
-        <div id="janusGoogleSignIn" style="display:flex;justify-content:center;margin:24px auto 0;"></div>
-        <p id="janusGoogleStatus" role="status" aria-live="polite" style="margin-top:14px;color:#E5C778;font-size:13px;">Google sign-in is being prepared.</p>
+      <div class="janus-voting-panel">
+        <div class="janus-voting-status">
+          <span id="janusVotingState">CHECKING VOTING STATUS...</span>
+          <span id="janusVotingCompetition"></span>
+        </div>
+        <div id="janusGoogleSignIn" style="display:flex;justify-content:center;margin:22px auto;"></div>
+        <p id="janusGoogleStatus" role="status" aria-live="polite" class="janus-voting-message">Sign in with Google to verify your identity before voting.</p>
+        <p id="janusVotingMessage" role="status" aria-live="polite" class="janus-voting-message"></p>
+        <div id="janusVotingEntries" class="janus-voting-grid">
+          <div class="gallery-placeholder"><span>LOADING APPROVED ENTRIES...</span></div>
+        </div>
+        <p class="janus-voting-rule">ONE VERIFIED GOOGLE ACCOUNT · ONE VOTE PER COMPETITION</p>
       </div>
 
     </section>
@@ -711,6 +717,24 @@
           <button type="button" id="janusRefreshApplications">REFRESH APPLICATIONS</button>
         </div>
         <div id="janusApplicationsList"></div>
+        <div class="janus-admin-voting">
+          <div class="janus-admin-toolbar">
+            <h3>VOTING CONTROL</h3>
+            <div class="janus-admin-actions">
+              <button type="button" id="janusOpenVoting" class="approve">OPEN VOTING</button>
+              <button type="button" id="janusCloseVoting" class="reject">CLOSE VOTING</button>
+              <button type="button" id="janusRefreshVoting">REFRESH RESULTS</button>
+            </div>
+          </div>
+          <p id="janusAdminVotingStatus" role="status" aria-live="polite"></p>
+          <div id="janusAdminVotingSummary"></div>
+          <div class="janus-admin-winner-controls">
+            <h3>WINNER SELECTION</h3>
+            <p>Close voting before selecting up to three approved entries as winners.</p>
+            <div id="janusWinnerChoices"></div>
+            <button type="button" id="janusSaveWinners">SAVE WINNER SELECTION</button>
+          </div>
+        </div>
       </div>
 
     </section>
