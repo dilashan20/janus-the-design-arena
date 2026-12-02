@@ -521,15 +521,14 @@ async function handleJanusGoogleCredential(response) {
 }
 
 function initialiseJanusGoogleSignIn() {
-  const mount = document.getElementById('janusGoogleSignIn');
+  const votingMount = document.getElementById('janusGoogleSignIn');
+  const adminMount = document.getElementById('janusAdminGoogleSignIn');
   const status = document.getElementById('janusGoogleStatus');
 
-  if (!mount) return;
+  if (!votingMount && !adminMount) return;
 
   if (!window.google?.accounts?.id) {
-    if (status) {
-      status.textContent = 'Google Sign-In is loading. Refresh this page if it does not appear.';
-    }
+    if (status) status.textContent = 'Google Sign-In is loading. Refresh this page if it does not appear.';
     return;
   }
 
@@ -540,17 +539,226 @@ function initialiseJanusGoogleSignIn() {
     cancel_on_tap_outside: true
   });
 
-  window.google.accounts.id.renderButton(mount, {
+  const buttonOptions = {
     type: 'standard',
     theme: 'filled_black',
     size: 'large',
     text: 'signin_with',
     shape: 'rectangular',
     logo_alignment: 'left'
-  });
+  };
+
+  if (votingMount) window.google.accounts.id.renderButton(votingMount, buttonOptions);
+  if (adminMount) window.google.accounts.id.renderButton(adminMount, buttonOptions);
 
   if (status) status.textContent = 'Sign in with your Google Account to verify your identity.';
 }
+
+/* PUBLIC GALLERY — ONLY ADMIN-APPROVED IMAGE ENTRIES */
+async function loadJanusPublicGallery() {
+  const container = document.getElementById('janusGallery');
+  if (!container) return;
+
+  try {
+    const result = await sendJanusRequest({ action: 'getGallery' });
+    const items = Array.isArray(result.items) ? result.items : [];
+    container.replaceChildren();
+
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-placeholder';
+      const mark = document.createElement('div');
+      mark.className = 'gallery-cross';
+      mark.textContent = '✳';
+      const title = document.createElement('span');
+      title.textContent = 'THE NEXT ICONIC CREATION COULD BE YOURS.';
+      const note = document.createElement('small');
+      note.textContent = 'OFFICIAL APPROVED ENTRIES WILL APPEAR HERE';
+      empty.append(mark, title, note);
+      container.appendChild(empty);
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'janus-gallery-card';
+
+      const image = document.createElement('img');
+      image.src = item.imageUrl;
+      image.alt = item.designTitle || 'Approved JANUS design';
+      image.loading = 'lazy';
+
+      const copy = document.createElement('div');
+      copy.className = 'janus-gallery-card-copy';
+
+      const title = document.createElement('h3');
+      title.textContent = item.designTitle || 'Untitled Design';
+
+      const creator = document.createElement('p');
+      creator.textContent = 'BY ' + (item.designerName || 'JANUS CREATOR');
+
+      const category = document.createElement('p');
+      category.className = 'janus-gallery-meta';
+      category.textContent = item.category || 'JANUS ENTRY';
+
+      const description = document.createElement('p');
+      description.textContent = item.description || '';
+
+      copy.append(title, creator, category, description);
+      card.append(image, copy);
+      container.appendChild(card);
+    });
+  } catch (error) {
+    console.error('JANUS public gallery could not load:', error);
+  }
+}
+
+/* ADMIN DASHBOARD — ALL PRIVILEGED ACTIONS ARE RE-VERIFIED SERVER-SIDE */
+function renderJanusAdminApplications(applications) {
+  const container = document.getElementById('janusApplicationsList');
+  if (!container) return;
+
+  container.replaceChildren();
+  const list = document.createElement('div');
+  list.className = 'janus-admin-list';
+
+  if (!applications.length) {
+    const empty = document.createElement('div');
+    empty.className = 'janus-admin-empty';
+    empty.textContent = 'No applications have been submitted yet.';
+    container.appendChild(empty);
+    return;
+  }
+
+  applications.forEach(app => {
+    const card = document.createElement('article');
+    card.className = 'janus-admin-card';
+
+    const title = document.createElement('h4');
+    title.textContent = app.designTitle || 'Untitled Design';
+
+    const status = document.createElement('p');
+    status.className = 'janus-admin-status';
+    status.textContent = 'STATUS: ' + (app.status || 'Pending Review') +
+      (app.galleryPublished ? ' · PUBLIC GALLERY' : '');
+
+    const details = document.createElement('p');
+    details.textContent = 'Registration: ' + app.registrationId +
+      ' | Creator: ' + (app.designerName || app.fullName) +
+      ' | Email: ' + app.email;
+
+    const more = document.createElement('p');
+    more.textContent = 'Country: ' + app.country +
+      ' | Category: ' + app.category +
+      ' | File: ' + app.fileName +
+      ' | Size: ' + (Number(app.fileSize || 0) / (1024 * 1024)).toFixed(2) + ' MB';
+
+    const description = document.createElement('p');
+    description.textContent = app.description || '';
+
+    const fileLink = document.createElement('a');
+    fileLink.href = app.driveFileUrl || '#';
+    fileLink.target = '_blank';
+    fileLink.rel = 'noopener noreferrer';
+    fileLink.textContent = 'OPEN SUBMITTED FILE';
+    fileLink.style.color = '#e5bd64';
+    fileLink.style.fontSize = '10px';
+
+    const actions = document.createElement('div');
+    actions.className = 'janus-admin-actions';
+
+    const approve = document.createElement('button');
+    approve.type = 'button';
+    approve.className = 'approve';
+    approve.textContent = app.status === 'Approved' ? 'APPROVED' : 'APPROVE & PUBLISH';
+    approve.disabled = app.status === 'Approved';
+
+    const reject = document.createElement('button');
+    reject.type = 'button';
+    reject.className = 'reject';
+    reject.textContent = app.status === 'Rejected' ? 'REJECTED' : 'REJECT / UNPUBLISH';
+    reject.disabled = app.status === 'Rejected';
+
+    approve.addEventListener('click', () => updateJanusApplicationStatus(app.registrationId, 'Approved', approve, reject));
+    reject.addEventListener('click', () => updateJanusApplicationStatus(app.registrationId, 'Rejected', approve, reject));
+
+    actions.append(approve, reject);
+    card.append(title, status, details, more, description, fileLink, actions);
+    list.appendChild(card);
+  });
+
+  container.appendChild(list);
+}
+
+async function loadJanusAdminDashboard() {
+  const dashboard = document.getElementById('janusAdminDashboard');
+  const status = document.getElementById('janusAdminStatus');
+  if (!dashboard || !status) return;
+
+  if (!janusGoogleVerifiedUser || !janusGoogleVerifiedUser.isAdmin || !janusGoogleCredential) {
+    dashboard.hidden = true;
+    status.textContent = 'Admin access requires a verified JANUS administrator Google Account.';
+    return;
+  }
+
+  status.textContent = 'Admin verified. Loading applications...';
+
+  try {
+    const result = await sendJanusRequest({
+      action: 'adminListApplications',
+      credential: janusGoogleCredential
+    });
+
+    renderJanusAdminApplications(Array.isArray(result.applications) ? result.applications : []);
+    dashboard.hidden = false;
+    status.textContent = 'Admin access verified. Application management is ready.';
+  } catch (error) {
+    dashboard.hidden = true;
+    status.textContent = 'Could not load admin dashboard: ' + (error.message || 'Please sign in again.');
+  }
+}
+
+async function updateJanusApplicationStatus(registrationId, statusValue, approveButton, rejectButton) {
+  if (!janusGoogleCredential || !janusGoogleVerifiedUser?.isAdmin) {
+    const status = document.getElementById('janusAdminStatus');
+    if (status) status.textContent = 'Please sign in again with the JANUS administrator account.';
+    return;
+  }
+
+  approveButton.disabled = true;
+  rejectButton.disabled = true;
+
+  try {
+    const result = await sendJanusRequest({
+      action: 'adminSetApplicationStatus',
+      credential: janusGoogleCredential,
+      registrationId: registrationId,
+      status: statusValue
+    });
+
+    const status = document.getElementById('janusAdminStatus');
+    if (status) status.textContent = result.message || 'Application status updated.';
+    await loadJanusAdminDashboard();
+    await loadJanusPublicGallery();
+  } catch (error) {
+    const status = document.getElementById('janusAdminStatus');
+    if (status) status.textContent = 'Update failed: ' + (error.message || 'Please try again.');
+    approveButton.disabled = false;
+    rejectButton.disabled = false;
+  }
+}
+
+window.addEventListener('janus:google-verified', event => {
+  const status = document.getElementById('janusAdminStatus');
+  if (event.detail?.isAdmin) {
+    if (status) status.textContent = 'Admin identity confirmed. Opening secure dashboard...';
+    loadJanusAdminDashboard();
+  } else if (status) {
+    status.textContent = 'This Google Account is verified, but it does not have JANUS admin access.';
+  }
+});
+
+document.getElementById('janusRefreshApplications')?.addEventListener('click', loadJanusAdminDashboard);
 
 window.addEventListener('load', () => {
   let attempts = 0;
@@ -567,6 +775,7 @@ window.addEventListener('load', () => {
     }
   };
   waitForGoogle();
+  loadJanusPublicGallery();
 });
 
-console.log('JANUS Google Identity Services + server verification initialisation ready.');
+console.log('JANUS Google Identity Services, server verification, public gallery and admin dashboard ready.');
