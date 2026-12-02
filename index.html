@@ -57,7 +57,6 @@
       <a href="#showcase">GALLERY</a>
       <a href="#voting">VOTING</a>
       <a href="#winners">WINNERS</a>
-      <a href="#admin">ADMIN</a>
       <a class="nav-apply" href="#apply">
         APPLY NOW <b>↗</b>
       </a>
@@ -686,7 +685,7 @@
 
 
     <!-- ADMIN INFORMATION PLACEHOLDER -->
-    <section class="section" id="admin">
+    <section class="section" id="admin" hidden>
 
       <div class="section-kicker">07 — ADMINISTRATION</div>
 
@@ -769,6 +768,20 @@
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="script.js"></script>
+
+  <style>
+    #admin[hidden] { display: none !important; }
+  </style>
+  <script>
+    (() => {
+      const adminSection = document.getElementById('admin');
+      const syncAdminRoute = () => {
+        if (adminSection) adminSection.hidden = window.location.hash !== '#janus-admin';
+      };
+      window.addEventListener('hashchange', syncAdminRoute);
+      syncAdminRoute();
+    })();
+  </script>
 
 </body>
 </html>
