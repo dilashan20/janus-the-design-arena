@@ -116,7 +116,7 @@ if (!janusFrame) {
 }
 
 /* SEND ONE REQUEST TO APPS SCRIPT */
-function sendJanusRequest(payload) {
+function sendJanusRequestNow(payload) {
   return new Promise((resolve, reject) => {
     const requestId =
       'JANUS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
@@ -177,6 +177,17 @@ function sendJanusRequest(payload) {
       finish(reject, error);
     }
   });
+}
+
+/* SERIALIZE BACKEND REQUESTS
+   All requests share one hidden iframe. Queue them so a later form POST
+   cannot replace an earlier response before its requestId is received. */
+let janusRequestQueue = Promise.resolve();
+
+function sendJanusRequest(payload) {
+  const request = janusRequestQueue.then(() => sendJanusRequestNow(payload));
+  janusRequestQueue = request.then(() => undefined, () => undefined);
+  return request;
 }
 
 /* CONVERT ONE SMALL CHUNK TO BASE64 */
