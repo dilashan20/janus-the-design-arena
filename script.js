@@ -451,33 +451,73 @@ entryForm?.addEventListener('submit', async event => {
 console.log('JANUS — THE DESIGN ARENA V4.0 initialized.');
 
 
-/* JANUS GOOGLE SIGN-IN — FRONTEND INITIALISATION
-   The returned ID token is held in memory only.
-   Server-side token verification must be completed before enabling votes/admin actions. */
+/* JANUS GOOGLE SIGN-IN — SERVER-VERIFIED FRONTEND
+   ID token and verified identity are held in memory only.
+   Voting remains disabled until vote endpoints and rules are implemented. */
 const JANUS_GOOGLE_CLIENT_ID =
   '418882039432-3sqil9i502bt0l8n21bcd29pp9ufs4ni.apps.googleusercontent.com';
 
 let janusGoogleCredential = null;
+let janusGoogleVerifiedUser = null;
+let janusGoogleVerificationPending = false;
 
-function handleJanusGoogleCredential(response) {
+async function handleJanusGoogleCredential(response) {
+  const status = document.getElementById('janusGoogleStatus');
+
   if (!response || !response.credential) {
     janusGoogleCredential = null;
-    const status = document.getElementById('janusGoogleStatus');
+    janusGoogleVerifiedUser = null;
     if (status) status.textContent = 'Google sign-in could not be completed. Please try again.';
     return;
   }
 
-  // Do not trust decoded client-side profile data for identity or permissions.
-  // The backend must verify this ID token with Google before accepting a vote.
   janusGoogleCredential = response.credential;
+  janusGoogleVerifiedUser = null;
+  janusGoogleVerificationPending = true;
 
-  const status = document.getElementById('janusGoogleStatus');
-  if (status) {
-    status.textContent =
-      'Google account sign-in completed. Voting will remain locked until server verification is enabled.';
+  if (status) status.textContent = 'Google account received. Verifying securely with JANUS server...';
+
+  try {
+    const result = await sendJanusRequest({
+      action: 'verifyGoogleToken',
+      credential: janusGoogleCredential
+    });
+
+    if (!result.verified || !result.email || !result.subject) {
+      throw new Error('The JANUS server did not confirm this Google account.');
+    }
+
+    janusGoogleVerifiedUser = {
+      email: result.email,
+      displayName: result.displayName || '',
+      picture: result.picture || '',
+      subject: result.subject,
+      isAdmin: result.isAdmin === true
+    };
+
+    if (status) {
+      status.textContent = janusGoogleVerifiedUser.isAdmin
+        ? 'Google account verified by JANUS. Admin identity confirmed. Voting remains closed until voting is enabled.'
+        : 'Google account verified by JANUS. Voting remains closed until voting is enabled.';
+    }
+
+    window.dispatchEvent(new CustomEvent('janus:google-verified', {
+      detail: {
+        email: janusGoogleVerifiedUser.email,
+        isAdmin: janusGoogleVerifiedUser.isAdmin
+      }
+    }));
+  } catch (error) {
+    janusGoogleCredential = null;
+    janusGoogleVerifiedUser = null;
+    if (status) {
+      status.textContent = 'JANUS could not verify this Google account: ' +
+        (error.message || 'Please sign in again.');
+    }
+    window.dispatchEvent(new CustomEvent('janus:google-verification-failed'));
+  } finally {
+    janusGoogleVerificationPending = false;
   }
-
-  window.dispatchEvent(new CustomEvent('janus:google-signed-in'));
 }
 
 function initialiseJanusGoogleSignIn() {
@@ -509,7 +549,7 @@ function initialiseJanusGoogleSignIn() {
     logo_alignment: 'left'
   });
 
-  if (status) status.textContent = 'Sign in with your Google Account to prepare for voting.';
+  if (status) status.textContent = 'Sign in with your Google Account to verify your identity.';
 }
 
 window.addEventListener('load', () => {
@@ -529,4 +569,4 @@ window.addEventListener('load', () => {
   waitForGoogle();
 });
 
-console.log('JANUS Google Identity Services initialisation ready.');
+console.log('JANUS Google Identity Services + server verification initialisation ready.');
