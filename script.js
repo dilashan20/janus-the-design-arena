@@ -954,24 +954,72 @@ async function saveJanusWinners() {
 }
 
 async function loadJanusWinners() {
+  const section = document.querySelector('#winners .winner-copy');
+  if (!section) return;
+
+  let list = document.getElementById('janusPublishedWinners');
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'janusPublishedWinners';
+    list.setAttribute('aria-live', 'polite');
+    section.appendChild(list);
+  }
+
+  list.replaceChildren();
+  const loading = document.createElement('p');
+  loading.className = 'janus-winners-message';
+  loading.textContent = 'LOADING THE JANUS WINNERS...';
+  list.appendChild(loading);
+
   try {
     const result = await sendJanusRequest({ action: 'getWinners' });
-    const section = document.querySelector('#winners .winner-copy');
-    if (!section) return;
-    let list = document.getElementById('janusPublishedWinners');
-    if (!list) {
-      list = document.createElement('div');
-      list.id = 'janusPublishedWinners';
-      section.appendChild(list);
-    }
     list.replaceChildren();
-    (result.winners || []).forEach(winner => {
-      const item = document.createElement('p');
+
+    const winners = Array.isArray(result.winners) ? result.winners : [];
+    if (!winners.length) {
+      const empty = document.createElement('p');
+      empty.className = 'janus-winners-message';
+      empty.textContent = 'THE SPOTLIGHT IS BEING PREPARED. OFFICIAL WINNERS WILL APPEAR HERE AFTER THEY ARE PUBLISHED.';
+      list.appendChild(empty);
+      return;
+    }
+
+    winners.forEach((winner, index) => {
+      const item = document.createElement('article');
       item.className = 'janus-published-winner';
-      item.textContent = winner.designTitle + ' — ' + (winner.designerName || 'JANUS CREATOR');
+
+      if (winner.imageUrl) {
+        try {
+          const imageUrl = new URL(winner.imageUrl);
+          if (imageUrl.protocol === 'https:') {
+            const image = document.createElement('img');
+            image.src = imageUrl.href;
+            image.alt = (winner.designTitle || 'JANUS winning design') + ' by ' + (winner.designerName || 'JANUS CREATOR');
+            image.loading = 'lazy';
+            item.appendChild(image);
+          }
+        } catch (ignored) {}
+      }
+
+      const award = document.createElement('span');
+      award.className = 'janus-winner-label';
+      award.textContent = 'JANUS SELECTED WINNER ' + String(index + 1).padStart(2, '0');
+
+      const title = document.createElement('h3');
+      title.textContent = winner.designTitle || 'Untitled Design';
+
+      const creator = document.createElement('p');
+      creator.textContent = 'BY ' + (winner.designerName || 'JANUS CREATOR');
+
+      item.append(award, title, creator);
       list.appendChild(item);
     });
   } catch (error) {
+    list.replaceChildren();
+    const message = document.createElement('p');
+    message.className = 'janus-winners-message';
+    message.textContent = 'WINNERS ARE TEMPORARILY UNAVAILABLE. PLEASE REFRESH THE PAGE TO TRY AGAIN.';
+    list.appendChild(message);
     console.warn('JANUS winners could not be loaded:', error);
   }
 }
