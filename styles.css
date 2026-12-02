@@ -108,3 +108,24 @@ body{background:#050505;color:#f5eee2}
 .janus-published-winner h3{font:800 30px/1.05 var(--display);letter-spacing:.5px;color:#f4f1e9;margin:10px 0 6px}
 .janus-published-winner p{font-size:10px;letter-spacing:1.4px;color:#aeb8c3;margin:0}
 .janus-winners-message{padding:14px 16px;border:1px dashed rgba(232,189,84,.3);font-size:9px;line-height:1.8;letter-spacing:1px;color:#c2ad82;max-width:460px}
+
+
+/* JANUS — LEADERSHIP & TEAM */
+.team-section{padding:115px 10%;background:radial-gradient(ellipse at 50% 0%,#241807,#080706 65%)}
+.team-heading{margin-top:38px;max-width:650px}
+.team-heading h2{font:900 clamp(54px,7vw,88px)/.86 var(--display);margin:22px 0;color:#f4eee2}
+.team-heading h2 em{color:var(--gold);font-style:normal}
+.team-heading>p:last-child{font-size:12px;line-height:1.8;color:var(--muted)}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,290px));gap:22px;margin-top:42px}
+.team-card{display:block;overflow:hidden;background:linear-gradient(145deg,#1b140a,#090807);border:1px solid #76551e;color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
+.team-card:hover{transform:translateY(-6px);border-color:#efbd51;box-shadow:0 15px 45px #d38b2022}
+.team-photo{height:270px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle at 50% 35%,#62451b,#1a1208 55%,#080706);border-bottom:1px solid #76551e}
+.team-photo-placeholder span{font:900 76px Georgia,serif;letter-spacing:4px;color:#f0bd4e;text-shadow:0 0 28px #d18b2a66}
+.team-photo-placeholder small{font-size:8px;letter-spacing:3px;color:#d7c39c}
+.team-card-copy{padding:21px}
+.team-role{font-size:8px;letter-spacing:2px;font-weight:800;color:var(--gold)}
+.team-card-copy h3{font:800 31px/1.05 var(--display);color:#f5eee2;margin:12px 0 4px}
+.team-full-name{font-size:11px;color:#b9aa90;margin:0 0 22px}
+.team-facebook{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid #76551e;font-size:8px;font-weight:800;letter-spacing:1.5px;color:#efbd51}
+.team-facebook b{font-size:16px}
+@media(max-width:650px){.team-section{padding:85px 7%}.team-grid{grid-template-columns:1fr}.team-card{max-width:360px;width:100%}.team-photo{height:250px}}
