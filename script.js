@@ -462,9 +462,8 @@ entryForm?.addEventListener('submit', async event => {
 console.log('JANUS — THE DESIGN ARENA V4.0 initialized.');
 
 
-/* JANUS GOOGLE SIGN-IN — SERVER-VERIFIED FRONTEND
-   ID token and verified identity are held in memory only.
-   Voting remains disabled until vote endpoints and rules are implemented. */
+/* JANUS GOOGLE SIGN-IN — GLOBAL FRONTEND GATE + SERVER VERIFICATION
+   ID token and verified identity are held in memory only. */
 const JANUS_GOOGLE_CLIENT_ID =
   '418882039432-3sqil9i502bt0l8n21bcd29pp9ufs4ni.apps.googleusercontent.com';
 
@@ -474,11 +473,13 @@ let janusGoogleVerificationPending = false;
 
 async function handleJanusGoogleCredential(response) {
   const status = document.getElementById('janusGoogleStatus');
+  const globalStatus = document.getElementById('janusGlobalAuthStatus');
 
   if (!response || !response.credential) {
     janusGoogleCredential = null;
     janusGoogleVerifiedUser = null;
     if (status) status.textContent = 'Google sign-in could not be completed. Please try again.';
+    if (globalStatus) globalStatus.textContent = 'Google sign-in could not be completed. Please try again.';
     return;
   }
 
@@ -487,6 +488,7 @@ async function handleJanusGoogleCredential(response) {
   janusGoogleVerificationPending = true;
 
   if (status) status.textContent = 'Google account received. Verifying securely with JANUS server...';
+  if (globalStatus) globalStatus.textContent = 'Verifying your Google Account with the JANUS server…';
 
   try {
     const result = await sendJanusRequest({
@@ -512,6 +514,16 @@ async function handleJanusGoogleCredential(response) {
         : 'Google account verified by JANUS. Voting remains closed until voting is enabled.';
     }
 
+    const gate = document.getElementById('janus-auth-gate');
+    document.documentElement.classList.add('janus-authenticated');
+    if (gate) gate.hidden = true;
+    if (globalStatus) globalStatus.textContent = 'Verified. Welcome to JANUS.';
+    ['janusGoogleSignIn', 'janusAdminGoogleSignIn'].forEach(id => {
+      const mount = document.getElementById(id);
+      if (mount) mount.replaceChildren();
+    });
+    if (status) status.textContent = 'Google account verified by JANUS: ' + janusGoogleVerifiedUser.email;
+
     window.dispatchEvent(new CustomEvent('janus:google-verified', {
       detail: {
         email: janusGoogleVerifiedUser.email,
@@ -525,6 +537,7 @@ async function handleJanusGoogleCredential(response) {
       status.textContent = 'JANUS could not verify this Google account: ' +
         (error.message || 'Please sign in again.');
     }
+    if (globalStatus) globalStatus.textContent = 'Sign-in was not verified: ' + (error.message || 'Please try again.');
     window.dispatchEvent(new CustomEvent('janus:google-verification-failed'));
   } finally {
     janusGoogleVerificationPending = false;
@@ -532,14 +545,18 @@ async function handleJanusGoogleCredential(response) {
 }
 
 function initialiseJanusGoogleSignIn() {
+  const globalMount = document.getElementById('janusGlobalGoogleSignIn');
   const votingMount = document.getElementById('janusGoogleSignIn');
   const adminMount = document.getElementById('janusAdminGoogleSignIn');
   const status = document.getElementById('janusGoogleStatus');
+  const globalStatus = document.getElementById('janusGlobalAuthStatus');
 
-  if (!votingMount && !adminMount) return;
+  if (!globalMount && !votingMount && !adminMount) return;
+  if (window.janusGoogleSignInInitialised) return;
 
   if (!window.google?.accounts?.id) {
     if (status) status.textContent = 'Google Sign-In is loading. Refresh this page if it does not appear.';
+    if (globalStatus) globalStatus.textContent = 'Google Sign-In is still loading. Please wait or refresh this page.';
     return;
   }
 
@@ -550,6 +567,8 @@ function initialiseJanusGoogleSignIn() {
     cancel_on_tap_outside: true
   });
 
+  window.janusGoogleSignInInitialised = true;
+
   const buttonOptions = {
     type: 'standard',
     theme: 'filled_black',
@@ -559,10 +578,12 @@ function initialiseJanusGoogleSignIn() {
     logo_alignment: 'left'
   };
 
+  if (globalMount) window.google.accounts.id.renderButton(globalMount, buttonOptions);
   if (votingMount) window.google.accounts.id.renderButton(votingMount, buttonOptions);
   if (adminMount) window.google.accounts.id.renderButton(adminMount, buttonOptions);
 
   if (status) status.textContent = 'Sign in with your Google Account to verify your identity.';
+  if (globalStatus) globalStatus.textContent = 'Choose your Google Account to continue.';
 }
 
 /* PUBLIC GALLERY — ONLY ADMIN-APPROVED IMAGE ENTRIES */
@@ -1151,11 +1172,14 @@ document.getElementById('janusRefreshVoting')?.addEventListener('click', refresh
 document.getElementById('janusSaveWinners')?.addEventListener('click', saveJanusWinners);
 
 window.addEventListener('janus:google-verified', () => {
-  loadJanusVoting();
-  if (janusGoogleVerifiedUser?.isAdmin) refreshJanusAdminVoting();
-});
-window.addEventListener('load', () => {
+  loadJanusPublicGallery();
   loadJanusVoting();
   loadJanusWinners();
+  if (janusGoogleVerifiedUser?.isAdmin) refreshJanusAdminVoting();
+});
+
+// GIS calls initialiseJanusGoogleSignIn() when its script has loaded.
+window.addEventListener('load', () => {
+  if (!window.janusGoogleSignInInitialised) initialiseJanusGoogleSignIn();
 });
 
