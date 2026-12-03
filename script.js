@@ -818,7 +818,7 @@ async function loadJanusAdminDashboard() {
   const status = document.getElementById('janusAdminStatus');
   if (!dashboard || !status) return;
 
-  if (!janusGoogleVerifiedUser || !janusGoogleVerifiedUser.isAdmin || !janusGoogleCredential) {
+  if (!janusGoogleVerifiedUser || !janusGoogleVerifiedUser.isAdmin || !janusAccountToken) {
     dashboard.hidden = true;
     status.textContent = 'Admin access requires a verified JANUS administrator Google Account.';
     return;
@@ -948,12 +948,12 @@ async function loadJanusVoting() {
       vote.type = 'button';
       vote.className = 'janus-vote-button';
       vote.textContent = result.open ? 'VOTE FOR THIS DESIGN' : 'VOTING CLOSED';
-      vote.disabled = !result.open || !janusGoogleCredential || !janusGoogleVerifiedUser;
+      vote.disabled = !result.open || !janusAccountToken || !janusGoogleVerifiedUser;
       vote.addEventListener('click', () => castJanusVote(entry.registrationId, vote));
       card.append(image, title, creator, category, vote);
       container.appendChild(card);
     });
-    if (!janusGoogleCredential) {
+    if (!janusAccountToken) {
       janusSetText('janusVotingMessage', result.open
         ? 'Sign in with Google to cast your one permitted vote.'
         : 'Voting is closed. Please check back when the competition opens.');
@@ -1082,7 +1082,7 @@ function createJanusVoteSuccessPopup() {
 }
 
 async function castJanusVote(registrationId, button) {
-  if (!janusGoogleCredential || !janusGoogleVerifiedUser) {
+  if (!janusAccountToken || !janusGoogleVerifiedUser) {
     janusSetText('janusVotingMessage', 'Please sign in with Google first.');
     return;
   }
