@@ -16,9 +16,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
+  <style>
+    html:not(.janus-authenticated) body > :not(#janus-auth-gate) { visibility:hidden!important; pointer-events:none!important; }
+    #janus-auth-gate { position:fixed; inset:0; z-index:2147483000; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(ellipse at 50% 35%,#30200c 0%,#100c07 42%,#030303 100%); color:#f5eee2; font-family:'DM Sans',sans-serif; }
+    #janus-auth-gate[hidden] { display:none!important; }
+    .janus-auth-card { width:min(100%,470px); padding:42px 30px; text-align:center; border:1px solid rgba(229,169,47,.55); background:rgba(12,9,5,.94); box-shadow:0 20px 80px #000b,0 0 45px #d18b2a18; }
+    .janus-auth-logo { width:86px; height:86px; object-fit:contain; margin-bottom:18px; }
+    .janus-auth-kicker { color:#e5a92f; font-size:9px; letter-spacing:3px; font-weight:800; }
+    .janus-auth-card h1 { margin:14px 0 8px; color:#efbd51; font:900 clamp(42px,10vw,62px)/1 Georgia,serif; letter-spacing:2px; }
+    .janus-auth-card p { color:#cbbda5; font-size:12px; line-height:1.8; }
+    #janusGlobalGoogleSignIn { display:flex; justify-content:center; min-height:44px; margin:26px auto 14px; }
+    #janusGlobalAuthStatus { min-height:22px; color:#e5c778; font-size:11px; overflow-wrap:anywhere; }
+    .janus-auth-foot { margin-top:28px; color:#806d4a; font-size:8px; letter-spacing:1.5px; }
+    @media(max-width:480px) { .janus-auth-card { padding:34px 20px; } }
+  </style>
 </head>
 
 <body>
+  <!-- GLOBAL GOOGLE SIGN-IN GATE -->
+  <section id="janus-auth-gate" role="dialog" aria-modal="true" aria-labelledby="janus-auth-title">
+    <div class="janus-auth-card">
+      <img class="janus-auth-logo" src="https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png" alt="JANUS logo">
+      <div class="janus-auth-kicker">THE DESIGN ARENA</div>
+      <h1 id="janus-auth-title">JANUS</h1>
+      <p>Sign in with your Google Account to enter the arena and explore the JANUS experience.</p>
+      <div id="janusGlobalGoogleSignIn"></div>
+      <p id="janusGlobalAuthStatus" role="status" aria-live="polite">Loading secure Google sign-in…</p>
+      <div class="janus-auth-foot">CREATE · INSPIRE · WIN</div>
+    </div>
+  </section>
+
 
   <!-- PRELOADER -->
   <div class="preloader" id="preloader">
@@ -816,8 +843,8 @@
 
 
   <!-- FRONTEND JAVASCRIPT -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="script.js?v=20261203-vote-popup-fix-3"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
+  <script src="script.js?v=20261203-global-google-gate-1"></script>
 
   <style>
     #admin[hidden] { display: none !important; }
