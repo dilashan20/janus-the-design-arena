@@ -141,5 +141,5 @@ body{background:#050505;color:#f5eee2}
 
 
 /* Founder name hierarchy */
-.team-card-founder .team-card-copy h3{font-size:27px;margin:12px 0 3px;}
-.team-card-founder .team-full-name{font-size:23px;font-weight:900;letter-spacing:.3px;color:#f5eee2;margin:0 0 22px;}
+.team-card-founder .team-card-copy h3{font-size:38px;margin:12px 0 3px;}
+.team-card-founder .team-full-name{font-size:15px;font-weight:600;letter-spacing:0;color:#d4c4a8;margin:0 0 22px;}
