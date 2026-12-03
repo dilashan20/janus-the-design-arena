@@ -116,7 +116,7 @@ body{background:#050505;color:#f5eee2}
 .team-heading h2{font:900 clamp(54px,7vw,88px)/.86 var(--display);margin:22px 0;color:#f4eee2}
 .team-heading h2 em{color:var(--gold);font-style:normal}
 .team-heading>p:last-child{font-size:12px;line-height:1.8;color:var(--muted)}
-.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,290px));gap:22px;margin-top:42px}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,290px));justify-content:center;gap:22px;margin-top:42px}
 .team-card{display:block;overflow:hidden;background:linear-gradient(145deg,#1b140a,#090807);border:1px solid #76551e;color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s}
 .team-card:hover{transform:translateY(-6px);border-color:#efbd51;box-shadow:0 15px 45px #d38b2022}
 .team-photo{height:270px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle at 50% 35%,#62451b,#1a1208 55%,#080706);border-bottom:1px solid #76551e}
