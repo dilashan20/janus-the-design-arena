@@ -556,6 +556,16 @@ function showJanusAuthTab(tab) {
   document.querySelectorAll('[data-auth-tab]').forEach(button => button.classList.toggle('active', button.dataset.authTab === tab));
   const status = document.getElementById('janusGlobalAuthStatus');
   if (status) status.textContent = isLogin ? 'Log in with your JANUS email and password.' : 'Continue with Google to verify your identity and create a JANUS account.';
+  if (!isLogin && window.google?.accounts?.id) {
+    const mount = document.getElementById('janusGlobalGoogleSignIn');
+    if (mount) {
+      mount.replaceChildren();
+      window.google.accounts.id.renderButton(mount, {
+        type: 'standard', theme: 'filled_black', size: 'large',
+        text: 'continue_with', shape: 'rectangular', logo_alignment: 'left'
+      });
+    }
+  }
 }
 
 document.querySelectorAll('[data-auth-tab]').forEach(button => button.addEventListener('click', () => showJanusAuthTab(button.dataset.authTab)));
