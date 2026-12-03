@@ -984,8 +984,9 @@ async function castJanusVote(registrationId, button) {
       registrationId
     });
     janusSetText('janusVotingMessage', result.message || 'Your vote has been recorded.');
-    createJanusVoteSuccessPopup();
     await loadJanusVoting();
+    // Show confirmation only after the voting section has finished refreshing.
+    createJanusVoteSuccessPopup();
   } catch (error) {
     janusSetText('janusVotingMessage', error.message || 'Vote could not be recorded.');
     button.disabled = false;
