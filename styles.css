@@ -120,7 +120,7 @@ body{background:#050505;color:#f5eee2}
 .team-card{display:block;overflow:hidden;background:linear-gradient(145deg,#1b140a,#090807);border:1px solid #76551e;color:inherit;text-decoration:none;box-shadow:0 0 12px #d4af3718,0 0 26px #d4af370b;transition:transform .25s,border-color .25s,box-shadow .25s}
 .team-card:hover{transform:translateY(-6px);border-color:#efbd51;box-shadow:0 15px 45px #d38b2022}
 .team-photo{height:270px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle at 50% 35%,#62451b,#1a1208 55%,#080706);border-bottom:1px solid #76551e}
-.team-photo img{width:180px;height:180px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%;border:3px solid #d4af37;box-shadow:0 0 0 6px #d4af3722,0 10px 30px #0009;display:block;}
+.team-photo img,.team-photo-profile img{width:180px;height:180px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%;border:3px solid #d4af37;box-shadow:0 0 0 6px rgba(212,175,55,.20),0 0 14px 4px rgba(212,175,55,.38),0 0 30px 8px rgba(212,175,55,.20),0 10px 30px #0009;display:block;}
 .team-photo-placeholder span{font:900 76px Georgia,serif;letter-spacing:4px;color:#f0bd4e;text-shadow:0 0 28px #d18b2a66}
 .team-photo-placeholder small{font-size:8px;letter-spacing:3px;color:#d7c39c}
 .team-card-copy{padding:21px}
