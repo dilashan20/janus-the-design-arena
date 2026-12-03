@@ -856,6 +856,119 @@ async function loadJanusVoting() {
   }
 }
 
+function createJanusVoteSuccessPopup() {
+  document.getElementById('janusVoteSuccessOverlay')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'janusVoteSuccessOverlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'janusVoteSuccessTitle');
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '1000000',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '22px',
+    background: 'rgba(0,0,0,.86)',
+    backdropFilter: 'blur(12px)',
+    opacity: '0',
+    transition: 'opacity .22s ease'
+  });
+
+  const card = document.createElement('div');
+  Object.assign(card.style, {
+    width: '100%',
+    maxWidth: '410px',
+    padding: '38px 28px 30px',
+    textAlign: 'center',
+    color: '#F5E8C8',
+    background: 'linear-gradient(145deg,#17130d,#090909)',
+    border: '1px solid rgba(229,169,47,.75)',
+    borderRadius: '18px',
+    boxShadow: '0 24px 90px rgba(0,0,0,.72),0 0 38px rgba(229,169,47,.13)',
+    transform: 'translateY(12px)',
+    transition: 'transform .22s ease'
+  });
+
+  const check = document.createElement('div');
+  check.textContent = '✓';
+  Object.assign(check.style, {
+    width: '76px',
+    height: '76px',
+    margin: '0 auto 22px',
+    display: 'grid',
+    placeItems: 'center',
+    border: '2px solid #e5a92f',
+    borderRadius: '50%',
+    color: '#f5c65e',
+    font: '700 43px Arial,sans-serif',
+    textShadow: '0 0 18px rgba(245,198,94,.55)',
+    boxShadow: '0 0 28px rgba(229,169,47,.18),inset 0 0 18px rgba(229,169,47,.08)'
+  });
+
+  const title = document.createElement('h2');
+  title.id = 'janusVoteSuccessTitle';
+  title.textContent = 'VOTE SUBMITTED SUCCESSFULLY!';
+  Object.assign(title.style, {
+    margin: '0 0 12px',
+    color: '#f0bd4e',
+    font: '800 25px Georgia,serif',
+    letterSpacing: '1px',
+    lineHeight: '1.25'
+  });
+
+  const message = document.createElement('p');
+  message.textContent = 'Thank you for supporting your favourite design. Your vote has been recorded.';
+  Object.assign(message.style, {
+    margin: '0 0 25px',
+    color: '#c8bdab',
+    font: '13px/1.8 Arial,sans-serif'
+  });
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'CONTINUE';
+  Object.assign(close.style, {
+    minWidth: '150px',
+    padding: '13px 25px',
+    border: '1px solid #f1c45d',
+    borderRadius: '24px',
+    background: 'linear-gradient(135deg,#ffe18a,#d68b13)',
+    color: '#17100a',
+    fontWeight: '800',
+    letterSpacing: '1.2px',
+    cursor: 'pointer'
+  });
+
+  const dismiss = () => {
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.remove(), 230);
+  };
+  close.addEventListener('click', dismiss);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) dismiss();
+  });
+  const onKey = event => {
+    if (event.key === 'Escape' && document.getElementById('janusVoteSuccessOverlay')) {
+      dismiss();
+      document.removeEventListener('keydown', onKey);
+    }
+  };
+  document.addEventListener('keydown', onKey);
+
+  card.append(check, title, message, close);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  requestAnimationFrame(() => {
+    overlay.style.opacity = '1';
+    card.style.transform = 'translateY(0)';
+  });
+  close.focus();
+}
+
 async function castJanusVote(registrationId, button) {
   if (!janusGoogleCredential || !janusGoogleVerifiedUser) {
     janusSetText('janusVotingMessage', 'Please sign in with Google first.');
@@ -863,6 +976,7 @@ async function castJanusVote(registrationId, button) {
   }
   if (!window.confirm('Submit your vote for this design? You can vote only once in this competition.')) return;
   button.disabled = true;
+  button.textContent = 'SUBMITTING VOTE...';
   try {
     const result = await sendJanusRequest({
       action: 'submitVote',
@@ -870,10 +984,12 @@ async function castJanusVote(registrationId, button) {
       registrationId
     });
     janusSetText('janusVotingMessage', result.message || 'Your vote has been recorded.');
+    createJanusVoteSuccessPopup();
     await loadJanusVoting();
   } catch (error) {
     janusSetText('janusVotingMessage', error.message || 'Vote could not be recorded.');
     button.disabled = false;
+    button.textContent = 'VOTE FOR THIS DESIGN';
   }
 }
 
