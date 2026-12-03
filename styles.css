@@ -138,3 +138,8 @@ body{background:#050505;color:#f5eee2}
 
 .team-personal-facebook{margin-top:13px;color:#f5eee2;border-top-color:rgba(239,189,81,.35)}
 @media(max-width:650px){.team-card-copy h3{font-size:38px}.team-role{font-size:12px}.team-full-name{font-size:15px}}
+
+
+/* Founder name hierarchy */
+.team-card-founder .team-card-copy h3{font-size:27px;margin:12px 0 3px;}
+.team-card-founder .team-full-name{font-size:23px;font-weight:900;letter-spacing:.3px;color:#f5eee2;margin:0 0 22px;}
