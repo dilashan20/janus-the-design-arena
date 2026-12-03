@@ -29,20 +29,73 @@
     #janusGlobalAuthStatus { min-height:22px; color:#e5c778; font-size:11px; overflow-wrap:anywhere; }
     .janus-auth-foot { margin-top:28px; color:#806d4a; font-size:8px; letter-spacing:1.5px; }
     @media(max-width:480px) { .janus-auth-card { padding:34px 20px; } }
+    .janus-account-card{max-height:90vh;overflow:auto}
+    .janus-auth-tabs{display:flex;gap:8px;margin:20px 0}
+    .janus-auth-tabs button,.janus-account-controls button{background:#171108;border:1px solid #76551e;color:#e8c16a;padding:11px 13px;font-size:9px;letter-spacing:1px;font-weight:800;cursor:pointer}
+    .janus-auth-tabs button{flex:1}.janus-auth-tabs button.active{background:#d89a2b;color:#160f05}
+    .janus-auth-form{display:grid;gap:13px;text-align:left;margin-top:16px}
+    .janus-auth-form label{display:grid;gap:7px;color:#d8bd82;font-size:9px;letter-spacing:1px;text-align:left}
+    .janus-auth-form input{width:100%;box-sizing:border-box;padding:13px;background:#080705;border:1px solid #62481f;color:#f5eee2;font-size:13px}
+    .janus-auth-submit{padding:14px;background:linear-gradient(135deg,#ffe18a,#d68b13);border:1px solid #ffdf82;color:#17100a;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer}
+    .janus-auth-submit:disabled{opacity:.55;cursor:wait}
+    .janus-auth-hint{font-size:10px;color:#b8a47e}
+    .janus-profile-modal{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:20px;background:#000d}
+    .janus-profile-modal[hidden]{display:none!important}
+    .janus-profile-card{position:relative;width:min(100%,430px);padding:32px;background:#100c07;border:1px solid #b18431;color:#f5eee2}
+    .janus-profile-card h2{color:#efbd51;letter-spacing:2px}
+    .janus-profile-close{position:absolute;right:14px;top:10px;background:none;border:0;color:#f2d18b;font-size:28px;cursor:pointer}
+    #janusProfileIdentity,#janusProfileStatus{font-size:11px;color:#d0bc92;overflow-wrap:anywhere}
+    .janus-account-controls{display:flex;align-items:center;gap:8px;margin-left:16px}
+    #janusAccountGreeting{font-size:9px;color:#eac46d;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    @media(max-width:650px){.janus-account-controls{margin:12px 0 0;justify-content:center;flex-wrap:wrap}.janus-auth-card{max-height:92vh;overflow:auto}}
+
   </style>
 </head>
 
 <body>
   <!-- GLOBAL GOOGLE SIGN-IN GATE -->
   <section id="janus-auth-gate" role="dialog" aria-modal="true" aria-labelledby="janus-auth-title">
-    <div class="janus-auth-card">
+    <div class="janus-auth-card janus-account-card">
       <img class="janus-auth-logo" src="https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png" alt="JANUS logo">
       <div class="janus-auth-kicker">THE DESIGN ARENA</div>
       <h1 id="janus-auth-title">JANUS</h1>
-      <p>Sign in with your Google Account to enter the arena and explore the JANUS experience.</p>
-      <div id="janusGlobalGoogleSignIn"></div>
-      <p id="janusGlobalAuthStatus" role="status" aria-live="polite">Loading secure Google sign-in…</p>
+      <p>Sign in to your JANUS account or create one to enter the arena.</p>
+      <div class="janus-auth-tabs">
+        <button type="button" class="active" data-auth-tab="login">LOG IN</button>
+        <button type="button" data-auth-tab="signup">CREATE ACCOUNT</button>
+      </div>
+      <form id="janusAccountLoginForm" class="janus-auth-form">
+        <label>EMAIL ADDRESS<input type="email" id="janusLoginEmail" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>PASSWORD<input type="password" id="janusLoginPassword" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="janus-auth-submit" type="submit">LOG IN TO JANUS</button>
+      </form>
+      <div id="janusGoogleSignupPanel" hidden>
+        <p class="janus-auth-hint">Verify your Google Account first. Then choose your JANUS profile name and password.</p>
+        <div id="janusGlobalGoogleSignIn"></div>
+        <form id="janusAccountSignupForm" class="janus-auth-form" hidden>
+          <label>PROFILE NAME<input type="text" id="janusSignupName" maxlength="100" autocomplete="name" required placeholder="Your name"></label>
+          <label>VERIFIED EMAIL<input type="email" id="janusSignupEmail" readonly required></label>
+          <label>CREATE PASSWORD<input type="password" id="janusSignupPassword" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label>
+          <small class="janus-auth-hint">Use uppercase, lowercase and at least one number.</small>
+          <button class="janus-auth-submit" type="submit">CREATE MY JANUS ACCOUNT</button>
+        </form>
+      </div>
+      <p id="janusGlobalAuthStatus" role="status" aria-live="polite">Loading secure JANUS sign-in…</p>
       <div class="janus-auth-foot">CREATE · INSPIRE · WIN</div>
+    </div>
+  </section>
+  <section id="janusProfileModal" class="janus-profile-modal" hidden>
+    <div class="janus-profile-card">
+      <button type="button" id="janusProfileClose" class="janus-profile-close" aria-label="Close">×</button>
+      <div class="janus-auth-kicker">JANUS ACCOUNT</div>
+      <h2>PROFILE SETTINGS</h2>
+      <p id="janusProfileIdentity"></p>
+      <form id="janusPasswordChangeForm" class="janus-auth-form">
+        <label>CURRENT PASSWORD<input type="password" id="janusCurrentPassword" autocomplete="current-password" required></label>
+        <label>NEW PASSWORD<input type="password" id="janusNewPassword" autocomplete="new-password" minlength="10" required></label>
+        <button class="janus-auth-submit" type="submit">UPDATE PASSWORD</button>
+      </form>
+      <p id="janusProfileStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -90,6 +143,11 @@
       </a>
     </nav>
 
+    <div id="janusAccountControls" class="janus-account-controls" hidden>
+      <span id="janusAccountGreeting"></span>
+      <button type="button" id="janusOpenProfile">PROFILE</button>
+      <button type="button" id="janusLogout">LOG OUT</button>
+    </div>
   </header>
 
 
@@ -844,7 +902,7 @@
 
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
-  <script src="script.js?v=20261203-global-google-gate-1"></script>
+  <script src="script.js?v=20261203-janus-account-v1"></script>
 
   <style>
     #admin[hidden] { display: none !important; }
