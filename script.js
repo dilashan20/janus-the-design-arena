@@ -556,15 +556,19 @@ function renderJanusGoogleButton() {
     type: 'standard',
     theme: 'filled_black',
     size: 'large',
-    text: janusGoogleIntent === 'signup' ? 'signup_with' : 'signin_with',
+    text: janusGoogleIntent === 'signup' ? 'continue_with' : 'signin_with',
     shape: 'rectangular',
     logo_alignment: 'left',
     width: 270
   });
   const caption = document.getElementById('janusGoogleButtonCaption');
   if (caption) caption.textContent = janusGoogleIntent === 'signup'
-    ? 'GOOGLE IDENTITY CHECK · ACCOUNT REGISTRATION'
+    ? 'VERIFY WITH GOOGLE · ACCOUNT REGISTRATION'
     : 'JANUS SECURE ACCESS · GOOGLE SIGN-IN';
+  const dividerLabel = document.querySelector('.janus-auth-divider span');
+  if (dividerLabel) dividerLabel.textContent = janusGoogleIntent === 'signup'
+    ? 'VERIFY YOUR IDENTITY'
+    : 'OR CONTINUE WITH';
 }
 
 function showJanusAuthTab(tab) {
@@ -579,6 +583,7 @@ function showJanusAuthTab(tab) {
   }
   const loginForm = document.getElementById('janusAccountLoginForm');
   const signupPanel = document.getElementById('janusGoogleSignupPanel');
+  document.querySelector('.janus-account-card')?.classList.toggle('janus-signup-mode', !isLogin);
   if (loginForm) loginForm.hidden = !isLogin;
   if (signupPanel) signupPanel.hidden = isLogin;
   document.querySelectorAll('[data-auth-tab]').forEach(button => button.classList.toggle('active', button.dataset.authTab === tab));
