@@ -89,12 +89,12 @@
         </div>
       </div>
       <div id="janusGoogleSignupPanel" hidden>
-        <p class="janus-auth-hint">Verify your Google Account to create a new JANUS account. This step does not log you in.</p>
-        <form id="janusAccountSignupForm" class="janus-auth-form" hidden>
+        <form id="janusAccountSignupForm" class="janus-auth-form">
           <label>PROFILE NAME<input type="text" id="janusSignupName" maxlength="100" autocomplete="name" required placeholder="Your name"></label>
-          <label>VERIFIED EMAIL<input type="email" id="janusSignupEmail" readonly required></label>
+          <label>EMAIL ADDRESS<input type="email" id="janusSignupEmail" autocomplete="email" required placeholder="you@example.com"></label>
           <label>CREATE PASSWORD<input type="password" id="janusSignupPassword" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label>
-          <small class="janus-auth-hint">Use uppercase, lowercase and at least one number.</small>
+          <label>CONFIRM PASSWORD<input type="password" id="janusSignupConfirmPassword" autocomplete="new-password" minlength="10" required placeholder="Re-enter your password"></label>
+          <small class="janus-auth-hint">Use at least 10 characters with uppercase, lowercase and one number.</small>
           <button class="janus-auth-submit" type="submit">CREATE MY JANUS ACCOUNT</button>
         </form>
       </div>
@@ -106,7 +106,7 @@
     <div class="janus-profile-card janus-verified-card" role="dialog" aria-modal="true" aria-labelledby="janusVerifiedTitle">
       <div class="janus-verified-mark">✓</div>
       <div class="janus-auth-kicker">JANUS ACCOUNT SYSTEM</div>
-      <h2 id="janusVerifiedTitle">ACCOUNT VERIFIED</h2>
+      <h2 id="janusVerifiedTitle">ACCOUNT CREATED</h2>
       <p>Your JANUS account has been created successfully. Please log in using your email address and password.</p>
       <button type="button" id="janusVerifiedContinue" class="janus-auth-submit">CONTINUE TO LOGIN</button>
     </div>
@@ -929,7 +929,7 @@
 
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
-  <script src="script.js?v=20261204-janus-signup-ui-v1"></script>
+  <script src="script.js?v=20261204-janus-email-signup-v1"></script>
 
   <style>
     #admin[hidden] { display: none !important; }
