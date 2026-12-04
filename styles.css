@@ -157,3 +157,20 @@ body{background:#050505;color:#f5eee2}
 .janus-password-details{margin-top:18px;border-top:1px solid #62481f;padding-top:14px}
 .janus-password-details summary{cursor:pointer;color:#e8c16a;font-size:10px;letter-spacing:1px;font-weight:800}
 .janus-profile-card-expanded [hidden]{display:none!important}
+
+
+/* JANUS V5.10 — MEMBER AVATAR PICKER + HEADER PROFILE PHOTO */
+.janus-account-controls{display:flex;align-items:center;gap:12px;margin-left:18px}
+.janus-header-profile{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;overflow:hidden;border-radius:50%;border:2px solid #d4af37;background:radial-gradient(circle,#3a2a11,#100c07);color:#efbd51;font:700 18px Georgia,serif;cursor:pointer;box-shadow:0 0 0 3px #d4af3720,0 0 18px #d4af3730;transition:transform .2s,box-shadow .2s}
+.janus-header-profile:hover{transform:scale(1.06);box-shadow:0 0 0 4px #d4af3730,0 0 22px #d4af3750}
+.janus-header-profile img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.janus-header-profile [hidden]{display:none!important}
+.janus-profile-avatar-edit{position:relative;width:124px;height:124px;margin:20px auto 12px;border-radius:50%;overflow:hidden;border:2px solid #d4af37;box-shadow:0 0 0 6px #d4af3725,0 0 28px #d4af3740}
+.janus-profile-avatar-edit>img,.janus-profile-avatar-edit>.janus-profile-avatar-fallback{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;border-radius:50%;box-shadow:none}
+.janus-profile-avatar-edit>.janus-profile-avatar-fallback{font-size:46px}
+.janus-avatar-upload-trigger{position:absolute;inset:0;z-index:3;display:grid;place-items:center;width:100%;height:100%;border:0;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font:700 37px/1 'DM Sans',sans-serif;cursor:pointer;opacity:.72;transition:opacity .2s,background .2s}
+.janus-avatar-upload-trigger:hover,.janus-avatar-upload-trigger:focus-visible{opacity:1;background:rgba(0,0,0,.62);outline:2px solid #f0bd4e;outline-offset:-7px}
+.janus-avatar-upload-trigger:disabled{cursor:wait;opacity:1}
+.janus-photo-hint{text-align:center;margin:0 auto 18px;max-width:290px}
+@media(max-width:850px){.janus-account-controls{gap:8px;margin-left:8px}#janusAccountGreeting{max-width:90px}}
+@media(max-width:650px){.janus-account-controls{margin:10px 0 0;justify-content:center;flex-wrap:nowrap}.janus-header-profile{width:38px;height:38px;flex-basis:38px}#janusAccountGreeting{max-width:85px}}
