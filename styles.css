@@ -234,3 +234,45 @@ body{background:#050505;color:#f5eee2}
   display:grid!important;
   place-items:center;
 }
+
+
+/* JANUS AVATAR FILL FIX V4 — force the photo to cover the full circle */
+.janus-profile-avatar-edit{
+  position:relative!important;
+  display:block!important;
+  width:124px!important;
+  height:124px!important;
+  min-width:124px!important;
+  min-height:124px!important;
+  max-width:124px!important;
+  max-height:124px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+}
+.janus-profile-avatar-edit>img#janusProfileAvatar:not([hidden]){
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  box-sizing:border-box!important;
+}
+.janus-profile-avatar-edit>#janusProfileAvatarFallback:not([hidden]){
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  border-radius:50%!important;
+}
