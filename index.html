@@ -137,7 +137,7 @@
         </label>
         <button class="janus-auth-submit" type="submit">SAVE PROFILE NAME</button>
       </form>
-      <details class="janus-password-details">
+      <details class="janus-password-details" id="janusPasswordDetails">
         <summary>CHANGE PASSWORD (OPTIONAL)</summary>
         <form id="janusPasswordChangeForm" class="janus-auth-form">
           <label>CURRENT PASSWORD<input type="password" id="janusCurrentPassword" autocomplete="current-password" required></label>
@@ -145,6 +145,7 @@
           <button class="janus-auth-submit" type="submit">UPDATE PASSWORD</button>
         </form>
       </details>
+      <p id="janusPasswordNote" class="janus-profile-help" hidden> This account uses Google Sign-In. Manage its password through your Google Account.</p>
       <p id="janusProfileIdentity"></p>
       <p id="janusProfileStatus" role="status" aria-live="polite"></p>
     </div>
