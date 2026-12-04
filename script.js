@@ -600,6 +600,13 @@ document.getElementById('janusAccountLoginForm')?.addEventListener('submit', asy
   } finally { button.disabled = false; }
 });
 
+// Normalize accidental spaces in the signup email before browser validation.
+const janusSignupEmailField = document.getElementById('janusSignupEmail');
+janusSignupEmailField?.addEventListener('input', () => {
+  const cleaned = janusSignupEmailField.value.trim();
+  if (cleaned !== janusSignupEmailField.value) janusSignupEmailField.value = cleaned;
+});
+
 document.getElementById('janusAccountSignupForm')?.addEventListener('submit', async event => {
   event.preventDefault();
   const status = document.getElementById('janusGlobalAuthStatus');
