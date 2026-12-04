@@ -514,9 +514,14 @@ function completeJanusAccountLogin(result) {
   if (!result || !result.accountToken || !result.profile) throw new Error('JANUS did not return a valid account session.');
   janusAccountToken = result.accountToken;
   localStorage.setItem('janusAccountToken', janusAccountToken);
-  janusCurrentProfile = result.profile;
-  janusProfileCacheAt = Date.now();
-  renderJanusProfileData(result.profile);
+  janusCurrentProfile = { ...result.profile };
+  if (!janusCurrentProfile.photoDataUrl) {
+    janusCurrentProfile.photoDataUrl = readJanusCachedProfilePhoto(janusCurrentProfile.email);
+  }
+  janusProfileCacheAt = 0; // Fetch complete details/photo immediately after authentication.
+  renderJanusProfileData(janusCurrentProfile);
+  // Queue the authenticated profile refresh before optional gallery/voting requests.
+  loadJanusProfile().catch(error => console.warn('[JANUS] Initial profile refresh failed:', error));
   janusGoogleVerifiedUser = {
     email: result.profile.email,
     displayName: result.profile.displayName || '',
@@ -653,6 +658,26 @@ document.getElementById('janusVerifiedContinue')?.addEventListener('click', () =
   document.getElementById('janusLoginEmail')?.focus();
 });
 
+function janusProfilePhotoCacheKey(email) {
+  return 'janusProfilePhoto:' + String(email || '').trim().toLowerCase();
+}
+
+function readJanusCachedProfilePhoto(email) {
+  try { return sessionStorage.getItem(janusProfilePhotoCacheKey(email)) || ''; }
+  catch (ignored) { return ''; }
+}
+
+function saveJanusCachedProfilePhoto(email, dataUrl) {
+  if (!email || !dataUrl) return;
+  try { sessionStorage.setItem(janusProfilePhotoCacheKey(email), dataUrl); }
+  catch (ignored) { /* Cache is optional; never block profile rendering. */ }
+}
+
+function clearJanusCachedProfilePhoto(email) {
+  try { if (email) sessionStorage.removeItem(janusProfilePhotoCacheKey(email)); }
+  catch (ignored) {}
+}
+
 function updateJanusProfileAvatars(photoDataUrl, displayName) {
   const initial = (displayName || 'J').trim().charAt(0).toUpperCase() || 'J';
   const pairs = [
@@ -686,6 +711,7 @@ function renderJanusProfileData(profile) {
   if (greeting) greeting.textContent = profile.displayName || profile.email;
   const profileIdentity = document.getElementById('janusProfileIdentity');
   if (profileIdentity) profileIdentity.textContent = profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+  if (profile.photoDataUrl) saveJanusCachedProfilePhoto(profile.email, profile.photoDataUrl);
   updateJanusProfileAvatars(profile.photoDataUrl || '', profile.displayName || profile.email || 'J');
 }
 
@@ -739,6 +765,36 @@ document.getElementById('janusProfileNameForm')?.addEventListener('submit', asyn
   } finally { button.disabled = false; }
 });
 
+async function janusCompressProfilePhoto(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.76));
+    if (!blob) throw new Error('Could not compress the selected image.');
+    if (blob.size > 90 * 1024) {
+      const smaller = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.58));
+      if (smaller && smaller.size < blob.size) blob = smaller;
+    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read the compressed image.'));
+      reader.readAsDataURL(blob);
+    });
+    return { dataUrl, mimeType: 'image/jpeg', size: blob.size };
+  } finally {
+    if (bitmap) bitmap.close();
+  }
+}
+
 async function uploadJanusProfilePhoto(file) {
   const status = document.getElementById('janusProfileStatus');
   const input = document.getElementById('janusProfilePhotoInput');
@@ -756,28 +812,29 @@ async function uploadJanusProfilePhoto(file) {
 
   const chooseButton = document.getElementById('janusChooseProfilePhoto');
   if (chooseButton) { chooseButton.disabled = true; chooseButton.textContent = '…'; }
-  if (status) status.textContent = 'Uploading your profile photo securely…';
+  if (status) status.textContent = 'Optimizing your profile photo…';
   try {
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.onerror = () => reject(new Error('Could not read the selected image.'));
-      reader.readAsDataURL(file);
-    });
+    const compressed = await janusCompressProfilePhoto(file);
+    const dataUrl = compressed.dataUrl;
 
-    // Show the selected image immediately in both the modal and site header.
+    // Preview immediately; only commit the cached copy after the server confirms.
     updateJanusProfileAvatars(dataUrl, janusCurrentProfile?.displayName || janusCurrentProfile?.email || 'J');
+    if (status) status.textContent = 'Uploading optimized photo…';
 
     const result = await sendJanusRequest({
       action: 'janusAccountUploadProfilePhoto',
-      mimeType: file.type,
+      mimeType: compressed.mimeType,
       photoBase64: dataUrl.split(',')[1] || ''
     });
-    if (janusCurrentProfile) { janusCurrentProfile.photoDataUrl = dataUrl; janusProfileCacheAt = Date.now(); }
-    if (status) status.textContent = result.message || 'Profile photo updated.';
+    if (janusCurrentProfile) {
+      janusCurrentProfile.photoDataUrl = dataUrl;
+      janusProfileCacheAt = Date.now();
+      saveJanusCachedProfilePhoto(janusCurrentProfile.email, dataUrl);
+      renderJanusProfileData(janusCurrentProfile);
+    }
+    if (status) status.textContent = (result.message || 'Profile photo updated.') + ' · Optimized to ' + Math.round(compressed.size / 1024) + ' KB';
   } catch (error) {
     if (status) status.textContent = error.message || 'Could not upload your profile photo.';
-    // Restore the last server-confirmed photo if the upload fails.
     await loadJanusProfile();
   } finally {
     if (input) input.value = '';
@@ -813,6 +870,7 @@ document.getElementById('janusPasswordChangeForm')?.addEventListener('submit', a
 });
 document.getElementById('janusLogout')?.addEventListener('click', async () => {
   try { if (janusAccountToken) await sendJanusRequest({ action: 'janusAccountLogout' }); } catch (ignored) {}
+  clearJanusCachedProfilePhoto(janusCurrentProfile?.email);
   janusAccountToken = '';
   janusCurrentProfile = null;
   janusGoogleVerifiedUser = null;
