@@ -174,3 +174,31 @@ body{background:#050505;color:#f5eee2}
 .janus-photo-hint{text-align:center;margin:0 auto 18px;max-width:290px}
 @media(max-width:850px){.janus-account-controls{gap:8px;margin-left:8px}#janusAccountGreeting{max-width:90px}}
 @media(max-width:650px){.janus-account-controls{margin:10px 0 0;justify-content:center;flex-wrap:nowrap}.janus-header-profile{width:38px;height:38px;flex-basis:38px}#janusAccountGreeting{max-width:85px}}
+
+
+/* JANUS AVATAR FIX — centered crop and full circular fill */
+.janus-profile-avatar-wrap img,
+.janus-profile-avatar-edit>img,
+.janus-header-profile img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:100%;
+  min-height:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  object-position:50% 50%;
+}
+.janus-profile-avatar-wrap img{
+  width:112px;
+  height:112px;
+  flex:0 0 112px;
+}
+.janus-profile-avatar-edit>img{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+}
+.janus-header-profile img{
+  border-radius:50%;
+}
