@@ -649,14 +649,105 @@ document.getElementById('janusVerifiedContinue')?.addEventListener('click', () =
   document.getElementById('janusLoginEmail')?.focus();
 });
 
-document.getElementById('janusOpenProfile')?.addEventListener('click', () => {
+async function loadJanusProfile() {
+  const status = document.getElementById('janusProfileStatus');
+  if (status) status.textContent = 'Loading your profile…';
+  try {
+    const result = await sendJanusRequest({ action: 'janusAccountProfile' });
+    if (!result || result.success !== true || !result.profile) throw new Error(result?.message || 'Could not load your JANUS profile.');
+    janusCurrentProfile = result.profile;
+    const email = document.getElementById('janusProfileEmail');
+    const name = document.getElementById('janusProfileName');
+    const identity = document.getElementById('janusProfileIdentity');
+    const avatar = document.getElementById('janusProfileAvatar');
+    const fallback = document.getElementById('janusProfileAvatarFallback');
+    if (email) email.textContent = result.profile.email || '';
+    if (name) name.value = result.profile.displayName || '';
+    if (identity) identity.textContent = result.profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+    const greeting = document.getElementById('janusAccountGreeting');
+    if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
+    if (avatar && result.profile.photoDataUrl) {
+      avatar.src = result.profile.photoDataUrl;
+      avatar.hidden = false;
+      if (fallback) fallback.hidden = true;
+    } else {
+      if (avatar) { avatar.removeAttribute('src'); avatar.hidden = true; }
+      if (fallback) {
+        fallback.textContent = (result.profile.displayName || result.profile.email || 'J').trim().charAt(0).toUpperCase();
+        fallback.hidden = false;
+      }
+    }
+    if (status) status.textContent = '';
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Could not load your profile.';
+  }
+}
+
+document.getElementById('janusOpenProfile')?.addEventListener('click', async () => {
   const modal = document.getElementById('janusProfileModal');
   if (modal) modal.hidden = false;
+  await loadJanusProfile();
 });
 document.getElementById('janusProfileClose')?.addEventListener('click', () => {
   const modal = document.getElementById('janusProfileModal');
   if (modal) modal.hidden = true;
 });
+document.getElementById('janusProfileNameForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = document.getElementById('janusProfileStatus');
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const result = await sendJanusRequest({
+      action: 'janusAccountUpdateProfile',
+      displayName: document.getElementById('janusProfileName').value
+    });
+    if (result.profile) janusCurrentProfile = { ...(janusCurrentProfile || {}), ...result.profile };
+    const greeting = document.getElementById('janusAccountGreeting');
+    if (greeting) greeting.textContent = result.profile?.displayName || document.getElementById('janusProfileName').value;
+    if (status) status.textContent = result.message || 'Profile updated.';
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Could not update your profile.';
+  } finally { button.disabled = false; }
+});
+
+document.getElementById('janusProfilePhotoForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = document.getElementById('janusProfileStatus');
+  const input = document.getElementById('janusProfilePhotoInput');
+  const file = input?.files?.[0];
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  if (!file) { if (status) status.textContent = 'Choose a profile photo first.'; return; }
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+    if (status) status.textContent = 'Choose a JPG, PNG or WEBP image.';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    if (status) status.textContent = 'Profile photo must be 2 MB or smaller.';
+    return;
+  }
+  button.disabled = true;
+  if (status) status.textContent = 'Uploading your profile photo securely…';
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read the selected image.'));
+      reader.readAsDataURL(file);
+    });
+    const result = await sendJanusRequest({
+      action: 'janusAccountUploadProfilePhoto',
+      mimeType: file.type,
+      photoBase64: dataUrl.split(',')[1] || ''
+    });
+    input.value = '';
+    await loadJanusProfile();
+    if (status) status.textContent = result.message || 'Profile photo updated.';
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Could not upload your profile photo.';
+  } finally { button.disabled = false; }
+});
+
 document.getElementById('janusPasswordChangeForm')?.addEventListener('submit', async event => {
   event.preventDefault();
   const status = document.getElementById('janusProfileStatus');
