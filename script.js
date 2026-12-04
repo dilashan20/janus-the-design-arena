@@ -664,6 +664,10 @@ async function loadJanusProfile() {
     if (email) email.textContent = result.profile.email || '';
     if (name) name.value = result.profile.displayName || '';
     if (identity) identity.textContent = result.profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+    const passwordDetails = document.getElementById('janusPasswordDetails');
+    const passwordNote = document.getElementById('janusPasswordNote');
+    if (passwordDetails) passwordDetails.hidden = result.profile.hasPassword !== true;
+    if (passwordNote) passwordNote.hidden = result.profile.hasPassword === true;
     const greeting = document.getElementById('janusAccountGreeting');
     if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
     if (avatar && result.profile.photoDataUrl) {
