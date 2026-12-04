@@ -475,6 +475,7 @@ let janusGoogleVerifiedUser = null;
 let janusGoogleVerificationPending = false;
 let janusAccountToken = localStorage.getItem('janusAccountToken') || '';
 let janusCurrentProfile = null;
+let janusProfileCacheAt = 0;
 let janusPendingGoogleCredential = null;
 let janusGoogleIntent = 'login';
 
@@ -514,6 +515,8 @@ function completeJanusAccountLogin(result) {
   janusAccountToken = result.accountToken;
   localStorage.setItem('janusAccountToken', janusAccountToken);
   janusCurrentProfile = result.profile;
+  janusProfileCacheAt = Date.now();
+  renderJanusProfileData(result.profile);
   janusGoogleVerifiedUser = {
     email: result.profile.email,
     displayName: result.profile.displayName || '',
@@ -667,31 +670,44 @@ function updateJanusProfileAvatars(photoDataUrl, displayName) {
   });
 }
 
+function renderJanusProfileData(profile) {
+  if (!profile) return;
+  const email = document.getElementById('janusProfileEmail');
+  const name = document.getElementById('janusProfileName');
+  const identity = document.getElementById('janusProfileIdentity');
+  if (email) email.textContent = profile.email || '';
+  if (name) name.value = profile.displayName || '';
+  if (identity) identity.textContent = profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+  const passwordDetails = document.getElementById('janusPasswordDetails');
+  const passwordNote = document.getElementById('janusPasswordNote');
+  if (passwordDetails) passwordDetails.hidden = profile.hasPassword !== true;
+  if (passwordNote) passwordNote.hidden = profile.hasPassword === true;
+  const greeting = document.getElementById('janusAccountGreeting');
+  if (greeting) greeting.textContent = profile.displayName || profile.email;
+  const profileIdentity = document.getElementById('janusProfileIdentity');
+  if (profileIdentity) profileIdentity.textContent = profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+  updateJanusProfileAvatars(profile.photoDataUrl || '', profile.displayName || profile.email || 'J');
+}
+
 async function loadJanusProfile() {
   const status = document.getElementById('janusProfileStatus');
-  if (status) status.textContent = 'Loading your profile…';
+  // Show the last verified profile immediately; refresh quietly only when stale.
+  if (janusCurrentProfile) {
+    renderJanusProfileData(janusCurrentProfile);
+    if (status) status.textContent = '';
+    if (Date.now() - janusProfileCacheAt < 60000) return;
+  } else if (status) {
+    status.textContent = 'Loading your profile…';
+  }
   try {
     const result = await sendJanusRequest({ action: 'janusAccountProfile' });
     if (!result || result.success !== true || !result.profile) throw new Error(result?.message || 'Could not load your JANUS profile.');
     janusCurrentProfile = result.profile;
-    const email = document.getElementById('janusProfileEmail');
-    const name = document.getElementById('janusProfileName');
-    const identity = document.getElementById('janusProfileIdentity');
-    const avatar = document.getElementById('janusProfileAvatar');
-    const fallback = document.getElementById('janusProfileAvatarFallback');
-    if (email) email.textContent = result.profile.email || '';
-    if (name) name.value = result.profile.displayName || '';
-    if (identity) identity.textContent = result.profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
-    const passwordDetails = document.getElementById('janusPasswordDetails');
-    const passwordNote = document.getElementById('janusPasswordNote');
-    if (passwordDetails) passwordDetails.hidden = result.profile.hasPassword !== true;
-    if (passwordNote) passwordNote.hidden = result.profile.hasPassword === true;
-    const greeting = document.getElementById('janusAccountGreeting');
-    if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
-    updateJanusProfileAvatars(result.profile.photoDataUrl || '', result.profile.displayName || result.profile.email || 'J');
+    janusProfileCacheAt = Date.now();
+    renderJanusProfileData(result.profile);
     if (status) status.textContent = '';
   } catch (error) {
-    if (status) status.textContent = error.message || 'Could not load your profile.';
+    if (!janusCurrentProfile && status) status.textContent = error.message || 'Could not load your profile.';
   }
 }
 
@@ -714,7 +730,7 @@ document.getElementById('janusProfileNameForm')?.addEventListener('submit', asyn
       action: 'janusAccountUpdateProfile',
       displayName: document.getElementById('janusProfileName').value
     });
-    if (result.profile) janusCurrentProfile = { ...(janusCurrentProfile || {}), ...result.profile };
+    if (result.profile) { janusCurrentProfile = { ...(janusCurrentProfile || {}), ...result.profile }; janusProfileCacheAt = Date.now(); renderJanusProfileData(janusCurrentProfile); }
     const greeting = document.getElementById('janusAccountGreeting');
     if (greeting) greeting.textContent = result.profile?.displayName || document.getElementById('janusProfileName').value;
     if (status) status.textContent = result.message || 'Profile updated.';
@@ -757,7 +773,7 @@ async function uploadJanusProfilePhoto(file) {
       mimeType: file.type,
       photoBase64: dataUrl.split(',')[1] || ''
     });
-    if (janusCurrentProfile) janusCurrentProfile.photoDataUrl = dataUrl;
+    if (janusCurrentProfile) { janusCurrentProfile.photoDataUrl = dataUrl; janusProfileCacheAt = Date.now(); }
     if (status) status.textContent = result.message || 'Profile photo updated.';
   } catch (error) {
     if (status) status.textContent = error.message || 'Could not upload your profile photo.';
