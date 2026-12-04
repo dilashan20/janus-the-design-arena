@@ -221,3 +221,16 @@ body{background:#050505;color:#f5eee2}
   object-position:50% 50%;
   border-radius:50%;
 }
+
+
+/* JANUS AVATAR VISIBILITY FIX V3 — preserve hidden state and fill circle */
+.janus-profile-avatar-edit [hidden]{display:none!important;}
+.janus-profile-avatar-edit>img:not([hidden]){
+  display:block!important;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+}
+.janus-profile-avatar-edit>.janus-profile-avatar-fallback:not([hidden]){
+  display:grid!important;
+  place-items:center;
+}
