@@ -527,6 +527,7 @@ function completeJanusAccountLogin(result) {
   if (controls) controls.hidden = false;
   const greeting = document.getElementById('janusAccountGreeting');
   if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
+  updateJanusProfileAvatars(result.profile.photoDataUrl || '', result.profile.displayName || result.profile.email || 'J');
   const profileIdentity = document.getElementById('janusProfileIdentity');
   if (profileIdentity) profileIdentity.textContent = (result.profile.displayName || 'JANUS member') + ' · ' + result.profile.email;
   ['janusGoogleSignIn','janusAdminGoogleSignIn'].forEach(id => document.getElementById(id)?.replaceChildren());
@@ -649,6 +650,23 @@ document.getElementById('janusVerifiedContinue')?.addEventListener('click', () =
   document.getElementById('janusLoginEmail')?.focus();
 });
 
+function updateJanusProfileAvatars(photoDataUrl, displayName) {
+  const initial = (displayName || 'J').trim().charAt(0).toUpperCase() || 'J';
+  const pairs = [
+    { image: document.getElementById('janusProfileAvatar'), fallback: document.getElementById('janusProfileAvatarFallback') },
+    { image: document.getElementById('janusHeaderProfileAvatar'), fallback: document.getElementById('janusHeaderProfileFallback') }
+  ];
+  pairs.forEach(({ image, fallback }) => {
+    if (photoDataUrl) {
+      if (image) { image.src = photoDataUrl; image.hidden = false; }
+      if (fallback) fallback.hidden = true;
+    } else {
+      if (image) { image.removeAttribute('src'); image.hidden = true; }
+      if (fallback) { fallback.textContent = initial; fallback.hidden = false; }
+    }
+  });
+}
+
 async function loadJanusProfile() {
   const status = document.getElementById('janusProfileStatus');
   if (status) status.textContent = 'Loading your profile…';
@@ -670,17 +688,7 @@ async function loadJanusProfile() {
     if (passwordNote) passwordNote.hidden = result.profile.hasPassword === true;
     const greeting = document.getElementById('janusAccountGreeting');
     if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
-    if (avatar && result.profile.photoDataUrl) {
-      avatar.src = result.profile.photoDataUrl;
-      avatar.hidden = false;
-      if (fallback) fallback.hidden = true;
-    } else {
-      if (avatar) { avatar.removeAttribute('src'); avatar.hidden = true; }
-      if (fallback) {
-        fallback.textContent = (result.profile.displayName || result.profile.email || 'J').trim().charAt(0).toUpperCase();
-        fallback.hidden = false;
-      }
-    }
+    updateJanusProfileAvatars(result.profile.photoDataUrl || '', result.profile.displayName || result.profile.email || 'J');
     if (status) status.textContent = '';
   } catch (error) {
     if (status) status.textContent = error.message || 'Could not load your profile.';
@@ -715,22 +723,23 @@ document.getElementById('janusProfileNameForm')?.addEventListener('submit', asyn
   } finally { button.disabled = false; }
 });
 
-document.getElementById('janusProfilePhotoForm')?.addEventListener('submit', async event => {
-  event.preventDefault();
+async function uploadJanusProfilePhoto(file) {
   const status = document.getElementById('janusProfileStatus');
   const input = document.getElementById('janusProfilePhotoInput');
-  const file = input?.files?.[0];
-  const button = event.currentTarget.querySelector('button[type="submit"]');
-  if (!file) { if (status) status.textContent = 'Choose a profile photo first.'; return; }
+  if (!file) return;
   if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
     if (status) status.textContent = 'Choose a JPG, PNG or WEBP image.';
+    if (input) input.value = '';
     return;
   }
   if (file.size > 2 * 1024 * 1024) {
     if (status) status.textContent = 'Profile photo must be 2 MB or smaller.';
+    if (input) input.value = '';
     return;
   }
-  button.disabled = true;
+
+  const chooseButton = document.getElementById('janusChooseProfilePhoto');
+  if (chooseButton) { chooseButton.disabled = true; chooseButton.textContent = '…'; }
   if (status) status.textContent = 'Uploading your profile photo securely…';
   try {
     const dataUrl = await new Promise((resolve, reject) => {
@@ -739,17 +748,32 @@ document.getElementById('janusProfilePhotoForm')?.addEventListener('submit', asy
       reader.onerror = () => reject(new Error('Could not read the selected image.'));
       reader.readAsDataURL(file);
     });
+
+    // Show the selected image immediately in both the modal and site header.
+    updateJanusProfileAvatars(dataUrl, janusCurrentProfile?.displayName || janusCurrentProfile?.email || 'J');
+
     const result = await sendJanusRequest({
       action: 'janusAccountUploadProfilePhoto',
       mimeType: file.type,
       photoBase64: dataUrl.split(',')[1] || ''
     });
-    input.value = '';
-    await loadJanusProfile();
+    if (janusCurrentProfile) janusCurrentProfile.photoDataUrl = dataUrl;
     if (status) status.textContent = result.message || 'Profile photo updated.';
   } catch (error) {
     if (status) status.textContent = error.message || 'Could not upload your profile photo.';
-  } finally { button.disabled = false; }
+    // Restore the last server-confirmed photo if the upload fails.
+    await loadJanusProfile();
+  } finally {
+    if (input) input.value = '';
+    if (chooseButton) { chooseButton.disabled = false; chooseButton.textContent = '＋'; }
+  }
+}
+
+document.getElementById('janusChooseProfilePhoto')?.addEventListener('click', () => {
+  document.getElementById('janusProfilePhotoInput')?.click();
+});
+document.getElementById('janusProfilePhotoInput')?.addEventListener('change', event => {
+  uploadJanusProfilePhoto(event.currentTarget.files?.[0]);
 });
 
 document.getElementById('janusPasswordChangeForm')?.addEventListener('submit', async event => {
