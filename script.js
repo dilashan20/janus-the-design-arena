@@ -105,21 +105,14 @@ fileInput?.addEventListener('change', () => {
   }
 });
 
-/* HIDDEN BACKEND IFRAME */
-let janusFrame = document.getElementById('janusBackendFrame');
-if (!janusFrame) {
-  janusFrame = document.createElement('iframe');
-  janusFrame.id = 'janusBackendFrame';
-  janusFrame.name = 'janusBackendFrame';
-  janusFrame.hidden = true;
-  document.body.appendChild(janusFrame);
-}
-
-/* SEND ONE REQUEST TO APPS SCRIPT */
+/* SEND REQUESTS THROUGH ISOLATED HIDDEN IFRAMES
+   Each request gets its own target so independent JANUS operations can run
+   concurrently without replacing another request's response document. */
 function sendJanusRequestNow(payload) {
   return new Promise((resolve, reject) => {
     const requestId =
       'JANUS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
+    const frameName = 'janusFrame_' + requestId.replace(/[^a-zA-Z0-9_]/g, '');
 
     if (janusAccountToken && !['janusAccountLogin','janusAccountSignup','janusAccountGoogleLogin','verifyGoogleToken'].includes(payload.action)) {
       payload.accountToken = janusAccountToken;
@@ -128,11 +121,16 @@ function sendJanusRequestNow(payload) {
 
     let finished = false;
     const backendForm = document.createElement('form');
+    const requestFrame = document.createElement('iframe');
+    requestFrame.name = frameName;
+    requestFrame.title = 'JANUS secure request';
+    requestFrame.hidden = true;
 
     const cleanup = () => {
       window.removeEventListener('message', onMessage);
       clearTimeout(timeout);
       backendForm.remove();
+      requestFrame.remove();
     };
 
     const finish = (callback, value) => {
@@ -156,14 +154,14 @@ function sendJanusRequestNow(payload) {
     };
 
     const timeout = setTimeout(() => {
-      finish(reject, new Error('The server response timed out. Please retry after checking your application status.')); 
+      finish(reject, new Error('The server response timed out. Please retry after checking your application status.'));
     }, REQUEST_TIMEOUT);
 
     window.addEventListener('message', onMessage);
 
     backendForm.method = 'POST';
     backendForm.action = JANUS_BACKEND_URL;
-    backendForm.target = 'janusBackendFrame';
+    backendForm.target = frameName;
     backendForm.style.display = 'none';
 
     const input = document.createElement('input');
@@ -172,7 +170,7 @@ function sendJanusRequestNow(payload) {
     input.value = JSON.stringify(payload);
 
     backendForm.appendChild(input);
-    document.body.appendChild(backendForm);
+    document.body.append(requestFrame, backendForm);
 
     try {
       backendForm.submit();
@@ -182,15 +180,8 @@ function sendJanusRequestNow(payload) {
   });
 }
 
-/* SERIALIZE BACKEND REQUESTS
-   All requests share one hidden iframe. Queue them so a later form POST
-   cannot replace an earlier response before its requestId is received. */
-let janusRequestQueue = Promise.resolve();
-
 function sendJanusRequest(payload) {
-  const request = janusRequestQueue.then(() => sendJanusRequestNow(payload));
-  janusRequestQueue = request.then(() => undefined, () => undefined);
-  return request;
+  return sendJanusRequestNow(payload);
 }
 
 /* CONVERT ONE SMALL CHUNK TO BASE64 */
