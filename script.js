@@ -491,22 +491,12 @@ async function handleJanusGoogleCredential(response) {
     ? 'Verifying your Google Account for registration…'
     : 'Signing in with Google securely…';
   try {
-    if (janusGoogleIntent === 'login') {
-      const login = await sendJanusRequest({ action: 'janusAccountGoogleLogin', credential: response.credential });
-      completeJanusAccountLogin(login);
+    if (janusGoogleIntent !== 'login') {
+      if (globalStatus) globalStatus.textContent = 'Google Login is available from the Login tab only.';
       return;
     }
-    const verified = await sendJanusRequest({ action: 'verifyGoogleToken', credential: response.credential });
-    if (!verified.verified || !verified.email || !verified.subject) throw new Error('Google identity could not be verified.');
-    const panel = document.getElementById('janusGoogleSignupPanel');
-    const form = document.getElementById('janusAccountSignupForm');
-    const email = document.getElementById('janusSignupEmail');
-    const name = document.getElementById('janusSignupName');
-    if (panel) panel.hidden = false;
-    if (form) form.hidden = false;
-    if (email) email.value = verified.email;
-    if (name && !name.value) name.value = verified.displayName || '';
-    if (globalStatus) globalStatus.textContent = 'GOOGLE VERIFIED. Complete the form to create your JANUS account.';
+    const login = await sendJanusRequest({ action: 'janusAccountGoogleLogin', credential: response.credential });
+    completeJanusAccountLogin(login);
   } catch (error) {
     if (globalStatus) {
       const message = error.message || 'Google sign-in failed. Please try again.';
@@ -574,24 +564,20 @@ function renderJanusGoogleButton() {
 function showJanusAuthTab(tab) {
   const isLogin = tab === 'login';
   janusGoogleIntent = isLogin ? 'login' : 'signup';
-  if (!isLogin) {
-    janusPendingGoogleCredential = null;
-    const signupForm = document.getElementById('janusAccountSignupForm');
-    if (signupForm) signupForm.hidden = true;
-    const panel = document.getElementById('janusGoogleSignupPanel');
-    if (panel) panel.hidden = false;
-  }
+  janusPendingGoogleCredential = null;
   const loginForm = document.getElementById('janusAccountLoginForm');
   const signupPanel = document.getElementById('janusGoogleSignupPanel');
+  const googleArea = document.querySelector('.janus-google-area');
   document.querySelector('.janus-account-card')?.classList.toggle('janus-signup-mode', !isLogin);
   if (loginForm) loginForm.hidden = !isLogin;
   if (signupPanel) signupPanel.hidden = isLogin;
+  if (googleArea) googleArea.hidden = !isLogin;
   document.querySelectorAll('[data-auth-tab]').forEach(button => button.classList.toggle('active', button.dataset.authTab === tab));
   const status = document.getElementById('janusGlobalAuthStatus');
   if (status) status.textContent = isLogin
     ? 'Log in with your JANUS email and password, or use Google.'
-    : 'Verify your Google Account, then create your JANUS profile and password.';
-  renderJanusGoogleButton();
+    : 'Create your JANUS account using your name, email address and password.';
+  if (isLogin) renderJanusGoogleButton();
 }
 
 document.querySelectorAll('[data-auth-tab]').forEach(button => button.addEventListener('click', () => showJanusAuthTab(button.dataset.authTab)));
@@ -616,18 +602,23 @@ document.getElementById('janusAccountLoginForm')?.addEventListener('submit', asy
 
 document.getElementById('janusAccountSignupForm')?.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!janusPendingGoogleCredential || janusGoogleIntent !== 'signup') return;
   const status = document.getElementById('janusGlobalAuthStatus');
   const button = event.currentTarget.querySelector('button[type="submit"]');
+  const password = document.getElementById('janusSignupPassword').value;
+  const confirmPassword = document.getElementById('janusSignupConfirmPassword').value;
+  if (password !== confirmPassword) {
+    if (status) status.textContent = 'Passwords do not match. Please check and try again.';
+    document.getElementById('janusSignupConfirmPassword').focus();
+    return;
+  }
   button.disabled = true;
   if (status) status.textContent = 'Creating your JANUS account securely…';
   try {
     const result = await sendJanusRequest({
       action: 'janusAccountSignup',
-      credential: janusPendingGoogleCredential,
       email: document.getElementById('janusSignupEmail').value,
       displayName: document.getElementById('janusSignupName').value,
-      password: document.getElementById('janusSignupPassword').value
+      password: password
     });
     if (!result || result.success !== true || result.accountCreated !== true) {
       throw new Error(result?.message || 'JANUS account creation could not be confirmed.');
@@ -635,16 +626,14 @@ document.getElementById('janusAccountSignupForm')?.addEventListener('submit', as
     janusAccountToken = '';
     janusCurrentProfile = null;
     janusGoogleVerifiedUser = null;
-    localStorage.removeItem('janusAccountToken');
     janusPendingGoogleCredential = null;
     janusGoogleCredential = null;
+    localStorage.removeItem('janusAccountToken');
     event.currentTarget.reset();
-    const emailField = document.getElementById('janusSignupEmail');
-    if (emailField) emailField.value = '';
     showJanusAuthTab('login');
     const popup = document.getElementById('janusVerifiedPopup');
     if (popup) popup.hidden = false;
-    if (status) status.textContent = 'Account verified and created. Please log in with your new JANUS email and password.';
+    if (status) status.textContent = 'Account created. Please log in with your new JANUS email and password.';
   } catch (error) {
     if (status) status.textContent = error.message || 'Account creation failed.';
   } finally { button.disabled = false; }
