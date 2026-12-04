@@ -276,3 +276,47 @@ body{background:#050505;color:#f5eee2}
   margin:0!important;
   border-radius:50%!important;
 }
+
+
+/* JANUS HEADER AVATAR FILL FIX V5 — force header photo to occupy the full circle */
+.janus-header-profile{
+  position:relative!important;
+  display:block!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  flex:0 0 42px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  isolation:isolate!important;
+}
+.janus-header-profile>img#janusHeaderProfileAvatar:not([hidden]){
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  box-sizing:border-box!important;
+}
+.janus-header-profile>#janusHeaderProfileFallback:not([hidden]){
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  border-radius:50%!important;
+}
