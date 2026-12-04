@@ -630,17 +630,13 @@ document.getElementById('janusAccountSignupForm')?.addEventListener('submit', as
     if (!result || result.success !== true || result.accountCreated !== true) {
       throw new Error(result?.message || 'JANUS account creation could not be confirmed.');
     }
-    janusAccountToken = '';
-    janusCurrentProfile = null;
-    janusGoogleVerifiedUser = null;
-    janusPendingGoogleCredential = null;
-    janusGoogleCredential = null;
-    localStorage.removeItem('janusAccountToken');
+    // Signup now returns a freshly issued JANUS session. Enter the site
+    // immediately instead of sending the member back to the login form.
     event.currentTarget.reset();
-    showJanusAuthTab('login');
     const popup = document.getElementById('janusVerifiedPopup');
-    if (popup) popup.hidden = false;
-    if (status) status.textContent = 'Account created. Please log in with your new JANUS email and password.';
+    if (popup) popup.hidden = true;
+    completeJanusAccountLogin(result);
+    if (status) status.textContent = 'ACCOUNT CREATED. Welcome to JANUS.';
   } catch (error) {
     if (status) status.textContent = error.message || 'Account creation failed.';
   } finally { button.disabled = false; }
