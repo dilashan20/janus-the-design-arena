@@ -116,17 +116,13 @@
       <button type="button" id="janusProfileClose" class="janus-profile-close" aria-label="Close">×</button>
       <div class="janus-auth-kicker">JANUS ACCOUNT</div>
       <h2 id="janusProfileTitle">MEMBER PROFILE</h2>
-      <div class="janus-profile-avatar-wrap">
+      <div class="janus-profile-avatar-wrap janus-profile-avatar-edit">
         <img id="janusProfileAvatar" alt="Your JANUS profile photo" hidden>
         <div id="janusProfileAvatarFallback" class="janus-profile-avatar-fallback">J</div>
+        <button type="button" id="janusChooseProfilePhoto" class="janus-avatar-upload-trigger" aria-label="Upload or change profile photo">＋</button>
+        <input type="file" id="janusProfilePhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
       </div>
-      <form id="janusProfilePhotoForm" class="janus-auth-form">
-        <label>PROFILE PHOTO
-          <input type="file" id="janusProfilePhotoInput" accept="image/jpeg,image/png,image/webp" required>
-        </label>
-        <small class="janus-profile-help">JPG, PNG or WEBP · Maximum 2 MB · Stored privately in JANUS Drive</small>
-        <button class="janus-auth-submit" type="submit">UPLOAD PROFILE PHOTO</button>
-      </form>
+      <p class="janus-profile-help janus-photo-hint">Tap the centre of the circle to upload or change your photo · JPG, PNG or WEBP · Max 2 MB</p>
       <div class="janus-profile-account-details">
         <span>ACCOUNT EMAIL</span>
         <strong id="janusProfileEmail">Loading…</strong>
@@ -197,8 +193,11 @@
 
     <div id="janusAccountControls" class="janus-account-controls" hidden>
       <span id="janusAccountGreeting"></span>
-      <button type="button" id="janusOpenProfile">PROFILE</button>
       <button type="button" id="janusLogout">LOG OUT</button>
+      <button type="button" id="janusOpenProfile" class="janus-header-profile" aria-label="Open your profile">
+        <img id="janusHeaderProfileAvatar" alt="" hidden>
+        <span id="janusHeaderProfileFallback">J</span>
+      </button>
     </div>
   </header>
 
@@ -954,7 +953,7 @@
 
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
-  <script src="script.js?v=20261204-janus-member-profile-v1"></script>
+  <script src="script.js?v=20261204-janus-member-profile-v2"></script>
 
   <style>
     #admin[hidden] { display: none !important; }
