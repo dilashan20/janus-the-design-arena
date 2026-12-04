@@ -112,16 +112,40 @@
     </div>
   </section>
   <section id="janusProfileModal" class="janus-profile-modal" hidden>
-    <div class="janus-profile-card">
+    <div class="janus-profile-card janus-profile-card-expanded" role="dialog" aria-modal="true" aria-labelledby="janusProfileTitle">
       <button type="button" id="janusProfileClose" class="janus-profile-close" aria-label="Close">×</button>
       <div class="janus-auth-kicker">JANUS ACCOUNT</div>
-      <h2>PROFILE SETTINGS</h2>
-      <p id="janusProfileIdentity"></p>
-      <form id="janusPasswordChangeForm" class="janus-auth-form">
-        <label>CURRENT PASSWORD<input type="password" id="janusCurrentPassword" autocomplete="current-password" required></label>
-        <label>NEW PASSWORD<input type="password" id="janusNewPassword" autocomplete="new-password" minlength="10" required></label>
-        <button class="janus-auth-submit" type="submit">UPDATE PASSWORD</button>
+      <h2 id="janusProfileTitle">MEMBER PROFILE</h2>
+      <div class="janus-profile-avatar-wrap">
+        <img id="janusProfileAvatar" alt="Your JANUS profile photo" hidden>
+        <div id="janusProfileAvatarFallback" class="janus-profile-avatar-fallback">J</div>
+      </div>
+      <form id="janusProfilePhotoForm" class="janus-auth-form">
+        <label>PROFILE PHOTO
+          <input type="file" id="janusProfilePhotoInput" accept="image/jpeg,image/png,image/webp" required>
+        </label>
+        <small class="janus-profile-help">JPG, PNG or WEBP · Maximum 2 MB · Stored privately in JANUS Drive</small>
+        <button class="janus-auth-submit" type="submit">UPLOAD PROFILE PHOTO</button>
       </form>
+      <div class="janus-profile-account-details">
+        <span>ACCOUNT EMAIL</span>
+        <strong id="janusProfileEmail">Loading…</strong>
+      </div>
+      <form id="janusProfileNameForm" class="janus-auth-form">
+        <label>DISPLAY NAME
+          <input type="text" id="janusProfileName" maxlength="100" required autocomplete="name">
+        </label>
+        <button class="janus-auth-submit" type="submit">SAVE PROFILE NAME</button>
+      </form>
+      <details class="janus-password-details">
+        <summary>CHANGE PASSWORD (OPTIONAL)</summary>
+        <form id="janusPasswordChangeForm" class="janus-auth-form">
+          <label>CURRENT PASSWORD<input type="password" id="janusCurrentPassword" autocomplete="current-password" required></label>
+          <label>NEW PASSWORD<input type="password" id="janusNewPassword" autocomplete="new-password" minlength="10" required></label>
+          <button class="janus-auth-submit" type="submit">UPDATE PASSWORD</button>
+        </form>
+      </details>
+      <p id="janusProfileIdentity"></p>
       <p id="janusProfileStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -929,7 +953,7 @@
 
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
-  <script src="script.js?v=20261204-janus-auto-entry-v3"></script>
+  <script src="script.js?v=20261204-janus-member-profile-v1"></script>
 
   <style>
     #admin[hidden] { display: none !important; }
