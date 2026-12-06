@@ -1,0 +1,42 @@
+/* JANUS UX ENHANCEMENTS — additive layer; preserves existing competition logic */
+:root{scroll-padding-top:92px}
+html{scroll-behavior:smooth}
+body{ text-rendering:optimizeLegibility }
+a,button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+:focus-visible{outline:3px solid #ffe08a!important;outline-offset:4px!important}
+.skip-link{position:fixed;z-index:2147483002;top:10px;left:10px;padding:13px 18px;background:#ffe08a;color:#15100a;font-weight:800;transform:translateY(-160%);transition:transform .2s}
+.skip-link:focus{transform:translateY(0)}
+.main-nav a[aria-current="location"]{color:#ffe08a;text-decoration:underline;text-decoration-color:#e8bd54;text-underline-offset:7px}
+.menu-toggle{min-width:44px;min-height:44px;align-items:center;justify-content:center;cursor:pointer}
+.main-nav a,.nav-apply,.button,.entry-form button,.janus-vote-button,.janus-auth-submit{min-height:44px}
+.entry-form label{line-height:1.65}
+.entry-form input:not([type="checkbox"]):not([type="file"]),.entry-form select,.entry-form textarea{min-height:48px;border-radius:3px;transition:border-color .18s,box-shadow .18s}
+.entry-form input:focus,.entry-form select:focus,.entry-form textarea:focus{border-color:#f0c45d!important;box-shadow:0 0 0 3px #e8bd5425}
+.entry-form input::placeholder,.entry-form textarea::placeholder{color:#9ca5b0;opacity:1}
+.entry-form input[type="checkbox"]{width:20px;height:20px;flex:0 0 20px;accent-color:#e8bd54}
+.upload-box{cursor:pointer;transition:border-color .2s,background .2s}
+.upload-box.is-dragover{border-color:#ffe08a!important;background:#e8bd5418!important;box-shadow:inset 0 0 0 2px #e8bd5440}
+.janus-char-counter{display:block;margin-top:6px;text-align:right;color:#aeb8c3;font-size:11px;letter-spacing:.3px}
+.janus-char-counter.near-limit{color:#ffd16b}
+.form-feedback:not(:empty){margin-top:16px;padding:13px 15px;border-left:3px solid #e8bd54;background:#e8bd5410;color:#f1d99d;line-height:1.7}
+button:disabled{cursor:not-allowed!important;opacity:.58}
+#janusBackToTop{position:fixed;right:22px;bottom:22px;z-index:900;width:48px;height:48px;border:1px solid #e8bd54;border-radius:50%;background:#111923;color:#ffe08a;font-size:21px;box-shadow:0 8px 28px #0008;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s;cursor:pointer}
+#janusBackToTop.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+@media(max-width:850px){
+ .site-header{padding-left:5%;padding-right:5%}
+ .menu-toggle{display:flex;flex-direction:column;gap:6px;padding:10px}
+ .menu-toggle span{display:block;width:24px;height:1px;background:#fff}
+ .main-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:18px 6%;background:#080b10;flex-direction:column;align-items:stretch;gap:5px;border-bottom:1px solid #76551e;box-shadow:0 18px 35px #0009}
+ .main-nav.open{display:flex}
+ .main-nav a{display:flex;align-items:center;min-height:46px;padding:12px 14px;font-size:11px}
+ .main-nav .nav-apply{justify-content:space-between}
+}
+@media(max-width:650px){
+ #janusBackToTop{right:14px;bottom:14px;width:46px;height:46px}
+ .entry-form{scroll-margin-top:84px}
+ .janus-voting-card,.janus-gallery-card{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
