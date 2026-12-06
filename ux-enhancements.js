@@ -147,6 +147,7 @@
       category.append(make('option',{value:''},'ALL CATEGORIES'));
       tools.append(search,category);gallery.before(tools);
       const updateOptions=()=>{
+        tools.hidden=!gallery.querySelector('.janus-gallery-card');
         const current=category.value;const values=[...new Set([...gallery.querySelectorAll('.janus-gallery-meta')].map(x=>x.textContent.trim()).filter(Boolean))].sort();
         category.replaceChildren(make('option',{value:''},'ALL CATEGORIES'));
         values.forEach(v=>category.append(make('option',{value:v},v)));
@@ -211,6 +212,7 @@
       ['ALL STATUSES','PENDING REVIEW','APPROVED','REJECTED'].forEach((v,i)=>status.append(make('option',{value:i?v:''},v)));
       bar.append(search,status);adminList.before(bar);
       const apply=()=>{
+        bar.hidden=!adminList.querySelector('.janus-admin-card');
         const q=search.value.trim().toLowerCase(),s=status.value;let count=0;
         adminList.querySelectorAll('.janus-admin-card').forEach(card=>{
           const text=card.textContent.toLowerCase();const visible=(!q||text.includes(q))&&(!s||text.includes(s.toLowerCase()));card.hidden=!visible;if(visible)count++;
