@@ -120,3 +120,75 @@ section[id],.showcase-section,.apply-section{scroll-margin-top:92px}
  .janus-voting-status{display:grid}
  .section,.showcase-section,.apply-section{padding-left:6%;padding-right:6%}
 }
+
+
+/* JANUS BUTTON FINISH — subtle moving shine with a warm gold glow */
+.button-gold,
+.nav-apply,
+.janus-auth-submit,
+.janus-vote-button,
+.janus-modal-logout,
+#janusAdminDashboard button,
+.janus-account-controls button{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  box-shadow:0 0 0 1px rgba(232,189,84,.08),0 0 16px rgba(232,189,84,.12);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.button-gold::after,
+.nav-apply::after,
+.janus-auth-submit::after,
+.janus-vote-button::after,
+.janus-modal-logout::after,
+#janusAdminDashboard button::after,
+.janus-account-controls button::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-55%;
+  left:-75%;
+  width:42%;
+  height:210%;
+  pointer-events:none;
+  transform:skewX(-24deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.58),transparent);
+  animation:janusButtonShine 5.2s ease-in-out infinite;
+}
+.button-gold:hover,
+.nav-apply:hover,
+.janus-auth-submit:hover,
+.janus-vote-button:not(:disabled):hover,
+.janus-modal-logout:hover,
+#janusAdminDashboard button:hover,
+.janus-account-controls button:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+  box-shadow:0 0 8px rgba(255,218,126,.32),0 0 26px rgba(232,189,84,.34),0 8px 24px rgba(0,0,0,.28);
+}
+.button-gold > *,
+.nav-apply > *,
+.janus-auth-submit > *,
+.janus-vote-button > *,
+.janus-modal-logout > *,
+#janusAdminDashboard button > *,
+.janus-account-controls button > *{position:relative;z-index:1}
+.button-gold:disabled,
+.janus-auth-submit:disabled,
+.janus-vote-button:disabled,
+#janusAdminDashboard button:disabled{box-shadow:none;filter:none;transform:none}
+.button-gold:disabled::after,
+.janus-auth-submit:disabled::after,
+.janus-vote-button:disabled::after,
+#janusAdminDashboard button:disabled::after{animation:none;opacity:0}
+@keyframes janusButtonShine{
+  0%,58%{left:-75%;opacity:0}
+  66%{opacity:.85}
+  82%{left:135%;opacity:0}
+  100%{left:135%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .button-gold::after,.nav-apply::after,.janus-auth-submit::after,
+  .janus-vote-button::after,.janus-modal-logout::after,
+  #janusAdminDashboard button::after,.janus-account-controls button::after{animation:none}
+}
