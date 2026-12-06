@@ -25,13 +25,9 @@
         nav.classList.remove('open');
         toggle.setAttribute('aria-expanded', 'false');
       };
-      toggle.addEventListener('click', () => {
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!expanded));
-      });
       nav.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', closeMenu));
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && nav.classList.contains('open')) {
           closeMenu();
           toggle.focus();
         }
