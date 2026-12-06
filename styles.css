@@ -330,7 +330,8 @@ body{background:#050505;color:#f5eee2}
   mask-image:radial-gradient(ellipse 76% 78% at 43% 48%,#000 48%,rgba(0,0,0,.96) 62%,rgba(0,0,0,.62) 76%,transparent 100%);
 }
 .hero-portrait img{
-  filter:contrast(1.04) saturate(.78) brightness(.82);
+  /* Preserve the portrait's original brightness and natural highlight level. */
+  filter:contrast(1.08) saturate(.9);
   mix-blend-mode:screen;
 }
 .hero-portrait:after{
