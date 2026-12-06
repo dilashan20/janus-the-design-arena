@@ -158,8 +158,8 @@
           const text=card.textContent.toLowerCase(),cardCat=card.querySelector('.janus-gallery-meta')?.textContent.trim()||'';
           const visible=(!q||text.includes(q))&&(!cat||cardCat===cat);card.hidden=!visible;if(visible)shown++;
         });
-        gallery.querySelector('.janus-empty-filter')?.remove();
-        if(gallery.querySelector('.janus-gallery-card')&&shown===0)gallery.append(make('p',{class:'janus-empty-filter'},'No designs match your search. Try another keyword or category.'));
+        if(gallery.querySelector('.janus-gallery-card')&&shown===0&&!gallery.querySelector('.janus-empty-filter'))gallery.append(make('p',{class:'janus-empty-filter'},'No designs match your search. Try another keyword or category.'));
+        if(shown>0)gallery.querySelector('.janus-empty-filter')?.remove();
       };
       search.addEventListener('input',filter);category.addEventListener('change',filter);
       const observer=new MutationObserver(()=>{updateOptions();filter();bindGalleryImages();});
@@ -213,10 +213,10 @@
       const apply=()=>{
         const q=search.value.trim().toLowerCase(),s=status.value;let count=0;
         adminList.querySelectorAll('.janus-admin-card').forEach(card=>{
-          const text=card.textContent.toLowerCase();const visible=(!q||text.includes(q))&&(!s||text.includes(s));card.hidden=!visible;if(visible)count++;
+          const text=card.textContent.toLowerCase();const visible=(!q||text.includes(q))&&(!s||text.includes(s.toLowerCase()));card.hidden=!visible;if(visible)count++;
         });
-        adminList.querySelector('.janus-empty-filter')?.remove();
-        if(adminList.querySelector('.janus-admin-card')&&count===0)adminList.append(make('p',{class:'janus-empty-filter'},'No applications match these filters.'));
+        if(adminList.querySelector('.janus-admin-card')&&count===0&&!adminList.querySelector('.janus-empty-filter'))adminList.append(make('p',{class:'janus-empty-filter'},'No applications match these filters.'));
+        if(count>0)adminList.querySelector('.janus-empty-filter')?.remove();
       };
       search.addEventListener('input',apply);status.addEventListener('change',apply);
       new MutationObserver(apply).observe(adminList,{childList:true,subtree:true});
