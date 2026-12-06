@@ -229,3 +229,35 @@
     if(voting)new MutationObserver(()=>voting.querySelectorAll('.janus-voting-card>img').forEach(img=>{if(!img.hasAttribute('alt')||!img.alt)img.alt='JANUS competition entry';})).observe(voting,{childList:true,subtree:true});
   });
 })();
+
+
+/* JANUS cinematic text reveal — frontend only */
+(() => {
+  const initJanusTextReveal = () => {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const targets = document.querySelectorAll(
+      '.vision-heading h2, .arena-heading h2, .showcase-heading h2, .team-heading h2, .form-heading h2, .section-heading h2'
+    );
+    if (!targets.length) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('janus-text-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('janus-text-visible');
+        observer.unobserve(entry.target);
+      });
+    }, {threshold:0.18, rootMargin:'0px 0px -35px 0px'});
+    targets.forEach(el => {
+      el.classList.add('janus-text-reveal');
+      observer.observe(el);
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initJanusTextReveal, {once:true});
+  } else {
+    initJanusTextReveal();
+  }
+})();
