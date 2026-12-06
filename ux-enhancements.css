@@ -59,3 +59,62 @@ button:disabled{cursor:not-allowed!important;opacity:.58}
  .janus-account-controls{margin:0}
  .janus-header-profile{width:34px;height:34px;flex-basis:34px}
 }
+
+
+/* JANUS UX PHASE 2 — gallery, voting, form, profile and admin polish */
+:root{--janus-gold:#e8bd54;--janus-panel:#111923;--janus-border:rgba(207,220,239,.16)}
+section[id],.showcase-section,.apply-section{scroll-margin-top:92px}
+.hero-actions .button,.submit-button{min-height:50px}
+.hero-description,.showcase-note,.about-copy p,.arena-heading>p:last-child{max-width:62ch}
+.janus-gallery-tools,.janus-admin-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:26px 0 18px}
+.janus-gallery-tools input,.janus-gallery-tools select,.janus-admin-tools input,.janus-admin-tools select{min-height:46px;min-width:180px;flex:1;padding:11px 13px;background:#090d13;border:1px solid #354454;color:#edf1f5;border-radius:3px}
+.janus-gallery-tools label,.janus-admin-tools label{display:flex;align-items:center;gap:8px;flex:1;min-width:190px;color:#aeb8c3;font-size:10px;letter-spacing:.8px}
+.janus-gallery,.janus-voting-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.janus-gallery-card,.janus-voting-card{min-width:0;overflow:hidden;border:1px solid var(--janus-border);background:linear-gradient(155deg,#151e29,#0b1017);transition:transform .22s,border-color .22s,box-shadow .22s}
+.janus-gallery-card:hover,.janus-voting-card:hover{transform:translateY(-4px);border-color:#b58c3c;box-shadow:0 16px 38px #0006}
+.janus-gallery-card>img,.janus-voting-card>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#090d13;cursor:zoom-in}
+.janus-gallery-card-copy{padding:18px}
+.janus-gallery-card-copy h3,.janus-voting-card h3{font:800 25px/1.05 var(--display);letter-spacing:.4px;margin:0 0 10px;overflow-wrap:anywhere}
+.janus-gallery-card-copy p,.janus-voting-card p{font-size:11px;line-height:1.7;color:#aeb8c3;overflow-wrap:anywhere}
+.janus-gallery-meta,.janus-voting-card small{display:inline-flex;padding:5px 8px;border:1px solid #6d5528;color:#e8bd54!important;font-size:9px!important;letter-spacing:1px}
+.janus-voting-card{padding-bottom:16px}
+.janus-voting-card h3,.janus-voting-card p,.janus-voting-card small,.janus-vote-button{margin-left:16px;margin-right:16px}
+.janus-voting-card h3{margin-top:16px}
+.janus-vote-button{width:calc(100% - 32px);min-height:46px;border:1px solid #c59a42;background:#e8bd54;color:#111;font-weight:900;font-size:10px;letter-spacing:1px;cursor:pointer}
+.janus-vote-button:disabled{background:#30343a;color:#aeb8c3;border-color:#454b52}
+.janus-voting-panel{padding:clamp(16px,3vw,28px);border:1px solid var(--janus-border);background:#0d131b}
+.janus-voting-status{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;color:#e8bd54;font-size:10px;letter-spacing:1px}
+.janus-voting-message{color:#b8c2ce;font-size:12px;line-height:1.7}
+.janus-voting-rule{color:#8995a2;font-size:9px;letter-spacing:1px;text-align:center;margin-top:22px}
+.entry-form{border-radius:5px;box-shadow:0 20px 60px #0003}
+.entry-form label{min-width:0}
+.entry-form input:invalid:not(:placeholder-shown),.entry-form textarea:invalid:not(:placeholder-shown){border-color:#b85b50}
+.entry-form input[type=url]{overflow:hidden}
+.upload-box{border-radius:4px;padding:18px}
+.upload-box.is-dragover{outline:2px solid #e8bd54;outline-offset:3px}
+.janus-upload-progress{height:6px;width:100%;margin-top:10px;background:#29313b;overflow:hidden;border-radius:20px}
+.janus-upload-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#b9872c,#ffe08a);transition:width .2s}
+.janus-upload-progress-label{display:block;margin-top:6px;text-align:right;color:#e8bd54;font-size:10px}
+.janus-profile-modal{overflow-y:auto;overscroll-behavior:contain}
+.janus-profile-card{max-height:min(90vh,820px);overflow-y:auto;border-radius:6px;box-shadow:0 25px 90px #000b}
+.janus-profile-card input{min-height:46px}
+.janus-profile-close{width:42px;height:42px;border-radius:50%}
+.janus-admin-tools{padding:14px;border:1px solid var(--janus-border);background:#0d131b}
+.janus-admin-tools input,.janus-admin-tools select{background:#080d13}
+.janus-admin-card{min-width:0;overflow-wrap:anywhere}
+.janus-admin-card a{overflow-wrap:anywhere}
+.janus-lightbox{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:center;justify-content:center;padding:24px;background:#020407ed;backdrop-filter:blur(10px)}
+.janus-lightbox[hidden]{display:none}
+.janus-lightbox img{display:block;max-width:min(1100px,94vw);max-height:82vh;object-fit:contain;box-shadow:0 20px 90px #000}
+.janus-lightbox-close{position:absolute;top:18px;right:18px;width:46px;height:46px;border:1px solid #b58c3c;background:#111923;color:#ffe08a;font-size:27px;cursor:pointer}
+.janus-empty-filter{grid-column:1/-1;padding:28px;text-align:center;border:1px dashed #465362;color:#aeb8c3;font-size:12px}
+@media(max-width:900px){.janus-gallery,.janus-voting-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .janus-gallery,.janus-voting-grid{grid-template-columns:1fr;gap:14px}
+ .janus-gallery-card>img,.janus-voting-card>img{aspect-ratio:16/10}
+ .janus-gallery-tools,.janus-admin-tools{display:grid;grid-template-columns:1fr}
+ .janus-gallery-tools label,.janus-admin-tools label{min-width:0}
+ .janus-profile-card{padding:26px 20px}
+ .janus-voting-status{display:grid}
+ .section,.showcase-section,.apply-section{padding-left:6%;padding-right:6%}
+}
