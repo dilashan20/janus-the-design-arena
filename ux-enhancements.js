@@ -112,3 +112,118 @@
     document.querySelectorAll('#entryForm [required]').forEach(field => field.setAttribute('aria-required','true'));
   });
 })();
+
+
+/* PHASE 2 — non-invasive interface enhancements.
+   This file only enhances rendered UI. It does not submit requests or change backend rules. */
+(() => {
+  'use strict';
+  const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded',fn,{once:true}) : fn();
+  ready(() => {
+    const make = (tag,attrs={},text='') => { const el=document.createElement(tag); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v)); if(text) el.textContent=text; return el; };
+
+    // Accessible image preview for public gallery entries.
+    const lightbox=make('div',{class:'janus-lightbox',hidden:'',role:'dialog','aria-modal':'true','aria-label':'Design image preview'});
+    const lightboxImage=make('img',{alt:'Expanded JANUS design'});
+    const lightboxClose=make('button',{type:'button',class:'janus-lightbox-close','aria-label':'Close image preview'},'×');
+    lightbox.append(lightboxImage,lightboxClose); document.body.append(lightbox);
+    let previousFocus=null;
+    const closeLightbox=()=>{lightbox.hidden=true;lightboxImage.removeAttribute('src');previousFocus?.focus?.();};
+    lightboxClose.addEventListener('click',closeLightbox);
+    lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLightbox();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lightbox.hidden)closeLightbox();});
+    const gallery=document.getElementById('janusGallery');
+    const bindGalleryImages=()=>gallery?.querySelectorAll('.janus-gallery-card>img').forEach(img=>{
+      if(img.dataset.previewBound)return; img.dataset.previewBound='1'; img.tabIndex=0; img.setAttribute('role','button'); img.setAttribute('aria-label','Preview '+(img.alt||'design'));
+      const open=()=>{previousFocus=img;lightboxImage.src=img.currentSrc||img.src;lightboxImage.alt=img.alt;lightbox.hidden=false;lightboxClose.focus();};
+      img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    });
+
+    // Gallery search and category filters are built from the already-rendered approved entries.
+    if(gallery){
+      const tools=make('div',{class:'janus-gallery-tools','aria-label':'Filter gallery'});
+      const search=make('input',{type:'search',placeholder:'Search designs or creators…','aria-label':'Search gallery'});
+      const category=make('select',{'aria-label':'Filter by category'});
+      category.append(make('option',{value:''},'ALL CATEGORIES'));
+      tools.append(search,category);gallery.before(tools);
+      const updateOptions=()=>{
+        const current=category.value;const values=[...new Set([...gallery.querySelectorAll('.janus-gallery-meta')].map(x=>x.textContent.trim()).filter(Boolean))].sort();
+        category.replaceChildren(make('option',{value:''},'ALL CATEGORIES'));
+        values.forEach(v=>category.append(make('option',{value:v},v)));
+        if(values.includes(current))category.value=current;
+      };
+      const filter=()=>{
+        const q=search.value.trim().toLowerCase(),cat=category.value;let shown=0;
+        gallery.querySelectorAll('.janus-gallery-card').forEach(card=>{
+          const text=card.textContent.toLowerCase(),cardCat=card.querySelector('.janus-gallery-meta')?.textContent.trim()||'';
+          const visible=(!q||text.includes(q))&&(!cat||cardCat===cat);card.hidden=!visible;if(visible)shown++;
+        });
+        gallery.querySelector('.janus-empty-filter')?.remove();
+        if(gallery.querySelector('.janus-gallery-card')&&shown===0)gallery.append(make('p',{class:'janus-empty-filter'},'No designs match your search. Try another keyword or category.'));
+      };
+      search.addEventListener('input',filter);category.addEventListener('change',filter);
+      const observer=new MutationObserver(()=>{updateOptions();filter();bindGalleryImages();});
+      observer.observe(gallery,{childList:true,subtree:true});updateOptions();bindGalleryImages();
+    }
+
+    // Live visual upload progress mirrors the existing frontend status text; it does not alter upload logic.
+    const feedback=document.getElementById('formFeedback');
+    const form=document.getElementById('entryForm');
+    if(feedback&&form){
+      const progressWrap=make('div',{class:'janus-upload-progress','aria-hidden':'true'});
+      const progressBar=make('span');progressWrap.append(progressBar);
+      const progressLabel=make('small',{class:'janus-upload-progress-label','aria-live':'polite'});
+      feedback.after(progressWrap,progressLabel);progressWrap.hidden=true;progressLabel.hidden=true;
+      const sync=()=>{
+        const match=feedback.textContent.match(/uploading your design\.\.\.\s*(\d+)%/i);
+        const active=/upload|preparing|reconnect|checking upload/i.test(feedback.textContent);
+        progressWrap.hidden=!active;progressLabel.hidden=!active;
+        if(match){const n=Math.min(100,Math.max(0,Number(match[1])));progressBar.style.width=n+'%';progressLabel.textContent='UPLOAD PROGRESS · '+n+'%';}
+        else if(active){progressBar.style.width='4%';progressLabel.textContent='PREPARING SECURE UPLOAD…';}
+        else {progressBar.style.width='0%';progressLabel.textContent='';}
+      };
+      new MutationObserver(sync).observe(feedback,{childList:true,subtree:true,characterData:true});sync();
+    }
+
+    // Profile modal: close with Escape/backdrop and return focus to its trigger.
+    const profile=document.getElementById('janusProfileModal');
+    const profileTrigger=document.getElementById('janusOpenProfile');
+    const profileClose=document.getElementById('janusProfileClose');
+    const closeProfile=()=>{if(profile&&!profile.hidden){profile.hidden=true;profileTrigger?.focus();}};
+    profileClose?.addEventListener('click',closeProfile);
+    profile?.addEventListener('click',e=>{if(e.target===profile)closeProfile();});
+    profileTrigger?.addEventListener('click',()=>{if(profile&&!profile.hidden)profileClose?.focus();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&profile&&!profile.hidden)closeProfile();});
+    profile?.querySelector('[role="dialog"]')?.addEventListener('keydown',e=>{
+      if(e.key!=='Tab')return;
+      const items=[...profile.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>!x.hidden);
+      if(!items.length)return;const first=items[0],last=items[items.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+
+    // Admin application search and status filtering; all actions remain handled by the existing app.
+    const adminList=document.getElementById('janusApplicationsList');
+    if(adminList){
+      const bar=make('div',{class:'janus-admin-tools','aria-label':'Filter applications'});
+      const search=make('input',{type:'search',placeholder:'Search applicant, title, email or ID…','aria-label':'Search applications'});
+      const status=make('select',{'aria-label':'Filter by application status'});
+      ['ALL STATUSES','PENDING REVIEW','APPROVED','REJECTED'].forEach((v,i)=>status.append(make('option',{value:i?v:''},v)));
+      bar.append(search,status);adminList.before(bar);
+      const apply=()=>{
+        const q=search.value.trim().toLowerCase(),s=status.value;let count=0;
+        adminList.querySelectorAll('.janus-admin-card').forEach(card=>{
+          const text=card.textContent.toLowerCase();const visible=(!q||text.includes(q))&&(!s||text.includes(s));card.hidden=!visible;if(visible)count++;
+        });
+        adminList.querySelector('.janus-empty-filter')?.remove();
+        if(adminList.querySelector('.janus-admin-card')&&count===0)adminList.append(make('p',{class:'janus-empty-filter'},'No applications match these filters.'));
+      };
+      search.addEventListener('input',apply);status.addEventListener('change',apply);
+      new MutationObserver(apply).observe(adminList,{childList:true,subtree:true});
+    }
+
+    // Give voting cards predictable image alt text and keyboard affordance without touching vote handlers.
+    const voting=document.getElementById('janusVotingEntries');
+    if(voting)new MutationObserver(()=>voting.querySelectorAll('.janus-voting-card>img').forEach(img=>{if(!img.hasAttribute('alt')||!img.alt)img.alt='JANUS competition entry';})).observe(voting,{childList:true,subtree:true});
+  });
+})();
