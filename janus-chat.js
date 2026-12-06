@@ -9,7 +9,7 @@
   };
   const setText = (id, value) => { const el=$(id); if(el) el.textContent=value || ''; };
   const escapeInitial = value => String(value || '?').trim().charAt(0).toUpperCase() || '?';
-  const currentEmail = () => String(window.janusCurrentProfile?.email || window.janusGoogleVerifiedUser?.email || '').toLowerCase();
+  const currentEmail = () => String((typeof janusCurrentProfile !== 'undefined' && janusCurrentProfile?.email) || (typeof janusGoogleVerifiedUser !== 'undefined' && janusGoogleVerifiedUser?.email) || '').toLowerCase();
   const formatTime = value => { const d=new Date(value); return Number.isNaN(d.getTime())?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
   const showDialog = mode => {
     state.mode=mode; state.selectedMembers.clear();
