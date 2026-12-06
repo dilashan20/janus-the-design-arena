@@ -6,6 +6,39 @@
     else callback();
   };
   ready(() => {
+    // Soft gold light that follows a real mouse cursor; disabled on touch and reduced-motion devices.
+    const cursorMedia = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    if (cursorMedia.matches && !document.querySelector('.janus-cursor-glow')) {
+      const cursorGlow = document.createElement('div');
+      cursorGlow.className = 'janus-cursor-glow';
+      cursorGlow.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cursorGlow);
+      let cursorFrame = 0;
+      let pointerX = -1000;
+      let pointerY = -1000;
+      document.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (cursorFrame) return;
+        cursorFrame = window.requestAnimationFrame(() => {
+          cursorGlow.style.left = pointerX + 'px';
+          cursorGlow.style.top = pointerY + 'px';
+          cursorGlow.classList.add('is-visible');
+          cursorFrame = 0;
+        });
+      }, {passive:true});
+      document.addEventListener('pointerover', event => {
+        if (event.pointerType !== 'mouse') return;
+        const target = event.target && event.target.closest
+          ? event.target.closest('a,button,[role="button"],input,select,textarea,label')
+          : null;
+        cursorGlow.classList.toggle('is-hovering', Boolean(target));
+      }, {passive:true});
+      document.addEventListener('pointerleave', () => cursorGlow.classList.remove('is-visible'));
+      document.addEventListener('pointerenter', () => cursorGlow.classList.add('is-visible'));
+    }
+
     const header = document.querySelector('.site-header');
     const nav = document.getElementById('mainNav');
     const toggle = document.getElementById('menuToggle');
