@@ -105,6 +105,7 @@ section[id],.showcase-section,.apply-section{scroll-margin-top:92px}
 .janus-admin-card a{overflow-wrap:anywhere}
 .janus-lightbox{position:fixed;inset:0;z-index:2147483003;display:flex;align-items:center;justify-content:center;padding:24px;background:#020407ed;backdrop-filter:blur(10px)}
 .janus-lightbox[hidden]{display:none}
+.janus-lightbox[hidden]{display:none!important}
 .janus-lightbox img{display:block;max-width:min(1100px,94vw);max-height:82vh;object-fit:contain;box-shadow:0 20px 90px #000}
 .janus-lightbox-close{position:absolute;top:18px;right:18px;width:46px;height:46px;border:1px solid #b58c3c;background:#111923;color:#ffe08a;font-size:27px;cursor:pointer}
 .janus-empty-filter{grid-column:1/-1;padding:28px;text-align:center;border:1px dashed #465362;color:#aeb8c3;font-size:12px}
