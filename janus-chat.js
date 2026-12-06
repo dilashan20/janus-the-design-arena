@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false };
   const api = payload => {
-    if (!window.janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
+    if (typeof janusAccountToken === 'undefined' || !janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
     return sendJanusRequest(payload);
   };
   const setText = (id, value) => { const el=$(id); if(el) el.textContent=value || ''; };
@@ -100,7 +100,7 @@
       if(keepSelection&&state.activeId){state.activeConversation=state.conversations.find(c=>c.conversationId===state.activeId)||state.activeConversation;}
       renderConversations();renderActiveHeader();
       setText('janusChatSidebarStatus',state.conversations.length+' conversation(s)');
-      if(state.activeId&&state.conversations.some(c=>c.conversationId===state.activeId)) await refreshMessages(false);
+      if(state.activeId&&state.conversations.some(c=>c.conversationId===state.activeId)) await refreshMessages(true);
     }catch(e){setText('janusChatSidebarStatus',e.message||'Could not load conversations.');}
     finally{state.listBusy=false;}
   }
@@ -121,11 +121,11 @@
     await refreshMessages(true);
   }
   async function heartbeat(){
-    if(!window.janusAccountToken)return;
+    if(typeof janusAccountToken==='undefined'||!janusAccountToken)return;
     try{await api({action:'chatHeartbeat'});}catch(e){console.warn('[JANUS chat] Presence update failed:',e.message);}
   }
   function startSync(){
-    if(!window.janusAccountToken)return;
+    if(typeof janusAccountToken==='undefined'||!janusAccountToken)return;
     clearInterval(state.heartbeatTimer);clearInterval(state.pollTimer);
     heartbeat();refreshConversations(false);
     state.heartbeatTimer=setInterval(heartbeat,60000);
@@ -158,7 +158,7 @@
     finally{state.busy=false;$('janusChatSend').disabled=!state.activeConversation;}
   });
   window.addEventListener('janus:google-verified',startSync);
-  window.addEventListener('load',()=>{if(window.janusAccountToken&&!$('janus-auth-gate')?.hidden) return;if(window.janusAccountToken)startSync();});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&window.janusAccountToken){heartbeat();refreshConversations(true);}});
-  if(window.janusAccountToken&&$('janus-auth-gate')?.hidden)startSync();
+  window.addEventListener('load',()=>{if(typeof janusAccountToken!=='undefined'&&janusAccountToken&&!$('janus-auth-gate')?.hidden)return;if(typeof janusAccountToken!=='undefined'&&janusAccountToken)startSync();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof janusAccountToken!=='undefined'&&janusAccountToken){heartbeat();refreshConversations(true);}});
+  if(typeof janusAccountToken!=='undefined'&&janusAccountToken&&$('janus-auth-gate')?.hidden)startSync();
 })();
