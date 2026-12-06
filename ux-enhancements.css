@@ -246,3 +246,17 @@ section[id],.showcase-section,.apply-section{scroll-margin-top:92px}
   .hero-copy h1{background:none;color:inherit}
   .janus-text-reveal{opacity:1;transform:none;filter:none;transition:none}
 }
+
+
+/* JANUS title visibility fix — prevent the final glyph from being clipped */
+.hero-copy h1{
+  display:inline-block;
+  width:auto;
+  max-width:100%;
+  white-space:nowrap;
+  overflow:visible;
+  box-sizing:content-box;
+  padding-right:.16em;
+  line-height:1;
+  background-repeat:no-repeat;
+}
