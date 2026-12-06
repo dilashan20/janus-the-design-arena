@@ -149,6 +149,7 @@
       <p id="janusPasswordNote" class="janus-profile-help" hidden> This account uses Google Sign-In. Manage its password through your Google Account.</p>
       <p id="janusProfileIdentity"></p>
       <p id="janusProfileStatus" role="status" aria-live="polite"></p>
+      <button type="button" id="janusLogout" class="janus-modal-logout">LOG OUT OF JANUS</button>
     </div>
   </section>
 
@@ -197,9 +198,7 @@
     </nav>
 
     <div id="janusAccountControls" class="janus-account-controls" hidden>
-      <span id="janusAccountGreeting"></span>
-      <button type="button" id="janusLogout">LOG OUT</button>
-      <button type="button" id="janusOpenProfile" class="janus-header-profile" aria-label="Open your profile">
+      <button type="button" id="janusOpenProfile" class="janus-header-profile" aria-label="Open your profile" title="Your profile">
         <img id="janusHeaderProfileAvatar" alt="" hidden>
         <span id="janusHeaderProfileFallback">J</span>
       </button>
