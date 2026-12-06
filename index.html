@@ -890,6 +890,39 @@
 
     </section>
 
+  
+    <section class="janus-chat-section" id="janusChatSection" aria-labelledby="janusChatTitle">
+      <div class="janus-chat-heading">
+        <div class="section-kicker">08 — JANUS MEMBER NETWORK</div><p class="eyebrow">CONNECT · COLLABORATE · CREATE</p>
+        <h2 id="janusChatTitle">THE JANUS <em>MESSENGER.</em></h2>
+        <p>Private conversations and creative group discussions for verified JANUS members.</p>
+      </div>
+      <div class="janus-chat-shell">
+        <aside class="janus-chat-sidebar" aria-label="Conversations">
+          <div class="janus-chat-sidebar-top"><div><span class="janus-chat-kicker">YOUR NETWORK</span><h3>MESSAGES</h3></div><button type="button" id="janusChatNewPrivate" class="janus-chat-icon-button" title="Start private chat" aria-label="Start private chat">＋</button></div>
+          <div class="janus-chat-sidebar-actions"><button type="button" id="janusChatNewGroup" class="janus-chat-secondary">＋ NEW GROUP</button><button type="button" id="janusChatRefresh" class="janus-chat-secondary">REFRESH</button></div>
+          <div id="janusChatConversationList" class="janus-chat-conversation-list"><p class="janus-chat-empty">Your conversations will appear here.</p></div>
+          <p id="janusChatSidebarStatus" class="janus-chat-status" role="status" aria-live="polite">Sign in to load your conversations.</p>
+        </aside>
+        <section class="janus-chat-main" aria-label="Chat messages">
+          <header class="janus-chat-main-header"><div><span class="janus-chat-kicker">SECURE MEMBER CHAT</span><h3 id="janusChatConversationTitle">SELECT A CONVERSATION</h3><p id="janusChatConversationMeta">Choose a member or create a group to begin.</p></div><span class="janus-chat-live-indicator"><i></i> LIVE SYNC</span></header>
+          <div id="janusChatMessages" class="janus-chat-messages" aria-live="polite"><div class="janus-chat-welcome"><span>✦</span><h3>WELCOME TO JANUS CHAT</h3><p>Connect directly with other verified JANUS members.</p></div></div>
+          <form id="janusChatComposer" class="janus-chat-composer"><textarea id="janusChatMessageInput" rows="1" maxlength="4000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea><button type="submit" id="janusChatSend" disabled>SEND <span>↗</span></button></form>
+          <p id="janusChatMainStatus" class="janus-chat-status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+    <section id="janusChatDialog" class="janus-chat-dialog" hidden>
+      <div class="janus-chat-dialog-card" role="dialog" aria-modal="true" aria-labelledby="janusChatDialogTitle">
+        <button type="button" id="janusChatDialogClose" class="janus-chat-dialog-close" aria-label="Close">×</button><span class="janus-chat-kicker">JANUS MEMBER NETWORK</span><h3 id="janusChatDialogTitle">START A CONVERSATION</h3>
+        <div id="janusChatGroupNameWrap" hidden><label for="janusChatGroupName">GROUP NAME</label><input id="janusChatGroupName" maxlength="80" placeholder="e.g. Creative Team"></div>
+        <label for="janusChatMemberSearch">FIND JANUS MEMBERS</label><input id="janusChatMemberSearch" type="search" placeholder="Search by name or email…">
+        <p id="janusChatDialogHint" class="janus-chat-dialog-hint">Search at least 2 letters. Select a member to start a private chat.</p>
+        <div id="janusChatMemberResults" class="janus-chat-member-results"></div><div id="janusChatSelectedMembers" class="janus-chat-selected"></div>
+        <p id="janusChatDialogStatus" class="janus-chat-status" role="status" aria-live="polite"></p><button type="button" id="janusChatDialogSubmit" class="janus-chat-dialog-submit" disabled>START PRIVATE CHAT</button>
+      </div>
+    </section>
+
   </main>
 
 
