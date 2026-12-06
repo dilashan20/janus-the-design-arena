@@ -320,3 +320,24 @@ body{background:#050505;color:#f5eee2}
   margin:0!important;
   border-radius:50%!important;
 }
+
+
+/* JANUS cinematic hero portrait — soften edges into the background */
+.hero-portrait{
+  overflow:visible;
+  isolation:isolate;
+  -webkit-mask-image:radial-gradient(ellipse 76% 78% at 43% 48%,#000 48%,rgba(0,0,0,.96) 62%,rgba(0,0,0,.62) 76%,transparent 100%);
+  mask-image:radial-gradient(ellipse 76% 78% at 43% 48%,#000 48%,rgba(0,0,0,.96) 62%,rgba(0,0,0,.62) 76%,transparent 100%);
+}
+.hero-portrait img{
+  filter:contrast(1.04) saturate(.78) brightness(.82);
+  mix-blend-mode:screen;
+}
+.hero-portrait:after{
+  inset:-1px;
+  background:
+    radial-gradient(ellipse 70% 72% at 42% 46%,transparent 40%,rgba(3,3,3,.16) 68%,#030303 100%),
+    linear-gradient(90deg,rgba(3,3,3,.18) 0%,transparent 28%,transparent 52%,#050505 100%),
+    linear-gradient(0deg,#050505 0%,transparent 25%,transparent 78%,rgba(5,5,5,.72) 100%);
+  pointer-events:none;
+}
