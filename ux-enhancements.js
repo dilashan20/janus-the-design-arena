@@ -236,7 +236,7 @@
   const initJanusTextReveal = () => {
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const targets = document.querySelectorAll(
-      '.vision-heading h2, .arena-heading h2, .showcase-heading h2, .team-heading h2, .form-heading h2, .section-heading h2'
+      'main h2, .team-heading h2, .about-layout h2'
     );
     if (!targets.length) return;
     if (reduceMotion || !('IntersectionObserver' in window)) {
