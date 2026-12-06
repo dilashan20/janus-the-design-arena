@@ -1404,19 +1404,49 @@ async function setJanusVotingState(state) {
 }
 
 async function saveJanusWinners() {
-  if (!janusAccountToken || !janusGoogleVerifiedUser?.isAdmin) return;
+  const status = document.getElementById('janusAdminVotingStatus');
+  const saveButton = document.getElementById('janusSaveWinners');
+
+  if (!janusAccountToken || !janusGoogleVerifiedUser?.isAdmin) {
+    janusSetText('janusAdminVotingStatus', 'SAVE BLOCKED: Please sign in and verify the JANUS administrator account first.');
+    return;
+  }
+
   const selected = Array.from(document.querySelectorAll('#janusWinnerChoices input:checked'))
-    .map(input => input.value);
+    .map(input => input.value)
+    .filter(Boolean);
+
+  if (!selected.length) {
+    janusSetText('janusAdminVotingStatus', 'SELECT AT LEAST ONE APPROVED ENTRY BEFORE SAVING.');
+    return;
+  }
+  if (selected.length > 3) {
+    janusSetText('janusAdminVotingStatus', 'PLEASE SELECT NO MORE THAN THREE WINNERS.');
+    return;
+  }
+
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = 'SAVING WINNERS...';
+  }
+  janusSetText('janusAdminVotingStatus', 'SAVING ' + selected.length + ' WINNER(S)...');
+
   try {
     const result = await sendJanusRequest({
       action: 'adminSetWinners',
       credential: janusGoogleCredential,
       registrationIds: selected
     });
-    janusSetText('janusAdminVotingStatus', result.message || 'Winner selection saved.');
-    loadJanusWinners();
+    janusSetText('janusAdminVotingStatus', result.message || 'SERVER CONFIRMED: WINNER SELECTION SAVED.');
+    await loadJanusWinners();
+    await refreshJanusAdminVoting();
   } catch (error) {
-    janusSetText('janusAdminVotingStatus', error.message || 'Could not save winners.');
+    janusSetText('janusAdminVotingStatus', 'SAVE FAILED: ' + (error.message || 'Could not save winners. Please retry.'));
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = 'SAVE WINNER SELECTION';
+    }
   }
 }
 
