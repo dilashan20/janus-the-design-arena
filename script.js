@@ -1508,13 +1508,26 @@ window.addEventListener('load', async () => {
   if (janusAccountToken) {
     try {
       const result = await sendJanusRequest({ action: 'janusAccountProfile' });
-      if (result.profile) {
+      if (result && result.success === true && result.profile) {
         completeJanusAccountLogin({ accountToken: janusAccountToken, profile: result.profile });
         return;
       }
+
+      // Keep the saved token so a temporary backend/network failure does not
+      // silently sign the participant out. Surface the backend response for diagnosis.
+      const status = document.getElementById('janusGlobalAuthStatus');
+      if (status) {
+        status.textContent = result?.message
+          ? 'Could not restore your saved session: ' + result.message
+          : 'Could not restore your saved session. Please try again.';
+      }
     } catch (error) {
-      janusAccountToken = '';
-      localStorage.removeItem('janusAccountToken');
+      // Do not delete a potentially valid session token on a transient request failure.
+      console.warn('[JANUS] Saved session restore failed:', error);
+      const status = document.getElementById('janusGlobalAuthStatus');
+      if (status) {
+        status.textContent = 'Could not verify your saved session. Check your connection and try again.';
+      }
     }
   }
   if (!window.janusGoogleSignInInitialised) initialiseJanusGoogleSignIn();
