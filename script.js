@@ -970,6 +970,41 @@ async function loadJanusPublicGallery() {
   }
 }
 
+/* COMPACT SUBMISSION IMAGE PREVIEW */
+function getJanusDriveFileId(app) {
+  if (app.driveFileId) return String(app.driveFileId);
+  const url = String(app.driveFileUrl || '');
+  const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return match ? match[1] : '';
+}
+
+function openJanusImagePreview(src, title) {
+  let overlay = document.getElementById('janusImagePreview');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'janusImagePreview';
+    overlay.className = 'janus-image-preview-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Submitted design preview');
+    overlay.innerHTML = '<div class="janus-image-preview-panel"><button type="button" class="janus-image-preview-close" aria-label="Close preview">×</button><div class="janus-image-preview-title"></div><img class="janus-image-preview-image" alt="Submitted design"></div>';
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay || event.target.closest('.janus-image-preview-close')) overlay.remove();
+    });
+    document.addEventListener('keydown', function closeJanusPreview(event) {
+      if (event.key === 'Escape') {
+        document.getElementById('janusImagePreview')?.remove();
+        document.removeEventListener('keydown', closeJanusPreview);
+      }
+    });
+    document.body.appendChild(overlay);
+  }
+  overlay.querySelector('.janus-image-preview-title').textContent = title || 'SUBMITTED DESIGN';
+  const image = overlay.querySelector('.janus-image-preview-image');
+  image.src = src;
+  image.alt = title || 'Submitted design';
+}
+
 /* ADMIN DASHBOARD — ALL PRIVILEGED ACTIONS ARE RE-VERIFIED SERVER-SIDE */
 function renderJanusAdminApplications(applications) {
   const container = document.getElementById('janusApplicationsList');
@@ -990,6 +1025,25 @@ function renderJanusAdminApplications(applications) {
   applications.forEach(app => {
     const card = document.createElement('article');
     card.className = 'janus-admin-card';
+
+    const fileName = String(app.fileName || '');
+    const isImage = /\.(jpe?g|png|webp|gif)$/i.test(fileName);
+    const driveFileId = getJanusDriveFileId(app);
+    let imagePreview = null;
+    if (isImage && driveFileId) {
+      const thumbnailUrl = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveFileId) + '&sz=w640';
+      imagePreview = document.createElement('button');
+      imagePreview.type = 'button';
+      imagePreview.className = 'janus-admin-preview';
+      imagePreview.setAttribute('aria-label', 'Preview submitted image: ' + (app.designTitle || fileName));
+      const thumbnail = document.createElement('img');
+      thumbnail.src = thumbnailUrl;
+      thumbnail.alt = 'Submitted design thumbnail';
+      thumbnail.loading = 'lazy';
+      thumbnail.onerror = () => { imagePreview.classList.add('is-unavailable'); imagePreview.textContent = 'PREVIEW UNAVAILABLE'; };
+      imagePreview.appendChild(thumbnail);
+      imagePreview.addEventListener('click', () => openJanusImagePreview(thumbnailUrl.replace('&sz=w640', '&sz=w1600'), app.designTitle || fileName));
+    }
 
     const title = document.createElement('h4');
     title.textContent = app.designTitle || 'Untitled Design';
@@ -1040,6 +1094,7 @@ function renderJanusAdminApplications(applications) {
     reject.addEventListener('click', () => updateJanusApplicationStatus(app.registrationId, 'Rejected', approve, reject));
 
     actions.append(approve, reject);
+    if (imagePreview) card.appendChild(imagePreview);
     card.append(title, status, details, more, description, fileLink, actions);
     list.appendChild(card);
   });
