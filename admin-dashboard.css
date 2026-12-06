@@ -1,0 +1,134 @@
+/* JANUS ADMIN DASHBOARD — premium black & gold UI layer
+   Presentation only: preserves existing HTML IDs, authentication and backend actions. */
+#admin{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding-top:clamp(88px,10vw,132px);
+  padding-bottom:clamp(88px,10vw,132px);
+  background:
+    radial-gradient(ellipse at 86% 5%,rgba(202,151,52,.13),transparent 34%),
+    radial-gradient(ellipse at 8% 72%,rgba(74,91,112,.12),transparent 36%),
+    linear-gradient(145deg,#090b0f 0%,#0d0e11 52%,#08090b 100%);
+}
+#admin:before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+  background-image:linear-gradient(rgba(229,169,47,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(229,169,47,.12) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:linear-gradient(180deg,#000,transparent 76%);
+}
+#admin>.section-kicker{display:flex;align-items:center;gap:12px;color:#d9ad52;letter-spacing:2.8px}
+#admin>.section-kicker:before{content:"";width:34px;height:1px;background:#d9ad52;box-shadow:0 0 12px #d9ad52}
+#admin .arena-heading{
+  max-width:none;
+  margin:22px 0 34px;
+  padding:clamp(25px,4vw,48px);
+  border:1px solid rgba(218,171,78,.24);
+  border-radius:3px;
+  background:linear-gradient(112deg,rgba(25,27,30,.96),rgba(13,14,16,.86) 62%,rgba(41,29,12,.54));
+  box-shadow:0 22px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035);
+  position:relative;
+  overflow:hidden;
+}
+#admin .arena-heading:after{
+  content:"JANUS / CONTROL";
+  position:absolute;right:clamp(20px,4vw,48px);bottom:22px;
+  color:rgba(232,189,84,.24);font:700 10px 'DM Sans',sans-serif;letter-spacing:3px;
+}
+#admin .arena-heading h2{font-size:clamp(48px,7vw,86px);margin:20px 0 14px;line-height:.88}
+#admin .arena-heading>p:last-child{max-width:520px;color:#aeb4bd;line-height:1.8}
+#admin .janus-admin-login{
+  max-width:680px;margin:28px auto 34px;padding:clamp(24px,4vw,40px);
+  border:1px solid rgba(218,171,78,.35);border-radius:4px;
+  background:linear-gradient(145deg,rgba(28,25,19,.98),rgba(12,13,15,.98));
+  box-shadow:0 24px 70px #0008,0 0 38px rgba(215,164,62,.06);
+}
+#admin #janusAdminStatus{font-size:12px;color:#d8bd82}
+#admin .janus-admin-dashboard{
+  margin-top:36px;padding:clamp(16px,3vw,30px);
+  border:1px solid rgba(218,171,78,.28);border-radius:4px;
+  background:linear-gradient(145deg,rgba(18,20,23,.98),rgba(9,10,12,.98));
+  box-shadow:0 28px 85px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035);
+}
+#admin .janus-admin-toolbar{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin:0 0 20px;padding:18px 20px;
+  border:1px solid rgba(221,177,88,.25);border-left:3px solid #d8a744;border-radius:3px;
+  background:linear-gradient(100deg,#1b1c1e,#111214 72%,#1a150c);
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+#admin .janus-admin-toolbar h3,
+#admin .janus-admin-winner-controls h3{
+  font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:2px;color:#f0c66b;
+}
+#admin .janus-admin-toolbar button,
+#admin .janus-admin-actions button,
+#admin #janusSaveWinners{
+  min-height:42px;padding:11px 17px;border:1px solid #a98139;border-radius:2px;
+  background:linear-gradient(135deg,#2b2111,#17130c);color:#f4d48b;
+  font:800 9px 'DM Sans',sans-serif;letter-spacing:1.35px;
+  transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+#admin .janus-admin-toolbar button:hover,
+#admin .janus-admin-actions button:hover,
+#admin #janusSaveWinners:hover{
+  transform:translateY(-2px);border-color:#f0c66b;
+  background:linear-gradient(135deg,#493516,#211809);
+  box-shadow:0 8px 24px rgba(214,165,65,.14);
+}
+#admin .janus-admin-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+#admin .janus-admin-card{
+  position:relative;padding:22px;border:1px solid rgba(218,171,78,.2);border-radius:3px;
+  background:linear-gradient(145deg,#191a1c,#101113 78%);
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+  transition:border-color .2s,transform .2s;
+}
+#admin .janus-admin-card:hover{border-color:rgba(229,169,47,.55);transform:translateY(-2px)}
+#admin .janus-admin-card h4{font-size:25px;letter-spacing:.5px}
+#admin .janus-admin-card p{font-size:11px;color:#b8b3a8}
+#admin .janus-admin-card .janus-admin-status{display:inline-flex;margin-top:10px;padding:6px 9px;border:1px solid rgba(229,169,47,.28);background:rgba(229,169,47,.07);border-radius:2px}
+#admin .janus-admin-voting{
+  margin-top:30px;padding:clamp(16px,2.8vw,26px);
+  border:1px solid rgba(218,171,78,.26);border-radius:3px;
+  background:linear-gradient(145deg,#151719,#0d0f11);
+}
+#admin #janusAdminVotingStatus{
+  min-height:20px;margin:12px 0;padding:10px 13px;
+  border-left:2px solid #c99a3d;background:rgba(210,164,75,.07);
+  color:#e4c77e;font-size:11px;line-height:1.65;
+}
+#admin #janusAdminVotingSummary{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;
+}
+#admin #janusAdminVotingSummary p{
+  margin:0;padding:15px;border:1px solid rgba(218,171,78,.18);border-radius:2px;
+  background:#17191b;color:#d1c5aa;font-size:11px;
+}
+#admin .janus-admin-winner-controls{
+  margin-top:24px;padding:22px;border:1px solid rgba(218,171,78,.2);border-radius:3px;
+  background:linear-gradient(120deg,rgba(34,27,15,.52),rgba(15,16,17,.8));
+}
+#admin .janus-admin-winner-controls>p{color:#aaa99f;font-size:11px;line-height:1.7}
+#admin .janus-winner-choice{
+  min-height:48px;padding:13px 14px;border:1px solid rgba(218,171,78,.14);
+  border-bottom:1px solid rgba(218,171,78,.14);background:rgba(255,255,255,.018);
+  color:#e4d9c3;font-size:11px;
+}
+#admin .janus-winner-choice:nth-child(even){background:rgba(229,169,47,.035)}
+#admin .janus-winner-choice input{width:16px;height:16px;accent-color:#e5a92f}
+#admin #janusSaveWinners{margin-top:18px;min-width:220px;background:linear-gradient(135deg,#f0c66b,#bd852a);color:#17120a;border-color:#f2d58e}
+#admin #janusSaveWinners:hover{background:linear-gradient(135deg,#ffe19a,#d59b36);box-shadow:0 8px 28px rgba(229,169,47,.22)}
+#admin button:focus-visible,#admin input:focus-visible{outline:2px solid #f0c66b;outline-offset:3px}
+@media(max-width:700px){
+  #admin .arena-heading{padding:25px 20px}
+  #admin .arena-heading:after{position:static;display:block;margin-top:22px}
+  #admin .janus-admin-dashboard{padding:12px}
+  #admin .janus-admin-toolbar{align-items:stretch;flex-direction:column;padding:16px}
+  #admin .janus-admin-toolbar button,#admin .janus-admin-actions button{width:100%}
+  #admin .janus-admin-actions{display:grid;grid-template-columns:1fr}
+  #admin #janusSaveWinners{width:100%;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #admin .janus-admin-card,#admin .janus-admin-toolbar button,#admin .janus-admin-actions button,#admin #janusSaveWinners{transition:none}
+}
