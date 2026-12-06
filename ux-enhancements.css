@@ -192,3 +192,57 @@ section[id],.showcase-section,.apply-section{scroll-margin-top:92px}
   .janus-vote-button::after,.janus-modal-logout::after,
   #janusAdminDashboard button::after,.janus-account-controls button::after{animation:none}
 }
+
+
+/* JANUS CINEMATIC TYPOGRAPHY — hero entrance + scroll reveal */
+.hero-copy h1{
+  background:linear-gradient(105deg,#fff2c7 4%,#e8b94f 28%,#fff8df 48%,#b77b20 68%,#ffe7a0 88%);
+  background-size:220% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:janusTitleShimmer 7s ease-in-out infinite,janusHeroTitleIn 1.15s cubic-bezier(.2,.75,.25,1) both;
+  text-shadow:none;
+}
+.hero-copy .hero-sub,
+.hero-copy .hero-tagline,
+.hero-copy .hero-description,
+.hero-copy .hero-actions{
+  opacity:0;
+  animation:janusHeroTextIn .9s cubic-bezier(.2,.75,.25,1) forwards;
+}
+.hero-copy .hero-sub{animation-delay:.18s}
+.hero-copy .hero-tagline{animation-delay:.34s}
+.hero-copy .hero-description{animation-delay:.5s}
+.hero-copy .hero-actions{animation-delay:.66s}
+.janus-text-reveal{
+  opacity:0;
+  transform:translateY(24px);
+  filter:blur(5px);
+  transition:opacity .85s ease,transform .85s cubic-bezier(.2,.75,.25,1),filter .85s ease;
+}
+.janus-text-reveal.janus-text-visible{
+  opacity:1;
+  transform:translateY(0);
+  filter:blur(0);
+}
+@keyframes janusTitleShimmer{
+  0%,100%{background-position:0% center}
+  50%{background-position:100% center}
+}
+@keyframes janusHeroTitleIn{
+  from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(8px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes janusHeroTextIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-copy h1,.hero-copy .hero-sub,.hero-copy .hero-tagline,
+  .hero-copy .hero-description,.hero-copy .hero-actions{
+    animation:none!important;opacity:1!important;transform:none!important;filter:none!important
+  }
+  .hero-copy h1{background:none;color:inherit}
+  .janus-text-reveal{opacity:1;transform:none;filter:none;transition:none}
+}
