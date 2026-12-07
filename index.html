@@ -1056,51 +1056,79 @@
           const now = audioContext.currentTime;
           const master = audioContext.createGain();
           master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.22, now + 0.65);
-          master.gain.setValueAtTime(0.22, now + 2.8);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 7.4);
+          master.gain.exponentialRampToValueAtTime(0.24, now + 1.1);
+          master.gain.setValueAtTime(0.24, now + 5.8);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 9.2);
           master.connect(audioContext.destination);
 
-          const low = audioContext.createOscillator();
-          const lowGain = audioContext.createGain();
-          low.type = 'sine';
-          low.frequency.setValueAtTime(48, now);
-          low.frequency.linearRampToValueAtTime(42, now + 6.8);
-          lowGain.gain.value = 0.72;
-          low.connect(lowGain).connect(master);
-          low.start(now);
-          low.stop(now + 7.5);
+          // Deep, slowly descending horror drone.
+          const drone = audioContext.createOscillator();
+          const droneGain = audioContext.createGain();
+          drone.type = 'sine';
+          drone.frequency.setValueAtTime(46, now);
+          drone.frequency.exponentialRampToValueAtTime(34, now + 8.8);
+          droneGain.gain.value = 0.62;
+          drone.connect(droneGain).connect(master);
+          drone.start(now);
+          drone.stop(now + 9.3);
 
-          const harmonic = audioContext.createOscillator();
-          const harmonicGain = audioContext.createGain();
-          const filter = audioContext.createBiquadFilter();
-          harmonic.type = 'triangle';
-          harmonic.frequency.setValueAtTime(92, now);
-          harmonic.frequency.linearRampToValueAtTime(74, now + 7);
-          filter.type = 'lowpass';
-          filter.frequency.value = 180;
-          harmonicGain.gain.value = 0.13;
-          harmonic.connect(filter).connect(harmonicGain).connect(master);
-          harmonic.start(now);
-          harmonic.stop(now + 7.5);
+          // Dissonant, ghostly upper tone.
+          const ghost = audioContext.createOscillator();
+          const ghostGain = audioContext.createGain();
+          const ghostFilter = audioContext.createBiquadFilter();
+          ghost.type = 'triangle';
+          ghost.frequency.setValueAtTime(311, now + 0.4);
+          ghost.frequency.linearRampToValueAtTime(294, now + 8.5);
+          ghost.detune.setValueAtTime(-13, now);
+          ghostFilter.type = 'lowpass';
+          ghostFilter.frequency.value = 620;
+          ghostGain.gain.setValueAtTime(0.0001, now);
+          ghostGain.gain.linearRampToValueAtTime(0.075, now + 2.2);
+          ghostGain.gain.linearRampToValueAtTime(0.0001, now + 9);
+          ghost.connect(ghostFilter).connect(ghostGain).connect(master);
+          ghost.start(now);
+          ghost.stop(now + 9.3);
 
-          const length = Math.floor(audioContext.sampleRate * 0.8);
-          const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-          const impact = audioContext.createBufferSource();
-          const impactFilter = audioContext.createBiquadFilter();
-          const impactGain = audioContext.createGain();
-          impact.buffer = buffer;
-          impactFilter.type = 'lowpass';
-          impactFilter.frequency.value = 260;
-          impactGain.gain.setValueAtTime(0.0001, now);
-          impactGain.gain.exponentialRampToValueAtTime(0.7, now + 0.035);
-          impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
-          impact.connect(impactFilter).connect(impactGain).connect(master);
-          impact.start(now);
+          // Soft, filtered wind / whisper-like texture.
+          const noiseLength = Math.floor(audioContext.sampleRate * 4);
+          const noiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+          const noiseData = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < noiseLength; i++) noiseData[i] = (Math.random() * 2 - 1) * 0.55;
+          const wind = audioContext.createBufferSource();
+          const windFilter = audioContext.createBiquadFilter();
+          const windGain = audioContext.createGain();
+          wind.buffer = noiseBuffer;
+          wind.loop = true;
+          windFilter.type = 'bandpass';
+          windFilter.frequency.setValueAtTime(480, now);
+          windFilter.frequency.linearRampToValueAtTime(760, now + 4.5);
+          windFilter.frequency.linearRampToValueAtTime(390, now + 8.5);
+          windFilter.Q.value = 0.7;
+          windGain.gain.setValueAtTime(0.0001, now);
+          windGain.gain.linearRampToValueAtTime(0.09, now + 2.8);
+          windGain.gain.linearRampToValueAtTime(0.0001, now + 9);
+          wind.connect(windFilter).connect(windGain).connect(master);
+          wind.start(now);
+          wind.stop(now + 9.3);
+
+          // A short cinematic impact at the beginning.
+          const hitLength = Math.floor(audioContext.sampleRate * 0.65);
+          const hitBuffer = audioContext.createBuffer(1, hitLength, audioContext.sampleRate);
+          const hitData = hitBuffer.getChannelData(0);
+          for (let i = 0; i < hitLength; i++) hitData[i] = (Math.random() * 2 - 1) * (1 - i / hitLength);
+          const hit = audioContext.createBufferSource();
+          const hitFilter = audioContext.createBiquadFilter();
+          const hitGain = audioContext.createGain();
+          hit.buffer = hitBuffer;
+          hitFilter.type = 'lowpass';
+          hitFilter.frequency.value = 210;
+          hitGain.gain.setValueAtTime(0.0001, now);
+          hitGain.gain.exponentialRampToValueAtTime(0.48, now + 0.04);
+          hitGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+          hit.connect(hitFilter).connect(hitGain).connect(master);
+          hit.start(now);
         } catch (error) {
-          console.warn('[JANUS] Audio ambience unavailable:', error);
+          console.warn('[JANUS] Horror ambience unavailable:', error);
         }
       }
 
@@ -1110,26 +1138,27 @@
           window.speechSynthesis.cancel();
           const voices = window.speechSynthesis.getVoices();
           const english = voices.filter(voice => /^en(-|_)/i.test(voice.lang));
-          const preferred = english.find(voice => /male|david|daniel|mark|alex|fred|guy|matthew/i.test(voice.name));
+          const femalePattern = /samantha|ava|victoria|karen|moira|tessa|fiona|zira|aria|jenny|susan|sara|female|woman/i;
+          const preferred = english.find(voice => femalePattern.test(voice.name));
           const voice = preferred || english.find(item => /en-US|en-GB/i.test(item.lang)) || english[0] || null;
 
-          const first = new SpeechSynthesisUtterance('JANUS.');
+          const first = new SpeechSynthesisUtterance('JANUS...');
           first.lang = voice?.lang || 'en-US';
-          first.pitch = 0.55;
-          first.rate = 0.78;
+          first.pitch = 1.08;
+          first.rate = 0.72;
           first.volume = 1;
           if (voice) first.voice = voice;
 
-          const second = new SpeechSynthesisUtterance('THE DESIGN ARENA.');
+          const second = new SpeechSynthesisUtterance('The Design Arena...');
           second.lang = voice?.lang || 'en-US';
-          second.pitch = 0.58;
-          second.rate = 0.82;
+          second.pitch = 1.12;
+          second.rate = 0.76;
           second.volume = 1;
           if (voice) second.voice = voice;
-          first.onend = () => window.setTimeout(() => window.speechSynthesis.speak(second), 420);
+          first.onend = () => window.setTimeout(() => window.speechSynthesis.speak(second), 850);
           window.speechSynthesis.speak(first);
         } catch (error) {
-          console.warn('[JANUS] Voice intro unavailable:', error);
+          console.warn('[JANUS] Female voice intro unavailable:', error);
         }
       }
 
