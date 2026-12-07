@@ -899,7 +899,7 @@ function initialiseJanusGoogleSignIn() {
     theme: 'filled_black',
     size: 'large',
     text: 'signin_with',
-    shape: 'rectangular',
+    shape: 'pill',
     logo_alignment: 'left'
   };
 
