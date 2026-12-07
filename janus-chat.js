@@ -111,8 +111,6 @@
       const body=document.createElement('div');body.className='janus-chat-message-body';body.textContent=m.message;
       const time=document.createElement('div');time.className='janus-chat-message-time';const read=(m.readBy||[]).length>0;time.textContent=formatTime(m.createdAt)+(mine?(read?' · READ':' · SENT'):'');
       const quickReactions=document.createElement('div');quickReactions.className='janus-chat-quick-reactions';quickReactions.setAttribute('role','toolbar');quickReactions.setAttribute('aria-label','React to message');
-      const reactionToggle=document.createElement('button');reactionToggle.type='button';reactionToggle.className='janus-chat-reaction-toggle';reactionToggle.textContent='☺ React';reactionToggle.setAttribute('aria-label','Open reactions for this message');reactionToggle.setAttribute('aria-expanded','false');
-      reactionToggle.addEventListener('click',e=>{e.stopPropagation();const opening=!article.classList.contains('show-quick-reactions');box.querySelectorAll('.janus-chat-message.show-quick-reactions').forEach(node=>{node.classList.remove('show-quick-reactions','is-active');});if(opening){article.classList.add('show-quick-reactions','is-active');reactionToggle.setAttribute('aria-expanded','true');}else{reactionToggle.setAttribute('aria-expanded','false');}});
 
       ['❤️','😂','😮','😢','🙏','👍'].forEach(emoji=>{const button=document.createElement('button');button.type='button';button.textContent=emoji;button.setAttribute('aria-label','React '+emoji);button.addEventListener('click',e=>{e.stopPropagation();const next=localRead('reactions-'+state.activeId);next[key]=next[key]===emoji?'':emoji;localWrite('reactions-'+state.activeId,next);renderMessages();});quickReactions.append(button);});
       const reaction=document.createElement('div');reaction.className='janus-chat-message-reaction';reaction.textContent=reactions[key]||'';reaction.hidden=!reactions[key];
@@ -122,12 +120,12 @@
       addContextAction('Copy',async()=>{try{await navigator.clipboard.writeText(String(m.message||''));setText('janusChatMainStatus','Message copied.');}catch(_){setText('janusChatMainStatus','Copy is unavailable in this browser.');}});
       addContextAction(stars[key]?'Unsave':'Save',()=>{const next=localRead('stars-'+state.activeId);if(next[key])delete next[key];else next[key]=true;localWrite('stars-'+state.activeId,next);setText('janusChatMainStatus','Saved messages are stored only on this device.');});
       addContextAction(state.pinnedMessageId===key?'Unpin':'Pin',()=>{state.pinnedMessageId=state.pinnedMessageId===key?'':key;localWrite('pin-'+state.activeId,{id:state.pinnedMessageId});renderMessages();});
-      const dismissContext=()=>{context.hidden=true;quickReactions.hidden=true;article.classList.remove('is-active','show-quick-reactions');reactionToggle.setAttribute('aria-expanded','false');};
+      const dismissContext=()=>{context.hidden=true;quickReactions.hidden=true;article.classList.remove('is-active','show-quick-reactions');};
       if(state.activeConversation?.type==='GROUP'&&!mine)article.append(author);
-      article.append(body,reactionToggle,quickReactions,context,reaction,time);
+      article.append(body,quickReactions,context,reaction,time);
       let pressTimer=null, pointerStartX=0, pointerStartY=0, longPressed=false, pointerActive=false;
       const clearPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
-      const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;quickReactions.hidden=false;reactionToggle.setAttribute('aria-expanded','true');};
+      const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;quickReactions.hidden=false;};
       pressTimer=null;
       article.addEventListener('pointerdown',e=>{
         if(e.target.closest('.janus-chat-quick-reactions,.janus-chat-context-menu'))return;
