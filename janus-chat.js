@@ -110,25 +110,27 @@
       const authorName=document.createElement('span');authorName.textContent=mine?'YOU':(m.senderName||m.senderEmail);author.append(authorName);
       const body=document.createElement('div');body.className='janus-chat-message-body';body.textContent=m.message;
       const time=document.createElement('div');time.className='janus-chat-message-time';const read=(m.readBy||[]).length>0;time.textContent=formatTime(m.createdAt)+(mine?(read?' · READ':' · SENT'):'');
-      const actions=document.createElement('div');actions.className='janus-chat-message-actions';
-      const makeAction=(label,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);b.addEventListener('click',fn);actions.append(b);};
-      makeAction('↩','Reply to message',()=>{state.replyDraft={name:mine?'You':(m.senderName||m.senderEmail),text:String(m.message||'').slice(0,240)};renderReplyDraft();$('janusChatMessageInput')?.focus();});
-      makeAction('⧉','Copy message',async()=>{try{await navigator.clipboard.writeText(String(m.message||''));setText('janusChatMainStatus','Message copied.');}catch(_){setText('janusChatMainStatus','Copy is unavailable in this browser.');}});
-
-      makeAction(stars[key]?'★':'☆',stars[key]?'Remove saved message':'Save message',()=>{const next=localRead('stars-'+state.activeId);if(next[key])delete next[key];else next[key]=true;localWrite('stars-'+state.activeId,next);renderMessages();setText('janusChatMainStatus','Saved messages are stored only on this device.');});
-      makeAction(state.pinnedMessageId===key?'📌':'⌖',state.pinnedMessageId===key?'Unpin message':'Pin message on this device',()=>{state.pinnedMessageId=state.pinnedMessageId===key?'':key;localWrite('pin-'+state.activeId,{id:state.pinnedMessageId});renderMessages();});
       const quickReactions=document.createElement('div');quickReactions.className='janus-chat-quick-reactions';quickReactions.setAttribute('role','toolbar');quickReactions.setAttribute('aria-label','React to message');
-      ['❤️','😂','😮','😢','🙏','👍'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','React '+emoji);b.addEventListener('click',e=>{e.stopPropagation();const next=localRead('reactions-'+state.activeId);next[key]=next[key]===emoji?'':emoji;localWrite('reactions-'+state.activeId,next);renderMessages();});quickReactions.append(b);});
+      ['❤️','😂','😮','😢','🙏','👍'].forEach(emoji=>{const button=document.createElement('button');button.type='button';button.textContent=emoji;button.setAttribute('aria-label','React '+emoji);button.addEventListener('click',e=>{e.stopPropagation();const next=localRead('reactions-'+state.activeId);next[key]=next[key]===emoji?'':emoji;localWrite('reactions-'+state.activeId,next);renderMessages();});quickReactions.append(button);});
       const reaction=document.createElement('div');reaction.className='janus-chat-message-reaction';reaction.textContent=reactions[key]||'';reaction.hidden=!reactions[key];
-      if(state.pinnedMessageId===key){const pin=document.createElement('small');pin.className='janus-chat-pinned-label';pin.textContent='📌 PINNED ON THIS DEVICE';article.append(pin);}
-      article.append(author,body,actions,quickReactions,reaction,time);
+      const context=document.createElement('div');context.className='janus-chat-context-menu';context.setAttribute('role','menu');
+      const addContextAction=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('role','menuitem');button.addEventListener('click',e=>{e.stopPropagation();context.hidden=true;fn();});context.append(button);};
+      addContextAction('Reply',()=>{state.replyDraft={name:mine?'You':(m.senderName||m.senderEmail),text:String(m.message||'').slice(0,240)};renderReplyDraft();$('janusChatMessageInput')?.focus();});
+      addContextAction('Copy',async()=>{try{await navigator.clipboard.writeText(String(m.message||''));setText('janusChatMainStatus','Message copied.');}catch(_){setText('janusChatMainStatus','Copy is unavailable in this browser.');}});
+      addContextAction(stars[key]?'Unsave':'Save',()=>{const next=localRead('stars-'+state.activeId);if(next[key])delete next[key];else next[key]=true;localWrite('stars-'+state.activeId,next);setText('janusChatMainStatus','Saved messages are stored only on this device.');});
+      addContextAction(state.pinnedMessageId===key?'Unpin':'Pin',()=>{state.pinnedMessageId=state.pinnedMessageId===key?'':key;localWrite('pin-'+state.activeId,{id:state.pinnedMessageId});renderMessages();});
+      const dismissContext=()=>{context.hidden=true;article.classList.remove('is-active','show-quick-reactions');};
+      article.append(author,body,quickReactions,context,reaction,time);
       let pressTimer=null, pointerStartX=0, pointerStartY=0, longPressed=false, pointerActive=false;
       const clearPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
+      const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;};
+      pressTimer=null;
       article.addEventListener('pointerdown',e=>{
+        if(e.target.closest('.janus-chat-quick-reactions,.janus-chat-context-menu'))return;
         if(e.pointerType==='mouse'&&e.button!==0)return;
         pointerActive=true;longPressed=false;pointerStartX=e.clientX;pointerStartY=e.clientY;
         clearPress();
-        pressTimer=setTimeout(()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');},480);
+        pressTimer=setTimeout(showMessageMenu,520);
       });
       article.addEventListener('pointermove',e=>{
         if(!pointerActive)return;
@@ -146,14 +148,16 @@
         pointerActive=false;
         article.classList.remove('is-swiping');article.style.removeProperty('--janus-swipe-x');
         if(!longPressed&&dx<-68&&Math.abs(dx)>Math.abs(dy)){
+          dismissContext();
           state.replyDraft={name:mine?'You':(m.senderName||m.senderEmail),text:String(m.message||'').slice(0,240)};
           renderReplyDraft();$('janusChatMessageInput')?.focus();
         }
       };
       article.addEventListener('pointerup',finishPointer);
       article.addEventListener('pointercancel',()=>{clearPress();pointerActive=false;article.classList.remove('is-swiping');article.style.removeProperty('--janus-swipe-x');});
-      article.addEventListener('contextmenu',e=>{e.preventDefault();article.classList.add('is-active','show-quick-reactions');});
-      article.addEventListener('click',e=>{if(!e.target.closest('button'))article.classList.toggle('is-active');});
+      article.addEventListener('contextmenu',e=>{e.preventDefault();showMessageMenu();});
+      quickReactions.addEventListener('click',e=>e.stopPropagation());
+      context.addEventListener('click',e=>e.stopPropagation());
       box.append(article);
     });
     box.scrollTop=box.scrollHeight;
