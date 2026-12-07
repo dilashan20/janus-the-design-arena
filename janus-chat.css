@@ -629,3 +629,61 @@
  .janus-chat-popup .janus-chat-quick-reactions{top:-46px;max-width:calc(100vw - 30px)}
  .janus-chat-popup .janus-chat-quick-reactions button{width:30px;height:30px;font-size:19px}
 }
+
+
+/* Compact WhatsApp-style bubble proportions — preserve JANUS black/gold palette */
+.janus-chat-popup .janus-chat-messages{
+  padding:16px clamp(12px,2.2vw,24px)!important;
+  gap:5px!important;
+}
+.janus-chat-popup .janus-chat-message{
+  width:fit-content!important;
+  max-width:min(72%,520px)!important;
+  min-width:0!important;
+  padding:6px 8px 5px!important;
+  margin:1px 0!important;
+  border:1px solid #594622!important;
+  border-radius:8px 8px 8px 2px!important;
+  box-shadow:0 1px 1px #0004!important;
+}
+.janus-chat-popup .janus-chat-message.mine{
+  max-width:min(72%,520px)!important;
+  border-color:#8a682f!important;
+  border-radius:8px 8px 2px 8px!important;
+}
+.janus-chat-popup .janus-chat-message-author{
+  display:flex;align-items:center;gap:5px;
+  margin:0 0 3px!important;
+  font-size:10px!important;line-height:1.2!important;
+}
+.janus-chat-popup .janus-chat-message-body{
+  font-size:13px!important;
+  line-height:1.38!important;
+  font-weight:400!important;
+  white-space:pre-wrap!important;
+  overflow-wrap:anywhere!important;
+}
+.janus-chat-popup .janus-chat-message-time{
+  margin:3px 0 0 12px!important;
+  font-size:9px!important;line-height:1.1!important;
+  white-space:nowrap!important;
+}
+.janus-chat-popup .janus-chat-message-reaction{
+  margin-top:3px!important;padding:1px 5px!important;min-height:19px!important;
+}
+.janus-chat-popup .janus-chat-message.is-active{z-index:14}
+@media(max-width:700px){
+  .janus-chat-popup .janus-chat-messages{
+    padding:10px 8px!important;gap:4px!important;
+  }
+  .janus-chat-popup .janus-chat-message,
+  .janus-chat-popup .janus-chat-message.mine{
+    max-width:82%!important;padding:5px 7px 4px!important;
+    border-radius:7px 7px 7px 2px!important;
+  }
+  .janus-chat-popup .janus-chat-message.mine{
+    border-radius:7px 7px 2px 7px!important;
+  }
+  .janus-chat-popup .janus-chat-message-body{font-size:13px!important;line-height:1.35!important}
+  .janus-chat-popup .janus-chat-message-time{font-size:8px!important;margin-top:2px!important}
+}
