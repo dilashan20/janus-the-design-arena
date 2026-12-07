@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false };
+  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, searchQuery: '' };
   const api = payload => {
     if (typeof janusAccountToken === 'undefined' || !janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
     return sendJanusRequest(payload);
@@ -73,7 +73,7 @@
   const renderConversations = () => {
     const box=$('janusChatConversationList');box.replaceChildren();
     if(!state.conversations.length){const p=document.createElement('p');p.className='janus-chat-empty';p.textContent='No conversations yet. Start a private chat or create a group.';box.append(p);return;}
-    state.conversations.forEach(c=>{
+    state.conversations.filter(c=>{const q=state.searchQuery;return !q||(conversationTitle(c)+' '+(c.lastMessagePreview||'')).toLowerCase().includes(q);}).forEach(c=>{
       const b=document.createElement('button');b.type='button';b.className='janus-chat-conversation'+(c.conversationId===state.activeId?' active':'');
       const peer=(c.members||[]).find(m=>String(m.email).toLowerCase()!==currentEmail());
       const av=createMemberAvatar(peer||{displayName:conversationTitle(c)},!!peer);
@@ -132,6 +132,7 @@
   }
   async function openConversation(id){
     state.activeId=id;state.activeConversation=state.conversations.find(c=>c.conversationId===id)||null;
+    $('janusChatSection')?.classList.add('janus-chat-mobile-conversation');$('janusChatSection')?.classList.remove('janus-chat-mobile-list');
     renderConversations();renderActiveHeader();setText('janusChatMainStatus','Loading messages…');
     await refreshMessages(true);
   }
@@ -165,22 +166,28 @@
   $('janusChatDialog')?.addEventListener('click',e=>{if(e.target===$('janusChatDialog'))$('janusChatDialog').hidden=true;});
   $('janusChatDialogSubmit')?.addEventListener('click',createSelected);
   $('janusChatRefresh')?.addEventListener('click',()=>refreshConversations(true));
+  $('janusChatConversationSearch')?.addEventListener('input',e=>{state.searchQuery=e.target.value.trim().toLowerCase();renderConversations();});
+  $('janusChatBack')?.addEventListener('click',()=>{chatPopup?.classList.remove('janus-chat-mobile-conversation');chatPopup?.classList.add('janus-chat-mobile-list');});
+  const composerInput=$('janusChatMessageInput');
+  composerInput?.addEventListener('input',()=>{composerInput.style.height='auto';composerInput.style.height=Math.min(composerInput.scrollHeight,120)+'px';});
+  composerInput?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('janusChatComposer')?.requestSubmit();}});
+
   $('janusChatComposer')?.addEventListener('submit',async e=>{
     e.preventDefault();const input=$('janusChatMessageInput');const message=input.value.trim();if(!message||!state.activeId||state.busy)return;
     state.busy=true;$('janusChatSend').disabled=true;
-    try{await api({action:'chatSendMessage',conversationId:state.activeId,message});input.value='';await refreshMessages(true);await refreshConversations(true);}
+    try{await api({action:'chatSendMessage',conversationId:state.activeId,message});input.value='';input.style.height='auto';await Promise.all([refreshMessages(false),refreshConversations(false)]);}
     catch(error){setText('janusChatMainStatus',error.message||'Message could not be sent.');}
     finally{state.busy=false;$('janusChatSend').disabled=!state.activeConversation;}
   });
   const chatLauncher=$('janusChatLauncher');
   const chatPopup=$('janusChatSection');
-  const closeChatPopup=()=>{if(chatPopup){chatPopup.hidden=true;chatLauncher?.setAttribute('aria-expanded','false');}};
+  const closeChatPopup=()=>{if(chatPopup){chatPopup.hidden=true;chatPopup.classList.remove('janus-chat-mobile-conversation');chatPopup.classList.add('janus-chat-mobile-list');chatLauncher?.setAttribute('aria-expanded','false');}};
   chatLauncher?.addEventListener('click',()=>{
     if(!chatPopup)return;
     const opening=chatPopup.hidden;
     chatPopup.hidden=!opening;
     chatLauncher.setAttribute('aria-expanded',String(opening));
-    if(opening){if(typeof janusAccountToken!=='undefined'&&janusAccountToken){startSync();$('janusChatMemberSearch')?.focus();}}
+    if(opening){chatPopup.classList.add('janus-chat-mobile-list');chatPopup.classList.remove('janus-chat-mobile-conversation');if(typeof janusAccountToken!=='undefined'&&janusAccountToken){startSync();$('janusChatConversationSearch')?.focus();}}
   });
   $('janusChatPopupClose')?.addEventListener('click',closeChatPopup);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatPopup&&!chatPopup.hidden)closeChatPopup();});
