@@ -687,3 +687,10 @@
   .janus-chat-popup .janus-chat-message-body{font-size:13px!important;line-height:1.35!important}
   .janus-chat-popup .janus-chat-message-time{font-size:8px!important;margin-top:2px!important}
 }
+
+
+/* JANUS chat menu visibility hardening: hidden until deliberate interaction. */
+.janus-chat-popup .janus-chat-quick-reactions{display:none!important}
+.janus-chat-popup .janus-chat-message.show-quick-reactions .janus-chat-quick-reactions:not([hidden]){display:flex!important}
+.janus-chat-popup .janus-chat-quick-reactions[hidden],
+.janus-chat-popup .janus-chat-context-menu[hidden]{display:none!important}
