@@ -130,7 +130,7 @@
   .janus-chat-popup .janus-chat-composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
   .janus-chat-popup .janus-chat-main .janus-chat-status{padding-bottom:5px}
   .janus-chat-popup .janus-chat-sidebar .janus-chat-status{padding-bottom:7px}
-  .janus-chat-widget:has(.janus-chat-popup:not([hidden])){display:none}
+  .janus-chat-widget:has(.janus-chat-popup:not([hidden])) .janus-chat-launcher{display:none}
 }
 
 
