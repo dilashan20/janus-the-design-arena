@@ -47,3 +47,8 @@
 .janus-chat-launcher svg{width:21px;height:21px}
 .janus-chat-launcher-label{display:none}
 @media(max-width:700px){.janus-chat-widget{right:14px;bottom:24px}.janus-chat-launcher{width:46px;height:46px;min-width:46px;padding:0}.janus-chat-launcher svg{width:20px;height:20px}}
+
+
+/* Keep the floating chat launcher clear of the back-to-top arrow */
+.janus-chat-widget{bottom:104px}
+@media(max-width:700px){.janus-chat-widget{bottom:94px}}
