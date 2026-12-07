@@ -294,3 +294,80 @@ textarea,select,.entry-form input:not([type=checkbox]):not([type=file]),
 .janus-chat-reaction-picker button{
   border-radius:999px!important;
 }
+
+
+/* TEAM CARDS — balanced typography and consistent text rhythm */
+.team-grid{
+  align-items:stretch;
+}
+.team-card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%;
+  min-width:0;
+}
+.team-card-copy{
+  display:flex!important;
+  flex:1 1 auto;
+  flex-direction:column!important;
+  align-items:stretch;
+  min-width:0;
+  padding:22px!important;
+  text-align:left;
+}
+.team-role{
+  display:flex!important;
+  align-items:center;
+  min-height:34px;
+  margin:0 0 10px;
+  font-size:10px!important;
+  line-height:1.45!important;
+  letter-spacing:1.35px!important;
+  overflow-wrap:anywhere;
+}
+.team-card-copy h3,
+.team-card-founder .team-card-copy h3{
+  display:flex;
+  align-items:flex-start;
+  min-height:2.18em;
+  margin:4px 0 5px!important;
+  font-size:clamp(25px,2.15vw,31px)!important;
+  line-height:1.09!important;
+  letter-spacing:.15px;
+  overflow-wrap:anywhere;
+  text-wrap:pretty;
+}
+.team-full-name,
+.team-card-founder .team-full-name{
+  min-height:22px;
+  margin:0 0 18px!important;
+  font-size:14px!important;
+  line-height:1.5!important;
+  letter-spacing:.2px!important;
+}
+.team-facebook{
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:43px;
+  box-sizing:border-box;
+  padding:11px 0 0!important;
+  font-size:9px!important;
+  line-height:1.45!important;
+  letter-spacing:.75px!important;
+  overflow-wrap:anywhere;
+}
+.team-facebook b{flex:0 0 auto}
+.team-personal-facebook{margin-top:9px!important}
+@media(max-width:650px){
+  .team-card-copy{padding:20px!important}
+  .team-card-copy h3,
+  .team-card-founder .team-card-copy h3{
+    min-height:0;
+    font-size:clamp(27px,8vw,34px)!important;
+  }
+  .team-role{min-height:28px;font-size:10px!important}
+  .team-full-name,.team-card-founder .team-full-name{min-height:0}
+  .team-facebook{font-size:9px!important;letter-spacing:.65px!important}
+}
