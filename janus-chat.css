@@ -1021,3 +1021,39 @@
   .janus-chat-popup .janus-chat-message,
   .janus-chat-launcher{transition:none!important;animation:none!important}
 }
+
+
+/* JANUS CHAT — GOLD BUBBLES WITH HIGH-CONTRAST TEXT */
+.janus-chat-popup .janus-chat-message,
+.janus-chat-popup .janus-chat-message:not(.mine),
+.janus-chat-popup .janus-chat-message.mine{
+  background:#D6A33D!important;
+  color:#171006!important;
+  border:1px solid #F0C76A!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.22)!important;
+}
+.janus-chat-popup .janus-chat-message.mine{
+  background:#F0C76A!important;
+  border-color:#FFE4A3!important;
+}
+.janus-chat-popup .janus-chat-message-body,
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-body,
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-body{
+  color:#171006!important;
+  font-size:15px!important;
+  font-weight:600!important;
+  line-height:1.6!important;
+  letter-spacing:.1px!important;
+  opacity:1!important;
+}
+.janus-chat-popup .janus-chat-message-author,
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-author,
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-author{
+  color:#2B1B05!important;
+  font-weight:800!important;
+}
+.janus-chat-popup .janus-chat-message-time{
+  color:#3B2A0B!important;
+  opacity:1!important;
+  font-weight:600!important;
+}
