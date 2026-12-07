@@ -371,3 +371,67 @@ textarea,select,.entry-form input:not([type=checkbox]):not([type=file]),
   .team-full-name,.team-card-founder .team-full-name{min-height:0}
   .team-facebook{font-size:9px!important;letter-spacing:.65px!important}
 }
+
+
+/* PREMIUM BLACK — remove remaining navy/blue surface tones */
+:root{
+  --bg:#050505!important;
+  --panel:#0b0b0b!important;
+  --blue:#d6a33d!important;
+  --janus-ink:#050505!important;
+}
+.hero:not(.hero-cinematic){
+  background:radial-gradient(ellipse at 72% 48%,#17130b 0%,#0a0907 34%,#050505 72%)!important;
+}
+.hero-grid{
+  background-image:linear-gradient(rgba(212,175,55,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(212,175,55,.035) 1px,transparent 1px)!important;
+}
+.hero-glow{background:#9b6b20!important;opacity:.09!important}
+.entity-orbit{border-color:rgba(212,175,55,.12)!important}
+.entity-head{
+  background:radial-gradient(ellipse at 50% 28%,#211a0e 0%,#090807 62%,#020202 100%)!important;
+  box-shadow:inset 0 0 30px rgba(212,175,55,.08),0 15px 40px #000!important;
+}
+.entity-neck{background:linear-gradient(90deg,#030303,#17120a 50%,#030303)!important}
+.entity-shoulders{
+  background:radial-gradient(ellipse at 50% 5%,#21190d 0%,#090807 43%,#020202 76%)!important;
+  box-shadow:inset 0 20px 45px rgba(212,175,55,.08)!important;
+}
+.about-section,.showcase-section{background:#080808!important}
+.arena-section{
+  background:radial-gradient(ellipse at 50% 0%,#191207 0%,#080706 65%)!important;
+}
+.award-card,.award-card.jury{
+  background:linear-gradient(145deg,rgba(28,21,11,.9),rgba(7,7,7,.94))!important;
+  border-color:rgba(212,175,55,.25)!important;
+}
+.gallery-placeholder{
+  background:linear-gradient(135deg,#11100d,#080808)!important;
+  border-color:rgba(212,175,55,.35)!important;
+}
+.winners-section{
+  background:radial-gradient(ellipse at 20% 50%,#1c1409 0%,#070707 65%)!important;
+}
+.apply-section{background:#080706!important}
+.entry-form{
+  background:rgba(17,14,9,.82)!important;
+  border-color:rgba(212,175,55,.25)!important;
+}
+.entry-form input:not([type=file]):not([type=checkbox]),
+.entry-form textarea,.entry-form select{
+  background:rgba(5,5,5,.82)!important;
+  border-color:rgba(212,175,55,.24)!important;
+}
+.entry-form input:focus,.entry-form textarea:focus,.entry-form select:focus{
+  border-color:#d6a33d!important;
+}
+.upload-box{
+  background:rgba(8,7,5,.82)!important;
+  border-color:rgba(212,175,55,.38)!important;
+}
+.main-nav{background:rgba(8,8,8,.72)!important}
+@media(max-width:650px){
+  .main-nav{background:rgba(5,5,5,.96)!important}
+  .hero:not(.hero-cinematic){background:radial-gradient(ellipse at 50% 70%,#171109 0%,#050505 70%)!important}
+}
