@@ -708,3 +708,53 @@
 }
 .janus-chat-popup .janus-chat-message.mine .janus-chat-message-reaction{left:auto!important;right:8px!important}
 .janus-chat-popup .janus-chat-message-reaction[hidden]{display:none!important}
+
+
+/* WhatsApp-inspired rounded bubbles with a soft moving glass shine */
+.janus-chat-popup .janus-chat-message,
+.janus-chat-popup .janus-chat-message.mine{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  border-radius:18px 18px 18px 5px!important;
+}
+.janus-chat-popup .janus-chat-message.mine{
+  border-radius:18px 18px 5px 18px!important;
+}
+.janus-chat-popup .janus-chat-message::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(112deg,
+    transparent 0%,
+    rgba(255,255,255,.015) 28%,
+    rgba(255,255,255,.105) 43%,
+    rgba(255,255,255,.025) 51%,
+    transparent 68%);
+  background-size:240% 100%;
+  background-position:150% 0;
+  animation:janus-bubble-shine 6.5s ease-in-out infinite;
+}
+.janus-chat-popup .janus-chat-message > *{
+  position:relative;
+  z-index:1;
+}
+@keyframes janus-bubble-shine{
+  0%,18%{background-position:150% 0}
+  62%,100%{background-position:-50% 0}
+}
+@media(max-width:700px){
+  .janus-chat-popup .janus-chat-message,
+  .janus-chat-popup .janus-chat-message.mine{
+    border-radius:16px 16px 16px 4px!important;
+  }
+  .janus-chat-popup .janus-chat-message.mine{
+    border-radius:16px 16px 4px 16px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .janus-chat-popup .janus-chat-message::before{animation:none;background-position:50% 0}
+}
