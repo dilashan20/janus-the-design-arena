@@ -1,0 +1,275 @@
+/* JANUS LIQUID GLASS — premium black & gold design system
+   Visual-only layer. Keeps existing IDs, auth flows, forms and backend actions intact. */
+:root{
+  --janus-ink:#050505;
+  --janus-glass:rgba(18,18,18,.72);
+  --janus-glass-strong:rgba(8,8,8,.88);
+  --janus-glass-soft:rgba(255,255,255,.045);
+  --janus-glass-line:rgba(226,190,111,.25);
+  --janus-glass-highlight:rgba(255,255,255,.12);
+  --janus-gold:#e8bd54;
+  --janus-gold-soft:#f5d991;
+  --janus-system-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+html,body,button,input,textarea,select{
+  font-family:var(--janus-system-font)!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{background:#050505;color:#f5f2eb}
+h1,h2,h3,h4,h5,h6,.brand,.hero h1,.hero-sub,.arena-heading h2,.showcase-top h2,.winner-copy h2,.apply-copy h2,.about-layout h2{
+  font-family:var(--janus-system-font)!important;
+  letter-spacing:-.035em;
+}
+button,a,input,textarea,select,summary,.janus-chat-message,.janus-chat-conversation{
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,.button,.nav-apply,.entry-form button,.janus-vote-button,.janus-auth-submit,
+.janus-chat-secondary,.janus-chat-icon-button,.janus-chat-dialog-submit{
+  border-radius:999px!important;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),
+textarea,select,.entry-form input:not([type=checkbox]):not([type=file]),
+.entry-form select,.entry-form textarea{
+  border-radius:17px!important;
+}
+:where(article,.award-card,.principles article,.janus-gallery-card,.janus-voting-card,
+.team-card,.janus-admin-card,.janus-admin-login,.janus-admin-dashboard,
+.janus-profile-card,.janus-chat-dialog-card,.janus-chat-shell,.janus-chat-popup,
+.janus-auth-card,.janus-account-card,.janus-auth-form,.upload-box,.entry-form,
+.janus-admin-toolbar,.janus-admin-winner-controls,.winner-card,.gallery-placeholder){
+  border-radius:26px!important;
+}
+:where(.site-header,.main-nav,.janus-auth-card,.janus-profile-card,.janus-chat-popup,
+.janus-chat-dialog-card,.janus-chat-sidebar,.janus-chat-main,.janus-chat-conversation,
+.janus-chat-main-header,.janus-chat-composer,.janus-google-frame,.janus-admin-toolbar,
+.janus-admin-dashboard,.janus-admin-card,.janus-admin-login,.entry-form,.upload-box,
+.janus-voting-card,.janus-gallery-card,.team-card,.award-card,.principles article){
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  backdrop-filter:blur(24px) saturate(155%);
+}
+.site-header{
+  background:rgba(5,5,5,.64)!important;
+  border-bottom:1px solid rgba(232,189,84,.17)!important;
+  box-shadow:0 12px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);
+  border-radius:0 0 26px 26px;
+}
+.main-nav{
+  border:1px solid rgba(232,189,84,.15);
+  border-radius:999px;
+  padding:7px 10px;
+  background:rgba(10,10,10,.52);
+}
+.main-nav a{border-radius:999px;padding:11px 14px}
+.main-nav .nav-apply{
+  background:linear-gradient(135deg,rgba(232,189,84,.2),rgba(232,189,84,.06));
+  border:1px solid rgba(232,189,84,.45)!important;
+}
+.menu-toggle{
+  border:1px solid rgba(232,189,84,.25)!important;
+  border-radius:50%!important;
+  background:rgba(255,255,255,.055)!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.hero,.section,.arena-section,.showcase-section,.winner-section,.apply-section,#team,#admin{
+  isolation:isolate;
+}
+.button,.button-gold,.entry-form button,.janus-vote-button,.janus-auth-submit,
+.janus-chat-composer button,.janus-chat-dialog-submit{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(255,225,155,.48)!important;
+  background:linear-gradient(135deg,#f5d991 0%,#d6a33d 48%,#9b6b20 100%)!important;
+  color:#171006!important;
+  box-shadow:0 8px 26px rgba(210,157,55,.16),inset 0 1px rgba(255,255,255,.55);
+  transition:transform .24s ease,box-shadow .24s ease,filter .24s ease;
+}
+.button:hover,.entry-form button:hover,.janus-vote-button:hover,.janus-auth-submit:hover,
+.janus-chat-composer button:hover,.janus-chat-dialog-submit:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 34px rgba(232,189,84,.25),inset 0 1px rgba(255,255,255,.6);
+}
+.text-link,.eyebrow,.section-kicker{letter-spacing:.12em}
+.janus-auth-card{
+  width:min(100%,490px)!important;
+  padding:clamp(28px,5vw,46px)!important;
+  border:1px solid rgba(232,189,84,.32)!important;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(232,189,84,.13),transparent 55%),
+    linear-gradient(145deg,rgba(28,28,28,.82),rgba(5,5,5,.91))!important;
+  box-shadow:0 32px 100px rgba(0,0,0,.7),0 0 55px rgba(232,189,84,.075),
+    inset 0 1px rgba(255,255,255,.12)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(165%)!important;
+  backdrop-filter:blur(34px) saturate(165%)!important;
+}
+#janus-auth-gate{
+  font-family:var(--janus-system-font)!important;
+  background:
+    radial-gradient(ellipse at 50% 25%,rgba(171,121,38,.2),transparent 42%),
+    radial-gradient(ellipse at 15% 85%,rgba(255,255,255,.045),transparent 35%),
+    #030303!important;
+}
+.janus-auth-logo{filter:drop-shadow(0 0 22px rgba(232,189,84,.32))}
+.janus-auth-card h1{
+  font-family:var(--janus-system-font)!important;
+  font-weight:800!important;letter-spacing:-.06em!important;
+}
+.janus-auth-tabs{
+  padding:5px!important;gap:5px!important;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:999px!important;background:rgba(255,255,255,.045);
+}
+.janus-auth-tabs button{
+  border-radius:999px!important;
+  border:1px solid transparent!important;
+  background:transparent!important;color:#d8d0c0!important;
+  min-height:42px;font-size:10px;letter-spacing:.06em;
+}
+.janus-auth-tabs button.active{
+  color:#171006!important;
+  background:linear-gradient(135deg,#f5d991,#c18b2c)!important;
+  box-shadow:0 4px 16px rgba(232,189,84,.2),inset 0 1px rgba(255,255,255,.55);
+}
+.janus-auth-form label{
+  font-size:10px!important;letter-spacing:.04em!important;color:#d7c69e!important;
+}
+.janus-auth-form input{
+  min-height:49px;padding:14px 16px!important;
+  color:#f7f3ea!important;
+  border:1px solid rgba(232,189,84,.22)!important;
+  background:rgba(255,255,255,.055)!important;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.24);
+}
+.janus-auth-form input:focus,.janus-chat-composer textarea:focus,
+.janus-chat-dialog-card input:focus{
+  border-color:rgba(245,217,145,.8)!important;
+  box-shadow:0 0 0 4px rgba(232,189,84,.11),0 0 24px rgba(232,189,84,.07)!important;
+}
+.janus-google-frame{
+  padding:15px!important;border-radius:22px!important;
+  border:1px solid rgba(232,189,84,.23)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.1),0 12px 35px rgba(0,0,0,.22)!important;
+}
+#janusGlobalGoogleSignIn{min-height:48px!important}
+.janus-google-frame small{font-size:9px!important;letter-spacing:.1em!important}
+.janus-profile-modal,.janus-chat-dialog{
+  background:rgba(0,0,0,.68)!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.janus-profile-card,.janus-chat-dialog-card{
+  border-radius:28px!important;
+  border:1px solid rgba(232,189,84,.3)!important;
+  background:linear-gradient(145deg,rgba(25,25,25,.9),rgba(5,5,5,.94))!important;
+  box-shadow:0 30px 100px #000b,inset 0 1px rgba(255,255,255,.1)!important;
+  -webkit-backdrop-filter:blur(32px) saturate(160%);backdrop-filter:blur(32px) saturate(160%);
+}
+.janus-profile-close,.janus-chat-dialog-close{
+  width:38px;height:38px;border:1px solid rgba(232,189,84,.25)!important;
+  border-radius:50%!important;background:rgba(255,255,255,.07)!important;
+}
+.janus-chat-widget{font-family:var(--janus-system-font)!important}
+.janus-chat-popup{
+  border-radius:30px!important;padding:13px!important;
+  border:1px solid rgba(232,189,84,.32)!important;
+  background:linear-gradient(145deg,rgba(23,23,23,.82),rgba(3,3,3,.93))!important;
+  box-shadow:0 32px 100px #000d,0 0 42px rgba(232,189,84,.08),inset 0 1px rgba(255,255,255,.11)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(170%)!important;
+  backdrop-filter:blur(34px) saturate(170%)!important;
+}
+.janus-chat-shell{
+  border-radius:23px!important;
+  border:1px solid rgba(232,189,84,.16)!important;
+  background:rgba(5,5,5,.72)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045)!important;
+}
+.janus-chat-sidebar,.janus-chat-main{
+  background:rgba(8,8,8,.66)!important;
+}
+.janus-chat-sidebar{border-right-color:rgba(232,189,84,.14)!important}
+.janus-chat-main-header,.janus-chat-composer{border-color:rgba(232,189,84,.14)!important}
+.janus-chat-conversation,.janus-chat-member-result{
+  border-radius:17px!important;
+  border:1px solid rgba(255,255,255,.055)!important;
+  background:rgba(255,255,255,.035)!important;
+  transition:background .25s,border-color .25s,box-shadow .25s!important;
+}
+.janus-chat-conversation.active,.janus-chat-conversation:hover,.janus-chat-member-result:hover{
+  border-color:rgba(232,189,84,.35)!important;
+  background:rgba(232,189,84,.085)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.15);
+}
+.janus-chat-message{
+  border-radius:21px 21px 21px 7px!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  background:rgba(255,255,255,.07)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.15);
+}
+.janus-chat-message.mine{
+  border-radius:21px 21px 7px 21px!important;
+  background:linear-gradient(135deg,#f5d991,#d7a342 65%,#a97827)!important;
+  border-color:rgba(255,231,174,.6)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.5),0 8px 24px rgba(184,129,37,.15);
+}
+.janus-chat-composer textarea,.janus-chat-dialog-card input,
+.janus-chat-search input,.janus-chat-search-input{
+  border-radius:18px!important;
+  border:1px solid rgba(232,189,84,.2)!important;
+  background:rgba(255,255,255,.055)!important;
+}
+.janus-chat-secondary,.janus-chat-icon-button,.janus-chat-popup-close{
+  border-radius:999px!important;
+  border-color:rgba(232,189,84,.25)!important;
+  background:rgba(255,255,255,.06)!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.janus-chat-launcher{
+  border-radius:999px!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.38),0 0 28px rgba(232,189,84,.18),inset 0 1px rgba(255,255,255,.55)!important;
+}
+#admin .arena-heading,#admin .janus-admin-login,#admin .janus-admin-dashboard,
+#admin .janus-admin-toolbar,#admin .janus-admin-card{
+  border-radius:24px!important;
+  background:linear-gradient(145deg,rgba(28,28,28,.78),rgba(5,5,5,.86))!important;
+  border-color:rgba(232,189,84,.2)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+}
+.entry-form,.upload-box,.janus-voting-card,.janus-gallery-card,.team-card,.award-card,
+.principles article,.winner-card,.gallery-placeholder{
+  border-radius:24px!important;
+  border-color:rgba(232,189,84,.2)!important;
+  box-shadow:0 16px 45px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
+}
+.entry-form input:not([type=checkbox]):not([type=file]),.entry-form select,.entry-form textarea{
+  background:rgba(255,255,255,.05)!important;
+  border:1px solid rgba(232,189,84,.2)!important;
+  color:#f7f3ea!important;
+}
+:focus-visible{outline:2px solid #f5d991!important;outline-offset:3px!important}
+@media(max-width:850px){
+  .main-nav{
+    border-radius:0 0 24px 24px!important;
+    border:1px solid rgba(232,189,84,.18)!important;
+    border-top:0!important;
+    background:rgba(5,5,5,.9)!important;
+    -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+  }
+}
+@media(max-width:700px){
+  .janus-chat-popup{border-radius:25px!important}
+  .janus-chat-shell{border-radius:19px!important}
+  .janus-chat-sidebar{border-radius:16px 16px 0 0!important}
+  .janus-chat-main{border-radius:0 0 16px 16px!important}
+  .janus-auth-card{border-radius:26px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .janus-auth-card:before,.janus-profile-card:before,.janus-chat-popup:before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.045) 42%,transparent 58%);
+    transform:translateX(-110%);animation:janusGlassSweep 12s ease-in-out infinite;
+  }
+  .janus-auth-card,.janus-profile-card,.janus-chat-popup{position:relative;isolation:isolate}
+  @keyframes janusGlassSweep{0%,65%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
