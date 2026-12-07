@@ -534,3 +534,36 @@ body{--bg:#050505;--panel:#0b0b0b;--blue:#d6a33d}
 :where(.status-pending,.pending,.janus-status-pending){color:#e6bd65!important}
 :where(.status-success,.success,.janus-status-success){color:#62c58a!important}
 :where(.status-error,.error,.janus-status-error){color:#ed7777!important}
+
+
+/* Google Sign-In: remove the decorative light/glass panel around Google's own button. */
+.janus-google-frame,
+.janus-google-frame:hover,
+.janus-google-frame:focus-within {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.janus-google-frame > div,
+#janusGlobalGoogleSignIn,
+#janusGoogleSignIn,
+#janusAdminGoogleSignIn {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.janus-google-frame iframe,
+#janusGlobalGoogleSignIn iframe,
+#janusGoogleSignIn iframe,
+#janusAdminGoogleSignIn iframe {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.janus-google-frame small {
+  background: transparent !important;
+}
