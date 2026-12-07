@@ -1057,3 +1057,24 @@
   opacity:1!important;
   font-weight:600!important;
 }
+
+
+/* JANUS CHAT FINAL UX FIX — icon launcher, readable messages, reliable tap reactions */
+.janus-chat-launcher{width:50px!important;height:50px!important;min-width:50px!important;padding:0!important;gap:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#f4d98f,#d6a33d)!important;border:1px solid #ffe6a6!important;color:#171006!important;box-shadow:0 7px 22px rgba(0,0,0,.42),0 0 16px rgba(214,163,61,.2)!important}
+.janus-chat-launcher .janus-chat-launcher-label{display:none!important}
+.janus-chat-launcher svg{width:24px!important;height:24px!important}
+.janus-chat-popup .janus-chat-messages{gap:12px!important;padding:18px!important}
+.janus-chat-popup .janus-chat-message,.janus-chat-popup .janus-chat-message.mine{width:fit-content!important;max-width:min(82%,560px)!important;padding:10px 13px 9px!important;margin:4px 0!important;border-radius:13px!important;overflow:visible!important}
+.janus-chat-popup .janus-chat-message-body{font-size:15px!important;line-height:1.65!important;font-weight:600!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.janus-chat-popup .janus-chat-message-author{font-size:11px!important;margin-bottom:5px!important}
+.janus-chat-popup .janus-chat-message-time{font-size:10px!important;margin-top:6px!important}
+.janus-chat-popup .janus-chat-reaction-toggle{display:inline-flex!important;align-items:center!important;gap:5px!important;min-height:26px!important;margin:7px 0 0!important;padding:3px 9px!important;border:1px solid #8d6b30!important;border-radius:999px!important;background:#17120a!important;color:#f1d28a!important;font:600 11px/1.2 'DM Sans',sans-serif!important;cursor:pointer!important}
+.janus-chat-popup .janus-chat-reaction-toggle:hover,.janus-chat-popup .janus-chat-reaction-toggle[aria-expanded="true"]{background:#3a2b12!important;border-color:#e0b85c!important;color:#ffe5a3!important}
+.janus-chat-popup .janus-chat-quick-reactions{display:none!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:max-content!important;max-width:100%!important;flex-wrap:wrap!important;margin:6px 0 2px!important;padding:7px!important;gap:5px!important;border:1px solid #b58a3e!important;border-radius:14px!important;background:#11100d!important;box-shadow:0 8px 24px #000b!important}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-quick-reactions{align-self:flex-end!important}
+.janus-chat-popup .janus-chat-message.show-quick-reactions .janus-chat-quick-reactions:not([hidden]){display:flex!important}
+.janus-chat-popup .janus-chat-quick-reactions button{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;border-radius:10px!important;background:#211a0e!important;color:#fff!important;font-size:23px!important;line-height:1!important;touch-action:manipulation!important}
+.janus-chat-popup .janus-chat-quick-reactions button:active{transform:scale(.94)!important}
+.janus-chat-popup .janus-chat-context-menu{z-index:40!important}
+.janus-chat-popup .janus-chat-message.is-active{z-index:35!important}
+@media(max-width:700px){.janus-chat-widget{right:14px!important;left:auto!important;bottom:82px!important}.janus-chat-launcher{width:48px!important;height:48px!important;min-width:48px!important}.janus-chat-popup .janus-chat-message,.janus-chat-popup .janus-chat-message.mine{max-width:88%!important;padding:9px 11px!important}.janus-chat-popup .janus-chat-message-body{font-size:14px!important;line-height:1.6!important}.janus-chat-popup .janus-chat-quick-reactions{max-width:100%!important}}
