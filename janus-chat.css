@@ -49,6 +49,10 @@
 @media(max-width:700px){.janus-chat-widget{right:14px;bottom:24px}.janus-chat-launcher{width:46px;height:46px;min-width:46px;padding:0}.janus-chat-launcher svg{width:20px;height:20px}}
 
 
-/* Position the chat launcher directly above the Back-to-Top control */
-.janus-chat-widget{bottom:84px!important;z-index:2147482000}
-@media(max-width:700px){.janus-chat-widget{bottom:76px!important}}
+/* Keep the floating chat launcher on the left, separate from Back-to-Top on the right */
+.janus-chat-widget{left:24px!important;right:auto!important;bottom:34px!important;z-index:2147482000}
+.janus-chat-popup{left:0;right:auto}
+@media(max-width:700px){
+  .janus-chat-widget{left:14px!important;right:auto!important;bottom:24px!important}
+  .janus-chat-popup{left:-4px;right:auto;width:calc(100vw - 20px)}
+}
