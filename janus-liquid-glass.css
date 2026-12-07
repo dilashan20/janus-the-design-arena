@@ -451,3 +451,86 @@ textarea,select,.entry-form input:not([type=checkbox]):not([type=file]),
 #janusBackToTop,.janus-lightbox-close{background:#11100d!important;color:#e8c477!important;border-color:#9b762f!important}
 .janus-upload-progress{background:#211b11!important}
 .janus-upload-progress>*{background:#c69a42!important}
+
+
+/* JANUS GLOBAL DESIGN SYSTEM — PREMIUM BLACK + LUXURY GOLD */
+:root{
+  color-scheme:dark;
+  --bg:#050505!important;
+  --panel:#0b0b0b!important;
+  --line:rgba(214,163,61,.22)!important;
+  --text:#f5f5f5!important;
+  --muted:#a3a3a3!important;
+  --gold:#d6a33d!important;
+  --blue:#d6a33d!important;
+  --janus-black:#050505;
+  --janus-panel:#0b0b0b;
+  --janus-gold:#d6a33d;
+  --janus-soft-gold:#f0c76a;
+}
+html,body{background:#050505!important;color:#f5f5f5}
+body{--bg:#050505;--panel:#0b0b0b;--blue:#d6a33d}
+:where(
+  .site-header,.site-footer,.main-nav,.mobile-nav,.nav-menu,
+  .hero,.about-section,.arena-section,.showcase-section,.winners-section,
+  .apply-section,.team-section,.gallery-section,.janus-auth-gate,
+  .janus-auth-card,.janus-auth-modal,.janus-modal,.janus-dialog,
+  #janusAdminDashboard,.janus-admin-panel,.janus-admin-card,
+  .janus-gallery-tools,.janus-admin-tools,.janus-voting-panel,
+  .janus-gallery-card,.janus-voting-card,.entry-form,.award-card,
+  .team-card,.chat-panel,.janus-chat-popup
+){
+  background-color:#080808!important;
+  border-color:rgba(214,163,61,.22)!important;
+}
+:where(.hero,.about-section,.arena-section,.showcase-section,.winners-section,.apply-section,.team-section){
+  background-image:linear-gradient(145deg,#080808 0%,#050505 72%,#100c06 100%)!important;
+}
+:where(
+  .button,.button-primary,.button-secondary,.nav-apply,
+  .janus-auth-submit,.janus-vote-button,.janus-modal-logout,
+  #janusAdminDashboard button,.janus-account-controls button,
+  .janus-chat-popup .janus-chat-composer button
+){
+  border-color:#d6a33d!important;
+}
+:where(
+  .button-gold,.nav-apply,.janus-auth-submit,.janus-vote-button,
+  .hero-actions .button-gold
+){
+  background:linear-gradient(135deg,#f0c76a 0%,#d6a33d 48%,#a97925 100%)!important;
+  color:#100c05!important;
+}
+:where(
+  .button:not(.button-gold),.button-secondary,
+  .janus-auth-secondary,.janus-chat-popup button:not(.janus-chat-composer button),
+  #janusAdminDashboard button:not(.janus-auth-submit)
+){
+  background-color:#15120c!important;
+  color:#ead9b2!important;
+}
+:where(input,textarea,select,.janus-auth-card input,.janus-dialog input){
+  background-color:#0b0b0b!important;
+  color:#f5f5f5!important;
+  border-color:rgba(214,163,61,.28)!important;
+  accent-color:#d6a33d;
+}
+:where(input,textarea,select,button,a,[tabindex]):focus-visible{
+  outline:2px solid #f0c76a!important;
+  outline-offset:2px;
+}
+:where(a,.team-facebook,.footer-legal a){color:#e6bd65}
+:where(a:hover,.team-facebook:hover,.footer-legal a:hover){color:#ffe2a0}
+:where(.janus-gallery-tools label,.janus-admin-tools label,.form-label,.field-label){color:#b9aa8b!important}
+:where(.janus-empty-filter,.janus-empty-state,.gallery-placeholder){
+  background:#080808!important;
+  border-color:rgba(214,163,61,.3)!important;
+  color:#a3a3a3!important;
+}
+:where(.janus-chat-popup .janus-chat-unread,.janus-chat-popup .janus-chat-live-indicator i){
+  background:#d6a33d!important;color:#171006!important;
+}
+/* Retain semantic status colors; all decorative blue/teal accents become gold. */
+:where(.status-pending,.pending,.janus-status-pending){color:#e6bd65!important}
+:where(.status-success,.success,.janus-status-success){color:#62c58a!important}
+:where(.status-error,.error,.janus-status-error){color:#ed7777!important}
