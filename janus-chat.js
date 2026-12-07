@@ -173,11 +173,50 @@
   composerInput?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('janusChatComposer')?.requestSubmit();}});
 
   $('janusChatComposer')?.addEventListener('submit',async e=>{
-    e.preventDefault();const input=$('janusChatMessageInput');const message=input.value.trim();if(!message||!state.activeId||state.busy)return;
-    state.busy=true;$('janusChatSend').disabled=true;
-    try{await api({action:'chatSendMessage',conversationId:state.activeId,message});input.value='';input.style.height='auto';await Promise.all([refreshMessages(false),refreshConversations(false)]);}
-    catch(error){setText('janusChatMainStatus',error.message||'Message could not be sent.');}
-    finally{state.busy=false;$('janusChatSend').disabled=!state.activeConversation;}
+    e.preventDefault();
+    const input=$('janusChatMessageInput');
+    const message=input.value.trim();
+    const conversationId=state.activeId;
+    if(!message||!conversationId||state.busy)return;
+
+    // Render immediately so the interface never waits for the network round-trip.
+    const optimisticId='local-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+    const optimisticMessage={
+      _localId:optimisticId,
+      senderEmail:currentEmail(),
+      senderName:(typeof janusCurrentProfile!=='undefined'&&janusCurrentProfile?.displayName)||currentEmail(),
+      message,
+      createdAt:new Date().toISOString(),
+      readBy:[]
+    };
+    state.messages.push(optimisticMessage);
+    renderMessages();
+    input.value='';
+    input.style.height='auto';
+    state.busy=true;
+    $('janusChatSend').disabled=true;
+    setText('janusChatMainStatus','Sending…');
+
+    const conversation=state.conversations.find(c=>c.conversationId===conversationId);
+    if(conversation){
+      conversation.lastMessagePreview=message;
+      renderConversations();
+    }
+
+    try{
+      await api({action:'chatSendMessage',conversationId,message});
+      if(state.activeId===conversationId)setText('janusChatMainStatus','Message sent.');
+      // The normal background sync will reconcile the local message with the server copy.
+    }catch(error){
+      state.messages=state.messages.filter(m=>m._localId!==optimisticId);
+      if(state.activeId===conversationId)renderMessages();
+      setText('janusChatMainStatus',error.message||'Message could not be sent.');
+      if(conversation){conversation.lastMessagePreview='';refreshConversations(false);}
+      input.value=message;
+    }finally{
+      state.busy=false;
+      $('janusChatSend').disabled=!state.activeConversation;
+    }
   });
   const chatLauncher=$('janusChatLauncher');
   const chatPopup=$('janusChatSection');
