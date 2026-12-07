@@ -578,3 +578,18 @@
   .janus-chat-popup .janus-chat-main-heading h3{max-width:48vw!important}
   .janus-chat-popup .janus-chat-main-header{gap:4px!important}
 }
+
+/* WhatsApp-like message gestures: swipe to reply, press-and-hold to react */
+.janus-chat-popup .janus-chat-message{position:relative!important;overflow:visible!important;transform:translateX(var(--janus-swipe-x,0))!important;transition:transform .16s ease,box-shadow .16s ease!important;touch-action:pan-y!important;user-select:none;-webkit-user-select:none}
+.janus-chat-popup .janus-chat-message.is-active{box-shadow:0 0 0 1px #c49a4b88,0 5px 18px #0005!important}
+.janus-chat-popup .janus-chat-message-actions{opacity:0!important;pointer-events:none!important;height:0!important;overflow:hidden!important;margin:0!important;transition:opacity .15s ease!important}
+.janus-chat-popup .janus-chat-message.is-active .janus-chat-message-actions{opacity:1!important;pointer-events:auto!important;height:auto!important;overflow:visible!important;margin-top:7px!important}
+.janus-chat-popup .janus-chat-quick-reactions{display:none;position:absolute;z-index:8;top:-48px;left:0;align-items:center;gap:4px;padding:6px 8px;border:1px solid #45545b;border-radius:999px;background:#202c33;box-shadow:0 8px 28px #0009;animation:janus-reaction-pop .14s ease-out}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-quick-reactions{left:auto;right:0}
+.janus-chat-popup .janus-chat-message.show-quick-reactions .janus-chat-quick-reactions{display:flex}
+.janus-chat-popup .janus-chat-quick-reactions button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:white;font-size:20px;cursor:pointer;transition:transform .12s ease,background .12s ease}
+.janus-chat-popup .janus-chat-quick-reactions button:hover{background:#ffffff18;transform:scale(1.2)}
+.janus-chat-popup .janus-chat-message-reaction{width:max-content;min-width:27px;min-height:23px;align-items:center;justify-content:center;border:1px solid #4a5a60!important;box-shadow:0 2px 5px #0005}
+.janus-chat-popup .janus-chat-message-reaction:not([hidden]){display:inline-flex}
+@keyframes janus-reaction-pop{from{opacity:0;transform:translateY(5px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:700px){.janus-chat-popup .janus-chat-message-actions{display:flex!important}.janus-chat-popup .janus-chat-quick-reactions{top:-45px;gap:2px;padding:5px 6px}.janus-chat-popup .janus-chat-quick-reactions button{width:30px;height:30px;font-size:19px}}
