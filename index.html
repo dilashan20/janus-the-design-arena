@@ -1201,7 +1201,7 @@
       enter.addEventListener('click', () => {
         if (started) return;
         started = true;
-        playDarkSoundBed();
+        // Background horror sound disabled; keep the voice intro.
         speakJanusIntro();
         closeIntro();
       });
