@@ -1052,81 +1052,112 @@
         if (!AudioCtx) return;
         try {
           audioContext = new AudioCtx();
-          if (audioContext.state === 'suspended') audioContext.resume();
-          const now = audioContext.currentTime;
-          const master = audioContext.createGain();
-          master.gain.setValueAtTime(0.0001, now);
-          master.gain.exponentialRampToValueAtTime(0.24, now + 1.1);
-          master.gain.setValueAtTime(0.24, now + 5.8);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 9.2);
-          master.connect(audioContext.destination);
+          const begin = () => {
+            const now = audioContext.currentTime;
+            const master = audioContext.createGain();
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.exponentialRampToValueAtTime(0.72, now + 0.22);
+            master.gain.setValueAtTime(0.72, now + 9.4);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 11.2);
+            master.connect(audioContext.destination);
 
-          // Deep, slowly descending horror drone.
-          const drone = audioContext.createOscillator();
-          const droneGain = audioContext.createGain();
-          drone.type = 'sine';
-          drone.frequency.setValueAtTime(46, now);
-          drone.frequency.exponentialRampToValueAtTime(34, now + 8.8);
-          droneGain.gain.value = 0.62;
-          drone.connect(droneGain).connect(master);
-          drone.start(now);
-          drone.stop(now + 9.3);
+            // Layered sub-bass drone with a slow, unsettling descent.
+            const sub = audioContext.createOscillator();
+            const subGain = audioContext.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(52, now);
+            sub.frequency.exponentialRampToValueAtTime(27, now + 10.5);
+            subGain.gain.value = 0.72;
+            sub.connect(subGain).connect(master);
+            sub.start(now); sub.stop(now + 11.3);
 
-          // Dissonant, ghostly upper tone.
-          const ghost = audioContext.createOscillator();
-          const ghostGain = audioContext.createGain();
-          const ghostFilter = audioContext.createBiquadFilter();
-          ghost.type = 'triangle';
-          ghost.frequency.setValueAtTime(311, now + 0.4);
-          ghost.frequency.linearRampToValueAtTime(294, now + 8.5);
-          ghost.detune.setValueAtTime(-13, now);
-          ghostFilter.type = 'lowpass';
-          ghostFilter.frequency.value = 620;
-          ghostGain.gain.setValueAtTime(0.0001, now);
-          ghostGain.gain.linearRampToValueAtTime(0.075, now + 2.2);
-          ghostGain.gain.linearRampToValueAtTime(0.0001, now + 9);
-          ghost.connect(ghostFilter).connect(ghostGain).connect(master);
-          ghost.start(now);
-          ghost.stop(now + 9.3);
+            const detuned = audioContext.createOscillator();
+            const detunedGain = audioContext.createGain();
+            detuned.type = 'sawtooth';
+            detuned.frequency.setValueAtTime(55.5, now);
+            detuned.frequency.exponentialRampToValueAtTime(29, now + 10.5);
+            detuned.detune.value = -19;
+            detunedGain.gain.value = 0.11;
+            detuned.connect(detunedGain).connect(master);
+            detuned.start(now); detuned.stop(now + 11.3);
 
-          // Soft, filtered wind / whisper-like texture.
-          const noiseLength = Math.floor(audioContext.sampleRate * 4);
-          const noiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
-          const noiseData = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < noiseLength; i++) noiseData[i] = (Math.random() * 2 - 1) * 0.55;
-          const wind = audioContext.createBufferSource();
-          const windFilter = audioContext.createBiquadFilter();
-          const windGain = audioContext.createGain();
-          wind.buffer = noiseBuffer;
-          wind.loop = true;
-          windFilter.type = 'bandpass';
-          windFilter.frequency.setValueAtTime(480, now);
-          windFilter.frequency.linearRampToValueAtTime(760, now + 4.5);
-          windFilter.frequency.linearRampToValueAtTime(390, now + 8.5);
-          windFilter.Q.value = 0.7;
-          windGain.gain.setValueAtTime(0.0001, now);
-          windGain.gain.linearRampToValueAtTime(0.09, now + 2.8);
-          windGain.gain.linearRampToValueAtTime(0.0001, now + 9);
-          wind.connect(windFilter).connect(windGain).connect(master);
-          wind.start(now);
-          wind.stop(now + 9.3);
+            // Eerie dissonant tone that bends down through the intro.
+            const scream = audioContext.createOscillator();
+            const screamGain = audioContext.createGain();
+            const screamFilter = audioContext.createBiquadFilter();
+            scream.type = 'sawtooth';
+            scream.frequency.setValueAtTime(880, now + 0.15);
+            scream.frequency.exponentialRampToValueAtTime(196, now + 4.8);
+            scream.frequency.exponentialRampToValueAtTime(247, now + 8.8);
+            screamFilter.type = 'lowpass';
+            screamFilter.frequency.value = 1450;
+            screamGain.gain.setValueAtTime(0.0001, now);
+            screamGain.gain.exponentialRampToValueAtTime(0.10, now + 1.0);
+            screamGain.gain.setValueAtTime(0.10, now + 4.2);
+            screamGain.gain.exponentialRampToValueAtTime(0.0001, now + 9.5);
+            scream.connect(screamFilter).connect(screamGain).connect(master);
+            scream.start(now); scream.stop(now + 9.6);
 
-          // A short cinematic impact at the beginning.
-          const hitLength = Math.floor(audioContext.sampleRate * 0.65);
-          const hitBuffer = audioContext.createBuffer(1, hitLength, audioContext.sampleRate);
-          const hitData = hitBuffer.getChannelData(0);
-          for (let i = 0; i < hitLength; i++) hitData[i] = (Math.random() * 2 - 1) * (1 - i / hitLength);
-          const hit = audioContext.createBufferSource();
-          const hitFilter = audioContext.createBiquadFilter();
-          const hitGain = audioContext.createGain();
-          hit.buffer = hitBuffer;
-          hitFilter.type = 'lowpass';
-          hitFilter.frequency.value = 210;
-          hitGain.gain.setValueAtTime(0.0001, now);
-          hitGain.gain.exponentialRampToValueAtTime(0.48, now + 0.04);
-          hitGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-          hit.connect(hitFilter).connect(hitGain).connect(master);
-          hit.start(now);
+            // Ghostly moving air / whisper texture.
+            const noiseLength = Math.floor(audioContext.sampleRate * 3);
+            const noiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseLength; i++) noiseData[i] = Math.random() * 2 - 1;
+            const wind = audioContext.createBufferSource();
+            const windFilter = audioContext.createBiquadFilter();
+            const windGain = audioContext.createGain();
+            const windLfo = audioContext.createOscillator();
+            const windLfoGain = audioContext.createGain();
+            wind.buffer = noiseBuffer; wind.loop = true;
+            windFilter.type = 'bandpass';
+            windFilter.frequency.setValueAtTime(330, now);
+            windFilter.frequency.linearRampToValueAtTime(1150, now + 5.5);
+            windFilter.frequency.linearRampToValueAtTime(260, now + 10.5);
+            windFilter.Q.value = 1.15;
+            windGain.gain.setValueAtTime(0.0001, now);
+            windGain.gain.linearRampToValueAtTime(0.20, now + 2.4);
+            windGain.gain.linearRampToValueAtTime(0.0001, now + 10.8);
+            windLfo.frequency.value = 0.22;
+            windLfoGain.gain.value = 0.075;
+            windLfo.connect(windLfoGain).connect(windGain.gain);
+            wind.connect(windFilter).connect(windGain).connect(master);
+            wind.start(now); wind.stop(now + 11.3);
+            windLfo.start(now); windLfo.stop(now + 11.3);
+
+            // Two distant heartbeat-like cinematic impacts.
+            [0.08, 0.52, 5.9, 6.34].forEach((offset, index) => {
+              const osc = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(index % 2 ? 43 : 58, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(25, now + offset + 0.42);
+              gain.gain.setValueAtTime(0.0001, now + offset);
+              gain.gain.exponentialRampToValueAtTime(index < 2 ? 0.58 : 0.38, now + offset + 0.035);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.58);
+              osc.connect(gain).connect(master);
+              osc.start(now + offset); osc.stop(now + offset + 0.62);
+            });
+
+            // Metallic horror sting at the opening.
+            const sting = audioContext.createOscillator();
+            const stingGain = audioContext.createGain();
+            const stingFilter = audioContext.createBiquadFilter();
+            sting.type = 'triangle';
+            sting.frequency.setValueAtTime(740, now + 0.12);
+            sting.frequency.exponentialRampToValueAtTime(112, now + 1.7);
+            stingFilter.type = 'highpass';
+            stingFilter.frequency.value = 420;
+            stingGain.gain.setValueAtTime(0.0001, now);
+            stingGain.gain.exponentialRampToValueAtTime(0.16, now + 0.16);
+            stingGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+            sting.connect(stingFilter).connect(stingGain).connect(master);
+            sting.start(now); sting.stop(now + 2.2);
+          };
+          if (audioContext.state === 'suspended') {
+            audioContext.resume().then(begin).catch(error => console.warn('[JANUS] Audio resume failed:', error));
+          } else {
+            begin();
+          }
         } catch (error) {
           console.warn('[JANUS] Horror ambience unavailable:', error);
         }
