@@ -20,7 +20,7 @@
     return wrap;
   };
   const currentEmail = () => String((typeof janusCurrentProfile !== 'undefined' && janusCurrentProfile?.email) || (typeof janusGoogleVerifiedUser !== 'undefined' && janusGoogleVerifiedUser?.email) || '').toLowerCase();
-  const formatTime = value => { const d=new Date(value); return Number.isNaN(d.getTime())?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
+  const formatTime = value => { if(value===undefined||value===null||value==='')return ''; const d=typeof value==='number'?(value<1e12?new Date(value*1000):new Date(value)):new Date(value); return Number.isNaN(d.getTime())?'':d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); };
   const showDialog = mode => {
     state.mode=mode; state.selectedMembers.clear();
     $('janusChatGroupNameWrap').hidden=mode!=='group';
@@ -109,7 +109,7 @@
       if(!mine&&sender)author.append(createMemberAvatar(sender,true));
       const authorName=document.createElement('span');authorName.textContent=mine?'YOU':(m.senderName||m.senderEmail);author.append(authorName);
       const body=document.createElement('div');body.className='janus-chat-message-body';body.textContent=m.message;
-      const time=document.createElement('div');time.className='janus-chat-message-time';const read=(m.readBy||[]).length>0;time.textContent=formatTime(m.createdAt)+(mine?(read?' · READ':' · SENT'):'');
+      const time=document.createElement('div');time.className='janus-chat-message-time';const read=(m.readBy||[]).length>0;const messageTime=formatTime(m.createdAt??m.sentAt??m.timestamp??m.created_at??m.date);time.textContent=(messageTime||'')+(mine?(read?' · READ':' · SENT'):'');
       const quickReactions=document.createElement('div');quickReactions.className='janus-chat-quick-reactions';quickReactions.setAttribute('role','toolbar');quickReactions.setAttribute('aria-label','React to message');
 
       ['❤️','😂','😮','😢','🙏','👍'].forEach(emoji=>{const button=document.createElement('button');button.type='button';button.textContent=emoji;button.setAttribute('aria-label','React '+emoji);button.addEventListener('click',e=>{e.stopPropagation();const next=localRead('reactions-'+state.activeId);next[key]=next[key]===emoji?'':emoji;localWrite('reactions-'+state.activeId,next);renderMessages();});quickReactions.append(button);});
@@ -295,8 +295,11 @@
 
     try{
       await api({action:'chatSendMessage',conversationId,message});
-      if(state.activeId===conversationId)setText('janusChatMainStatus','Message sent.');
-      // The normal background sync will reconcile the local message with the server copy.
+      if(state.activeId===conversationId){
+        await refreshMessages(false);
+        await refreshConversations(true);
+        setText('janusChatMainStatus','Message sent and synced.');
+      }
     }catch(error){
       state.messages=state.messages.filter(m=>m._localId!==optimisticId);
       localWrite('messages-'+conversationId,state.messages);
