@@ -71,6 +71,20 @@
     #janus-audio-intro{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#21170d 0%,#090807 48%,#020202 100%);color:#f4e7c7;font-family:'DM Sans',sans-serif;opacity:1;transition:opacity .55s ease}
     #janus-audio-intro.is-leaving{opacity:0;pointer-events:none}
     #janus-audio-intro[hidden]{display:none!important}
+    #janus-audio-intro{isolation:isolate;overflow:hidden}
+    .janus-portal{position:absolute;inset:0;z-index:8;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;background:#020201}
+    .janus-portal-core{position:absolute;left:50%;top:50%;width:min(58vw,58vh);aspect-ratio:1;transform:translate(-50%,-50%) scale(.025);border-radius:50%;opacity:0;background:radial-gradient(circle,#050403 0 28%,#2a1a08 31%,#f8d77d 34%,#9c641d 36%,#080604 40%,#e4ad45 43%,#fff0b2 45%,#3b250d 48%,#050403 53%,#d6a33d 56%,#080604 59%,#000 64%);box-shadow:0 0 35px 12px #d6a33d,0 0 100px 35px #d6a33d88,inset 0 0 50px #f0c76a}
+    .janus-portal-core:before,.janus-portal-core:after{content:"";position:absolute;inset:-9%;border:2px solid rgba(255,218,137,.9);border-radius:50%;box-shadow:0 0 22px #e7b84e,0 0 70px #d6a33d88}
+    .janus-portal-core:after{inset:8%;border-width:1px;border-color:rgba(255,239,190,.65);transform:rotate(35deg) scaleX(.72)}
+    .janus-portal-rays{position:absolute;inset:-50%;opacity:0;background:repeating-conic-gradient(from 0deg,transparent 0deg 7deg,rgba(231,184,78,.22) 7.4deg 7.8deg,transparent 8.2deg 15deg);mask-image:radial-gradient(circle,black 0 12%,transparent 58%)}
+    #janus-audio-intro.portal-launch .janus-portal{visibility:visible;opacity:1}
+    #janus-audio-intro.portal-launch .janus-intro-card{animation:janusCardVanish .42s ease forwards}
+    #janus-audio-intro.portal-launch .janus-portal-core{animation:janusPortalExpand 2.55s cubic-bezier(.12,.72,.12,1) forwards}
+    #janus-audio-intro.portal-launch .janus-portal-rays{animation:janusRaysSpin 2.55s ease-out forwards}
+    @keyframes janusCardVanish{to{opacity:0;transform:scale(.82);filter:blur(8px)}}
+    @keyframes janusPortalExpand{0%{opacity:0;transform:translate(-50%,-50%) scale(.025) rotate(-18deg)}12%{opacity:1}58%{opacity:1;transform:translate(-50%,-50%) scale(2.8) rotate(16deg)}82%{opacity:1;transform:translate(-50%,-50%) scale(9) rotate(35deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(32) rotate(55deg)}}
+    @keyframes janusRaysSpin{0%{opacity:0;transform:rotate(0) scale(.1)}25%{opacity:.9}100%{opacity:0;transform:rotate(145deg) scale(2.5)}}
+    @media(prefers-reduced-motion:reduce){#janus-audio-intro.portal-launch .janus-portal-core{animation-duration:.8s}#janus-audio-intro.portal-launch .janus-portal-rays{animation-duration:.8s}}
     .janus-intro-card{width:min(100%,480px);padding:42px 28px;text-align:center;border:1px solid rgba(214,163,61,.58);background:linear-gradient(145deg,rgba(18,14,9,.97),rgba(4,4,4,.98));box-shadow:0 25px 90px #000,0 0 55px #d6a33d18}
     .janus-intro-mark{width:76px;height:76px;object-fit:contain;margin-bottom:18px;filter:drop-shadow(0 0 18px #d6a33d44)}
     .janus-intro-kicker{color:#d6a33d;font-size:9px;font-weight:800;letter-spacing:4px}
@@ -81,14 +95,14 @@
     .janus-intro-foot{display:block;margin-top:22px;color:#66563a;font-size:8px;letter-spacing:2px}
     @media(max-width:480px){.janus-intro-card{padding:34px 20px}}
 </style>
-  <link rel="stylesheet" href="janus-chat.css?v=20261207-longpress-only-menu-v3">
+  <link rel="stylesheet" href="janus-chat.css?v=20261207-portal-entry-v1">
   <link rel="stylesheet" href="janus-liquid-glass.css?v=20261207-google-button-mount-width-v3">
 </head>
 
 <body>
 
   <!-- JANUS CINEMATIC AUDIO ENTRY -->
-  <section id="janus-audio-intro" role="dialog" aria-modal="true" aria-labelledby="janus-intro-title">
+  <section id="janus-audio-intro" role="dialog" aria-modal="true" aria-labelledby="janus-intro-title">\n    <div class="janus-portal" aria-hidden="true"><div class="janus-portal-rays"></div><div class="janus-portal-core"></div></div>
     <div class="janus-intro-card">
       <img class="janus-intro-mark" src="https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png" alt="JANUS">
       <div class="janus-intro-kicker">A NEW CREATIVE REALM</div>
@@ -1034,7 +1048,7 @@
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
   <script src="script.js?v=20261207-liquid-glass-v2"></script>
-  <script src="janus-chat.js?v=20261207-longpress-only-menu-v3"></script>
+  <script src="janus-chat.js?v=20261207-portal-entry-v1"></script>
   <script src="ux-enhancements.js?v=20261206-gold-cursor-v1"></script>
 
   <script>
@@ -1201,9 +1215,15 @@
       enter.addEventListener('click', () => {
         if (started) return;
         started = true;
-        // Background horror sound disabled; keep the voice intro.
+        // Visual-only golden portal; the existing authentication gate remains untouched.
         speakJanusIntro();
-        closeIntro();
+        overlay.classList.add('portal-launch');
+        enter.disabled = true;
+        silent.disabled = true;
+        window.setTimeout(() => {
+          overlay.classList.add('is-leaving');
+          window.setTimeout(() => { overlay.hidden = true; }, 620);
+        }, 2480);
       });
 
       silent.addEventListener('click', closeIntro);
