@@ -132,3 +132,12 @@
   .janus-chat-popup .janus-chat-sidebar .janus-chat-status{padding-bottom:7px}
   .janus-chat-widget:has(.janus-chat-popup:not([hidden])){display:none}
 }
+
+
+/* Restore the JANUS chat launcher to its original bottom-right position */
+.janus-chat-widget{left:auto!important;right:24px!important;bottom:34px!important}
+.janus-chat-popup{left:auto;right:0}
+@media(max-width:700px){
+  .janus-chat-widget{left:auto!important;right:14px!important;bottom:18px!important}
+  .janus-chat-popup{left:0!important;right:0!important}
+}
