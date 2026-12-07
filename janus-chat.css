@@ -795,3 +795,124 @@
 /* Emoji strip/button removed from the always-visible message composer. */
 .janus-chat-popup .janus-chat-emoji-button,
 .janus-chat-popup .janus-chat-emoji-tray{display:none!important}
+
+
+/* JANUS PREMIUM BLACK + GOLD — final messenger polish */
+.janus-chat-popup{
+  background:#050505!important;
+  border-color:#8e692d!important;
+  box-shadow:0 28px 100px #000,0 0 34px #c99b4220!important;
+}
+.janus-chat-popup .janus-chat-popup-bar,
+.janus-chat-popup .janus-chat-sidebar,
+.janus-chat-popup .janus-chat-main-header,
+.janus-chat-popup .janus-chat-composer,
+.janus-chat-popup .janus-chat-status,
+.janus-chat-popup .janus-chat-sidebar .janus-chat-status{
+  background:#050505!important;
+}
+.janus-chat-popup .janus-chat-shell,
+.janus-chat-popup .janus-chat-main,
+.janus-chat-popup .janus-chat-messages{
+  background-color:#080808!important;
+}
+.janus-chat-popup .janus-chat-popup-bar,
+.janus-chat-popup .janus-chat-main-header,
+.janus-chat-popup .janus-chat-composer,
+.janus-chat-popup .janus-chat-sidebar{
+  border-color:#292018!important;
+}
+.janus-chat-popup .janus-chat-sidebar-top,
+.janus-chat-popup .janus-chat-main-header{
+  background:#050505!important;
+}
+.janus-chat-popup .janus-chat-secondary,
+.janus-chat-popup .janus-chat-icon-button,
+.janus-chat-popup .janus-chat-search-wrap,
+.janus-chat-popup .janus-chat-composer textarea,
+.janus-chat-popup .janus-chat-member-result,
+.janus-chat-popup .janus-chat-dialog-card input{
+  background:#0b0b0b!important;
+  border-color:#4b391d!important;
+  color:#f3e7ce!important;
+}
+.janus-chat-popup .janus-chat-conversation{
+  background:#070707!important;
+  border-bottom-color:#211b13!important;
+}
+.janus-chat-popup .janus-chat-conversation:hover,
+.janus-chat-popup .janus-chat-conversation.active{
+  background:#15110b!important;
+  border-color:#8b682e!important;
+}
+.janus-chat-popup .janus-chat-avatar{
+  background:#17120a!important;
+  border-color:#705324!important;
+  color:#f3d58e!important;
+}
+.janus-chat-popup .janus-chat-message{
+  position:relative!important;
+  isolation:isolate;
+  background:#050505!important;
+  border:1px solid #302719!important;
+  color:#f5eee2!important;
+  border-radius:18px 18px 18px 5px!important;
+  box-shadow:0 6px 20px #000b,inset 0 1px 0 #ffffff08!important;
+}
+.janus-chat-popup .janus-chat-message.mine{
+  background:linear-gradient(125deg,#f8dfa0 0%,#e6bd65 38%,#c99438 72%,#f1d58e 100%)!important;
+  border:1px solid #ffe7a8!important;
+  color:#1c1408!important;
+  border-radius:18px 18px 5px 18px!important;
+  box-shadow:0 7px 22px #0009,0 0 16px #d6a64b30,inset 0 1px 0 #fff9df!important;
+}
+.janus-chat-popup .janus-chat-message::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  top:-65%;
+  bottom:-65%;
+  left:-85%;
+  width:42%;
+  transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent, #ffffff08 28%,#ffffff55 50%,#ffffff12 72%,transparent);
+  animation:janusBubbleShine 5.8s ease-in-out infinite;
+  border-radius:inherit;
+}
+.janus-chat-popup .janus-chat-message.mine::after{
+  background:linear-gradient(90deg,transparent,#fff2c455 28%,#fffdf0c9 50%,#fff0be66 72%,transparent);
+  animation-duration:4.8s;
+}
+.janus-chat-popup .janus-chat-message > *{
+  position:relative;
+  z-index:1;
+}
+@keyframes janusBubbleShine{
+  0%,58%{left:-85%;opacity:0}
+  64%{opacity:.9}
+  82%{left:145%;opacity:.55}
+  100%{left:145%;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .janus-chat-popup .janus-chat-message::after{animation:none!important;display:none!important}
+}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-body{color:#211707!important}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-time{color:#59431f!important}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-author{color:#684b1b!important}
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-body{color:#f1eee8!important}
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-time{color:#a99d89!important}
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-author{color:#e0b95e!important}
+.janus-chat-popup .janus-chat-welcome{color:#a99d89!important}
+.janus-chat-popup .janus-chat-live-indicator,
+.janus-chat-popup .janus-chat-main-header p{color:#b7a783!important}
+.janus-chat-popup .janus-chat-back,
+.janus-chat-popup .janus-chat-popup-close{background:#090909!important;border-color:#705324!important;color:#f0cf80!important}
+.janus-chat-dialog-card{
+  background:#050505!important;
+  border-color:#8b682e!important;
+}
+.janus-chat-dialog-card input,
+.janus-chat-member-result{background:#090909!important}
+.janus-chat-member-result:hover{background:#17120a!important}
+.janus-chat-chip{background:#17120a!important}
