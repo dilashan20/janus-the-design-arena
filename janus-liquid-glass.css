@@ -435,3 +435,19 @@ textarea,select,.entry-form input:not([type=checkbox]):not([type=file]),
   .main-nav{background:rgba(5,5,5,.96)!important}
   .hero:not(.hero-cinematic){background:radial-gradient(ellipse at 50% 70%,#171109 0%,#050505 70%)!important}
 }
+
+
+/* FINAL COLOR OVERRIDE — neutralize legacy navy/teal UI layers */
+.janus-chat-popup,.janus-chat-popup .janus-chat-shell,.janus-chat-popup .janus-chat-main,.janus-chat-popup .janus-chat-messages{background-color:#080808!important;background-image:none!important}
+.janus-chat-popup .janus-chat-popup-bar,.janus-chat-popup .janus-chat-main-header,.janus-chat-popup .janus-chat-composer,.janus-chat-popup .janus-chat-status{background:#11100d!important;border-color:rgba(212,175,55,.22)!important;color:#d8c7a0!important}
+.janus-chat-popup .janus-chat-sidebar,.janus-chat-popup .janus-chat-sidebar-top,.janus-chat-popup .janus-chat-conversation,.janus-chat-popup .janus-chat-search-wrap,.janus-chat-popup .janus-chat-icon-button,.janus-chat-popup .janus-chat-secondary,.janus-chat-popup .janus-chat-composer textarea,.janus-chat-popup .janus-chat-reply-preview,.janus-chat-popup .janus-chat-emoji-tray,.janus-chat-popup .janus-chat-reaction-picker,.janus-chat-popup .janus-chat-message-actions button,.janus-chat-popup .janus-chat-reaction-picker button,.janus-chat-popup .janus-chat-tool-button,.janus-chat-popup .janus-chat-emoji-button,.janus-chat-popup .janus-chat-chip{background:#17130c!important;color:#ead9b2!important;border-color:rgba(212,175,55,.28)!important}
+.janus-chat-popup .janus-chat-conversation:hover,.janus-chat-popup .janus-chat-conversation.active,.janus-chat-popup .janus-chat-member-result:hover{background:#29200f!important;border-color:#b58b3b!important}
+.janus-chat-popup .janus-chat-avatar{background:#30230f!important;color:#f1d38a!important}
+.janus-chat-popup .janus-chat-message{background:#211b11!important;color:#f3ead8!important;border:1px solid rgba(212,175,55,.16)!important}
+.janus-chat-popup .janus-chat-message.mine{background:#493517!important;color:#fff0c9!important;border:1px solid #9c762e!important}
+.janus-chat-popup .janus-chat-live-indicator i,.janus-chat-popup .janus-chat-unread,.janus-chat-popup .janus-chat-composer button{background:#c69a42!important;color:#171006!important;box-shadow:0 0 8px rgba(198,154,66,.2)!important}
+.janus-gallery-tools input,.janus-gallery-tools select,.janus-admin-tools input,.janus-admin-tools select,.janus-admin-tools,.janus-voting-panel,.janus-gallery-card,.janus-voting-card{background:#0b0b0b!important;color:#eee7d8!important;border-color:rgba(212,175,55,.25)!important}
+.janus-gallery-card>img,.janus-voting-card>img,.janus-admin-preview{background:#050505!important}
+#janusBackToTop,.janus-lightbox-close{background:#11100d!important;color:#e8c477!important;border-color:#9b762f!important}
+.janus-upload-progress{background:#211b11!important}
+.janus-upload-progress>*{background:#c69a42!important}
