@@ -68,7 +68,7 @@
     @media(max-width:650px){.janus-account-controls{margin:12px 0 0;justify-content:center;flex-wrap:wrap}.janus-auth-card{max-height:92vh;overflow:auto}}
 
   </style>
-  <link rel="stylesheet" href="janus-chat.css?v=20261207-chat-left-v1">\n</head>
+  <link rel="stylesheet" href="janus-chat.css?v=20261207-whatsapp-ui-v1">\n</head>
 
 <body>
   <!-- GLOBAL GOOGLE SIGN-IN GATE -->
@@ -902,18 +902,18 @@
       <div class="janus-chat-shell">
         <aside class="janus-chat-sidebar" aria-label="Conversations">
           <div class="janus-chat-sidebar-top"><div><span class="janus-chat-kicker">YOUR NETWORK</span><h3>MESSAGES</h3></div><button type="button" id="janusChatNewPrivate" class="janus-chat-icon-button" title="Start private chat" aria-label="Start private chat">＋</button></div>
-          <div class="janus-chat-sidebar-actions"><button type="button" id="janusChatNewGroup" class="janus-chat-secondary">＋ NEW GROUP</button><button type="button" id="janusChatRefresh" class="janus-chat-secondary">REFRESH</button></div>
+          <div class="janus-chat-sidebar-actions"><button type="button" id="janusChatNewGroup" class="janus-chat-secondary">＋ NEW GROUP</button><button type="button" id="janusChatRefresh" class="janus-chat-secondary" aria-label="Refresh conversations" title="Refresh">↻</button></div><label class="janus-chat-search-wrap"><span aria-hidden="true">⌕</span><input id="janusChatConversationSearch" type="search" placeholder="Search chats" aria-label="Search conversations"></label>
           <div id="janusChatConversationList" class="janus-chat-conversation-list"><p class="janus-chat-empty">Your conversations will appear here.</p></div>
           <p id="janusChatSidebarStatus" class="janus-chat-status" role="status" aria-live="polite">Sign in to load your conversations.</p>
         </aside>
         <section class="janus-chat-main" aria-label="Chat messages">
-          <header class="janus-chat-main-header"><div><span class="janus-chat-kicker">SECURE MEMBER CHAT</span><h3 id="janusChatConversationTitle">SELECT A CONVERSATION</h3><p id="janusChatConversationMeta">Choose a member or create a group to begin.</p></div><span class="janus-chat-live-indicator"><i></i> LIVE SYNC</span></header>
+          <header class="janus-chat-main-header"><button type="button" id="janusChatBack" class="janus-chat-back" aria-label="Back to chats">‹</button><div class="janus-chat-main-heading"><span class="janus-chat-kicker">JANUS MESSENGER</span><h3 id="janusChatConversationTitle">SELECT A CONVERSATION</h3><p id="janusChatConversationMeta">Choose a member or create a group to begin.</p></div><span class="janus-chat-live-indicator"><i></i> ONLINE</span></header>
           <div id="janusChatMessages" class="janus-chat-messages" aria-live="polite"><div class="janus-chat-welcome"><span>✦</span><h3>WELCOME TO JANUS CHAT</h3><p>Connect directly with other verified JANUS members.</p></div></div>
-          <form id="janusChatComposer" class="janus-chat-composer"><textarea id="janusChatMessageInput" rows="1" maxlength="4000" placeholder="Write a message…" aria-label="Write a message" disabled required></textarea><button type="submit" id="janusChatSend" disabled>SEND <span>↗</span></button></form>
+          <form id="janusChatComposer" class="janus-chat-composer"><textarea id="janusChatMessageInput" rows="1" maxlength="4000" placeholder="Message" aria-label="Write a message" disabled required></textarea><button type="submit" id="janusChatSend" aria-label="Send message" title="Send message" disabled>➤</button></form>
           <p id="janusChatMainStatus" class="janus-chat-status" role="status" aria-live="polite"></p>
         </section>
       </div>
-    </sect
+      </section>
     </div>
     <section id="janusChatDialog" class="janus-chat-dialog" hidden>
       <div class="janus-chat-dialog-card" role="dialog" aria-modal="true" aria-labelledby="janusChatDialogTitle">
@@ -1005,7 +1005,7 @@
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
   <script src="script.js?v=20261206-compact-image-preview-v1"></script>
-  <script src="janus-chat.js?v=20261206-chat-v2"></script>
+  <script src="janus-chat.js?v=20261207-whatsapp-ui-v1"></script>
   <script src="ux-enhancements.js?v=20261206-gold-cursor-v1"></script>
 
   <style>
