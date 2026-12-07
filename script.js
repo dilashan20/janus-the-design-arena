@@ -547,7 +547,7 @@ function renderJanusGoogleButton() {
     theme: 'filled_black',
     size: 'large',
     text: janusGoogleIntent === 'signup' ? 'continue_with' : 'signin_with',
-    shape: 'rectangular',
+    shape: 'pill',
     logo_alignment: 'left',
     width: 270
   });
