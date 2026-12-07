@@ -1076,3 +1076,45 @@
 .janus-chat-popup .janus-chat-context-menu{z-index:40!important}
 .janus-chat-popup .janus-chat-message.is-active{z-index:35!important}
 @media(max-width:700px){.janus-chat-widget{right:14px!important;left:auto!important;bottom:82px!important}.janus-chat-launcher{width:48px!important;height:48px!important;min-width:48px!important}.janus-chat-popup .janus-chat-message,.janus-chat-popup .janus-chat-message.mine{max-width:88%!important;padding:9px 11px!important}.janus-chat-popup .janus-chat-message-body{font-size:14px!important;line-height:1.6!important}.janus-chat-popup .janus-chat-quick-reactions{max-width:100%!important}}
+
+
+/* JANUS CHAT PATCH — iOS long-press menu, visible options and timestamps */
+.janus-chat-popup .janus-chat-message{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  touch-action:pan-y!important;
+}
+.janus-chat-popup .janus-chat-message-time{
+  display:block!important;
+  visibility:visible!important;
+  min-height:12px!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:2!important;
+  color:#39280b!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+}
+.janus-chat-popup .janus-chat-message:not(.mine) .janus-chat-message-time{
+  color:#e3e0d8!important;
+}
+.janus-chat-popup .janus-chat-context-menu{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin:7px 0 2px!important;
+  z-index:45!important;
+}
+.janus-chat-popup .janus-chat-context-menu[hidden]{
+  display:none!important;
+}
+.janus-chat-popup .janus-chat-quick-reactions[hidden]{
+  display:none!important;
+}
+.janus-chat-popup .janus-chat-message.is-active{
+  z-index:50!important;
+}
