@@ -141,3 +141,10 @@
   .janus-chat-widget{left:auto!important;right:14px!important;bottom:18px!important}
   .janus-chat-popup{left:0!important;right:0!important}
 }
+
+
+/* Lift the chat launcher above the Back-to-Top control */
+.janus-chat-widget{bottom:92px!important}
+@media(max-width:700px){
+  .janus-chat-widget{bottom:82px!important}
+}
