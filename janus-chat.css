@@ -593,3 +593,39 @@
 .janus-chat-popup .janus-chat-message-reaction:not([hidden]){display:inline-flex}
 @keyframes janus-reaction-pop{from{opacity:0;transform:translateY(5px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.janus-chat-popup .janus-chat-message-actions{display:flex!important}.janus-chat-popup .janus-chat-quick-reactions{top:-45px;gap:2px;padding:5px 6px}.janus-chat-popup .janus-chat-quick-reactions button{width:30px;height:30px;font-size:19px}}
+
+
+/* Clean WhatsApp-style message interaction — no action buttons inside bubbles */
+.janus-chat-popup .janus-chat-message-actions{display:none!important}
+.janus-chat-popup .janus-chat-message{cursor:default}
+.janus-chat-popup .janus-chat-quick-reactions{
+  display:none;position:absolute;z-index:30;top:-48px;left:0;align-items:center;gap:3px;
+  padding:5px 7px;border:1px solid #9b793e;border-radius:999px;
+  background:linear-gradient(145deg,#21190d,#11100d);box-shadow:0 10px 30px #000b
+}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-quick-reactions{left:auto;right:0}
+.janus-chat-popup .janus-chat-message.show-quick-reactions .janus-chat-quick-reactions{display:flex}
+.janus-chat-popup .janus-chat-quick-reactions button{
+  width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;
+  color:#fff;font-size:20px;line-height:1;cursor:pointer
+}
+.janus-chat-popup .janus-chat-quick-reactions button:hover{background:#d1a64a25;transform:scale(1.16)}
+.janus-chat-popup .janus-chat-context-menu{
+  position:absolute;z-index:31;top:calc(100% + 7px);left:0;display:flex;flex-direction:column;
+  min-width:145px;padding:5px;border:1px solid #9b793e;border-radius:12px;
+  background:linear-gradient(145deg,#21190d,#100d08);box-shadow:0 12px 32px #000c
+}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-context-menu{left:auto;right:0}
+.janus-chat-popup .janus-chat-context-menu[hidden]{display:none!important}
+.janus-chat-popup .janus-chat-context-menu button{
+  border:0!important;border-radius:8px!important;padding:9px 12px!important;
+  background:transparent!important;color:#f0e5cf!important;text-align:left!important;
+  font-size:12px!important;box-shadow:none!important;min-height:34px!important
+}
+.janus-chat-popup .janus-chat-context-menu button:hover{background:#c49a4b24!important;color:#f2d28b!important}
+.janus-chat-popup .janus-chat-message.is-active{z-index:12}
+.janus-chat-popup .janus-chat-message-reaction{margin-top:5px}
+@media(max-width:700px){
+ .janus-chat-popup .janus-chat-quick-reactions{top:-46px;max-width:calc(100vw - 30px)}
+ .janus-chat-popup .janus-chat-quick-reactions button{width:30px;height:30px;font-size:19px}
+}
