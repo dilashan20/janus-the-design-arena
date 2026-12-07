@@ -212,7 +212,7 @@
     e.preventDefault();
     const input=$('janusChatMessageInput');
     const rawMessage=input.value.trim();
-    const message=state.replyDraft?'↪ Reply to '+state.replyDraft.name+': '+state.replyDraft.text+'\\n'+rawMessage:rawMessage;
+    const message=state.replyDraft?'↪ Reply to '+state.replyDraft.name+': '+state.replyDraft.text+'\n'+rawMessage:rawMessage;
     const conversationId=state.activeId;
     if(!message||!conversationId||state.busy)return;
 
