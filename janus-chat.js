@@ -9,6 +9,16 @@
   };
   const setText = (id, value) => { const el=$(id); if(el) el.textContent=value || ''; };
   const escapeInitial = value => String(value || '?').trim().charAt(0).toUpperCase() || '?';
+  const createMemberAvatar = (member, showPresence=true) => {
+    const wrap=document.createElement('span');wrap.className='janus-chat-avatar-wrap';
+    const avatar=document.createElement('span');avatar.className='janus-chat-avatar';
+    const photo=member?.photoDataUrl||member?.avatarUrl||member?.photoUrl||'';
+    if(photo){const img=document.createElement('img');img.src=photo;img.alt='';img.loading='lazy';avatar.append(img);}
+    else avatar.textContent=escapeInitial(member?.displayName||member?.email);
+    wrap.append(avatar);
+    if(showPresence){const dot=document.createElement('i');dot.className='janus-chat-presence-dot'+(member?.isOnline===true?' online':'');dot.title=member?.isOnline===true?'Online':'Offline';dot.setAttribute('aria-label',dot.title);wrap.append(dot);}
+    return wrap;
+  };
   const currentEmail = () => String((typeof janusCurrentProfile !== 'undefined' && janusCurrentProfile?.email) || (typeof janusGoogleVerifiedUser !== 'undefined' && janusGoogleVerifiedUser?.email) || '').toLowerCase();
   const formatTime = value => { const d=new Date(value); return Number.isNaN(d.getTime())?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
   const showDialog = mode => {
@@ -32,9 +42,10 @@
     if(!members.length){const p=document.createElement('p');p.className='janus-chat-empty';p.textContent='No active JANUS members found.';box.append(p);return;}
     members.forEach(member=>{
       const button=document.createElement('button');button.type='button';button.className='janus-chat-member-result';
-      const left=document.createElement('span');const name=document.createElement('strong');name.textContent=member.displayName||member.email;const email=document.createElement('small');email.textContent=member.email;left.append(name,email);
-      const right=document.createElement('span');right.textContent=state.selectedMembers.has(member.email)?'SELECTED ✓':(state.mode==='group'?'ADD +':'SELECT →');
-      button.append(left,right);
+      const avatar=createMemberAvatar(member,member.isOnline===true);
+      const left=document.createElement('span');left.className='janus-chat-member-copy';const name=document.createElement('strong');name.textContent=member.displayName||member.email;const email=document.createElement('small');email.textContent=member.email;left.append(name,email);
+      const right=document.createElement('span');right.className='janus-chat-member-action';right.textContent=state.selectedMembers.has(member.email)?'SELECTED ✓':(state.mode==='group'?'ADD +':'SELECT →');
+      button.append(avatar,left,right);
       button.addEventListener('click',()=>{
         if(state.mode==='private'){state.selectedMembers.clear();state.selectedMembers.set(member.email,member);}
         else if(state.selectedMembers.has(member.email))state.selectedMembers.delete(member.email);
@@ -64,7 +75,8 @@
     if(!state.conversations.length){const p=document.createElement('p');p.className='janus-chat-empty';p.textContent='No conversations yet. Start a private chat or create a group.';box.append(p);return;}
     state.conversations.forEach(c=>{
       const b=document.createElement('button');b.type='button';b.className='janus-chat-conversation'+(c.conversationId===state.activeId?' active':'');
-      const av=document.createElement('span');av.className='janus-chat-avatar';av.textContent=escapeInitial(conversationTitle(c));
+      const peer=(c.members||[]).find(m=>String(m.email).toLowerCase()!==currentEmail());
+      const av=createMemberAvatar(peer||{displayName:conversationTitle(c)},!!peer);
       const copy=document.createElement('span');copy.className='janus-chat-conversation-copy';const name=document.createElement('strong');name.textContent=conversationTitle(c);const preview=document.createElement('small');preview.textContent=(c.type==='GROUP'?'GROUP · ':'')+(c.lastMessagePreview||'No messages yet');copy.append(name,preview);b.append(av,copy);
       if(c.unreadCount>0){const badge=document.createElement('span');badge.className='janus-chat-unread';badge.textContent=String(c.unreadCount);b.append(badge);}
       b.addEventListener('click',()=>openConversation(c.conversationId));box.append(b);
@@ -76,7 +88,10 @@
     state.messages.forEach(m=>{
       const mine=String(m.senderEmail).toLowerCase()===currentEmail();
       const article=document.createElement('article');article.className='janus-chat-message'+(mine?' mine':'');
-      const author=document.createElement('div');author.className='janus-chat-message-author';author.textContent=mine?'YOU':(m.senderName||m.senderEmail);
+      const author=document.createElement('div');author.className='janus-chat-message-author';
+      const sender=(state.activeConversation?.members||[]).find(member=>String(member.email).toLowerCase()===String(m.senderEmail).toLowerCase());
+      if(!mine&&sender)author.append(createMemberAvatar(sender,true));
+      const authorName=document.createElement('span');authorName.textContent=mine?'YOU':(m.senderName||m.senderEmail);author.append(authorName);
       const body=document.createElement('div');body.className='janus-chat-message-body';body.textContent=m.message;
       const time=document.createElement('div');time.className='janus-chat-message-time';const read=(m.readBy||[]).length>0;time.textContent=formatTime(m.createdAt)+(mine?(read?' · READ':' · SENT'):'');
       article.append(author,body,time);box.append(article);
@@ -88,8 +103,8 @@
     setText('janusChatConversationTitle',c?conversationTitle(c).toUpperCase():'SELECT A CONVERSATION');
     if(!c){setText('janusChatConversationMeta','Choose a member or create a group to begin.');}
     else {
-      const members=c.members||[];const online=members.filter(m=>m.isOnline&&String(m.email).toLowerCase()!==currentEmail()).length;
-      setText('janusChatConversationMeta',(c.type==='GROUP'?members.length+' members':'PRIVATE CONVERSATION')+' · '+online+' other member(s) online');
+      const members=c.members||[];const online=members.filter(m=>m.isOnline===true&&String(m.email).toLowerCase()!==currentEmail()).length;
+      setText('janusChatConversationMeta',(c.type==='GROUP'?members.length+' members':'PRIVATE CONVERSATION')+' · '+online+' online');
     }
     $('janusChatMessageInput').disabled=!c;$('janusChatSend').disabled=!c;
   };
