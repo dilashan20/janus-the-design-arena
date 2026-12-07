@@ -319,6 +319,17 @@
   });
   $('janusChatEmojiTray')?.querySelectorAll('button[data-emoji]').forEach(b=>b.addEventListener('click',()=>addComposerText(b.dataset.emoji)));
   try{if(localStorage.getItem('janus-chat-wallpaper')==='on')$('janusChatSection')?.classList.add('janus-chat-wallpaper-on');}catch(_){}
+  // Close message reaction/context popups when tapping anywhere outside their panels.
+  document.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.janus-chat-quick-reactions,.janus-chat-context-menu'))return;
+    document.querySelectorAll('.janus-chat-message.show-quick-reactions').forEach(article=>{
+      article.classList.remove('is-active','show-quick-reactions');
+      const quick=article.querySelector('.janus-chat-quick-reactions');
+      const menu=article.querySelector('.janus-chat-context-menu');
+      if(quick)quick.hidden=true;
+      if(menu)menu.hidden=true;
+    });
+  },true);
   const chatLauncher=$('janusChatLauncher');
   const chatPopup=$('janusChatSection');
   const closeChatPopup=()=>{if(chatPopup){chatPopup.hidden=true;chatPopup.classList.remove('janus-chat-mobile-conversation');chatPopup.classList.add('janus-chat-mobile-list');chatLauncher?.setAttribute('aria-expanded','false');}};
