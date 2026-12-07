@@ -567,3 +567,32 @@ body{--bg:#050505;--panel:#0b0b0b;--blue:#d6a33d}
 .janus-google-frame small {
   background: transparent !important;
 }
+
+
+/* Google GIS mount: keep the full-width host row from painting a white panel. */
+.janus-google-area,
+.janus-google-frame,
+#janusGlobalGoogleSignIn {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+#janusGlobalGoogleSignIn {
+  display: block !important;
+  width: 270px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 26px auto 14px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+#janusGlobalGoogleSignIn > div,
+#janusGlobalGoogleSignIn iframe {
+  display: block !important;
+  max-width: 270px !important;
+  margin: 0 auto !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
