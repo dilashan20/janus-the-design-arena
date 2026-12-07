@@ -120,7 +120,8 @@
       addContextAction(stars[key]?'Unsave':'Save',()=>{const next=localRead('stars-'+state.activeId);if(next[key])delete next[key];else next[key]=true;localWrite('stars-'+state.activeId,next);setText('janusChatMainStatus','Saved messages are stored only on this device.');});
       addContextAction(state.pinnedMessageId===key?'Unpin':'Pin',()=>{state.pinnedMessageId=state.pinnedMessageId===key?'':key;localWrite('pin-'+state.activeId,{id:state.pinnedMessageId});renderMessages();});
       const dismissContext=()=>{context.hidden=true;article.classList.remove('is-active','show-quick-reactions');};
-      article.append(author,body,quickReactions,context,reaction,time);
+      if(state.activeConversation?.type==='GROUP'&&!mine)article.append(author);
+      article.append(body,quickReactions,context,reaction,time);
       let pressTimer=null, pointerStartX=0, pointerStartY=0, longPressed=false, pointerActive=false;
       const clearPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
       const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;};
