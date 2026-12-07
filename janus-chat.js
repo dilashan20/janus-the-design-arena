@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
+  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, messageRequestId: 0, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
   const api = payload => {
     if (typeof janusAccountToken === 'undefined' || !janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
     return sendJanusRequest(payload);
@@ -113,18 +113,18 @@
       const quickReactions=document.createElement('div');quickReactions.className='janus-chat-quick-reactions';quickReactions.setAttribute('role','toolbar');quickReactions.setAttribute('aria-label','React to message');
       ['❤️','😂','😮','😢','🙏','👍'].forEach(emoji=>{const button=document.createElement('button');button.type='button';button.textContent=emoji;button.setAttribute('aria-label','React '+emoji);button.addEventListener('click',e=>{e.stopPropagation();const next=localRead('reactions-'+state.activeId);next[key]=next[key]===emoji?'':emoji;localWrite('reactions-'+state.activeId,next);renderMessages();});quickReactions.append(button);});
       const reaction=document.createElement('div');reaction.className='janus-chat-message-reaction';reaction.textContent=reactions[key]||'';reaction.hidden=!reactions[key];
-      const context=document.createElement('div');context.className='janus-chat-context-menu';context.setAttribute('role','menu');
+      const context=document.createElement('div');context.className='janus-chat-context-menu';context.hidden=true;context.setAttribute('role','menu');
       const addContextAction=(label,fn)=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('role','menuitem');button.addEventListener('click',e=>{e.stopPropagation();context.hidden=true;fn();});context.append(button);};
       addContextAction('Reply',()=>{state.replyDraft={name:mine?'You':(m.senderName||m.senderEmail),text:String(m.message||'').slice(0,240)};renderReplyDraft();$('janusChatMessageInput')?.focus();});
       addContextAction('Copy',async()=>{try{await navigator.clipboard.writeText(String(m.message||''));setText('janusChatMainStatus','Message copied.');}catch(_){setText('janusChatMainStatus','Copy is unavailable in this browser.');}});
       addContextAction(stars[key]?'Unsave':'Save',()=>{const next=localRead('stars-'+state.activeId);if(next[key])delete next[key];else next[key]=true;localWrite('stars-'+state.activeId,next);setText('janusChatMainStatus','Saved messages are stored only on this device.');});
       addContextAction(state.pinnedMessageId===key?'Unpin':'Pin',()=>{state.pinnedMessageId=state.pinnedMessageId===key?'':key;localWrite('pin-'+state.activeId,{id:state.pinnedMessageId});renderMessages();});
-      const dismissContext=()=>{context.hidden=true;article.classList.remove('is-active','show-quick-reactions');};
+      const dismissContext=()=>{context.hidden=true;quickReactions.hidden=true;article.classList.remove('is-active','show-quick-reactions');};
       if(state.activeConversation?.type==='GROUP'&&!mine)article.append(author);
       article.append(body,quickReactions,context,reaction,time);
       let pressTimer=null, pointerStartX=0, pointerStartY=0, longPressed=false, pointerActive=false;
       const clearPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
-      const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;};
+      const showMessageMenu=()=>{longPressed=true;article.classList.add('is-active','show-quick-reactions');context.hidden=false;quickReactions.hidden=false;};
       pressTimer=null;
       article.addEventListener('pointerdown',e=>{
         if(e.target.closest('.janus-chat-quick-reactions,.janus-chat-context-menu'))return;
@@ -189,25 +189,37 @@
       if(keepSelection&&state.activeId){state.activeConversation=state.conversations.find(c=>c.conversationId===state.activeId)||state.activeConversation;}
       renderConversations();renderActiveHeader();
       setText('janusChatSidebarStatus',state.conversations.length+' conversation(s)');
-      if(state.activeId&&state.conversations.some(c=>c.conversationId===state.activeId)) await refreshMessages(true);
     }catch(e){setText('janusChatSidebarStatus',e.message||'Could not load conversations.');}
     finally{state.listBusy=false;}
   }
   async function refreshMessages(markRead=true){
-    if(!state.activeId||state.messageBusy)return;state.messageBusy=true;
+    const conversationId=state.activeId;
+    if(!conversationId||state.messageBusy)return;
+    state.messageBusy=true;
+    const requestId=++state.messageRequestId;
     try{
-      const r=await api({action:'chatGetMessages',conversationId:state.activeId,limit:100});
-      if(state.activeId!==r.conversationId)return;
-      state.messages=r.messages||[];state.pinnedMessageId=localRead('pin-'+state.activeId).id||'';renderMessages();
-      if(markRead){await api({action:'chatMarkRead',conversationId:state.activeId});}
+      const r=await api({action:'chatGetMessages',conversationId,limit:100});
+      if(state.activeId!==conversationId||state.messageRequestId!==requestId||r.conversationId!==conversationId)return;
+      state.messages=r.messages||[];
+      localWrite('messages-'+conversationId,state.messages);
+      state.pinnedMessageId=localRead('pin-'+conversationId).id||'';
+      renderMessages();
+      if(markRead)api({action:'chatMarkRead',conversationId}).catch(()=>{});
       setText('janusChatMainStatus','Messages are synced with JANUS.');
-    }catch(e){setText('janusChatMainStatus',e.message||'Could not load messages.');}
-    finally{state.messageBusy=false;}
+    }catch(e){
+      if(state.activeId===conversationId&&state.messageRequestId===requestId)setText('janusChatMainStatus',e.message||'Could not load messages.');
+    }finally{
+      if(state.messageRequestId===requestId)state.messageBusy=false;
+    }
   }
   async function openConversation(id){
     state.activeId=id;state.activeConversation=state.conversations.find(c=>c.conversationId===id)||null;
+    state.messageRequestId++;state.messageBusy=false;
+    state.messages=localRead('messages-'+id);
+    state.pinnedMessageId=localRead('pin-'+id).id||'';
     $('janusChatSection')?.classList.add('janus-chat-mobile-conversation');$('janusChatSection')?.classList.remove('janus-chat-mobile-list');
-    renderConversations();renderActiveHeader();setText('janusChatMainStatus','Loading messages…');
+    renderConversations();renderActiveHeader();renderMessages();
+    setText('janusChatMainStatus',state.messages.length?'Updating messages…':'Loading messages…');
     await refreshMessages(true);
   }
   async function heartbeat(){
@@ -219,7 +231,7 @@
     clearInterval(state.heartbeatTimer);clearInterval(state.pollTimer);
     heartbeat();refreshConversations(false);
     state.heartbeatTimer=setInterval(heartbeat,60000);
-    state.pollTimer=setInterval(()=>{if(document.visibilityState==='visible'){refreshConversations(true);}},12000);
+    state.pollTimer=setInterval(()=>{if(document.visibilityState==='visible'){refreshConversations(true);if(state.activeId)refreshMessages(false);}},15000);
   }
   async function createSelected(){
     const button=$('janusChatDialogSubmit');button.disabled=true;
@@ -265,6 +277,7 @@
       readBy:[]
     };
     state.messages.push(optimisticMessage);
+    localWrite('messages-'+conversationId,state.messages);
     renderMessages();
     input.value='';
     input.style.height='auto';
@@ -285,6 +298,7 @@
       // The normal background sync will reconcile the local message with the server copy.
     }catch(error){
       state.messages=state.messages.filter(m=>m._localId!==optimisticId);
+      localWrite('messages-'+conversationId,state.messages);
       if(state.activeId===conversationId)renderMessages();
       setText('janusChatMainStatus',error.message||'Message could not be sent.');
       if(conversation){conversation.lastMessagePreview='';refreshConversations(false);}
