@@ -694,3 +694,17 @@
 .janus-chat-popup .janus-chat-message.show-quick-reactions .janus-chat-quick-reactions:not([hidden]){display:flex!important}
 .janus-chat-popup .janus-chat-quick-reactions[hidden],
 .janus-chat-popup .janus-chat-context-menu[hidden]{display:none!important}
+
+
+/* WhatsApp-style reaction chip: overlaps the lower edge of the message bubble. */
+.janus-chat-popup .janus-chat-message{position:relative!important}
+.janus-chat-popup .janus-chat-message-reaction{
+  position:absolute!important;left:8px!important;right:auto!important;bottom:-10px!important;
+  z-index:16!important;display:inline-flex!important;align-items:center!important;
+  width:max-content!important;min-width:27px!important;min-height:21px!important;
+  margin:0!important;padding:1px 6px!important;border:1px solid #c49a4b!important;
+  border-radius:999px!important;background:#17130d!important;color:#f6dfaa!important;
+  box-shadow:0 2px 7px #0008!important;font-size:13px!important;line-height:1!important;
+}
+.janus-chat-popup .janus-chat-message.mine .janus-chat-message-reaction{left:auto!important;right:8px!important}
+.janus-chat-popup .janus-chat-message-reaction[hidden]{display:none!important}
