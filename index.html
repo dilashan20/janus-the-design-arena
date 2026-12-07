@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="ux-enhancements.css?v=20261206-gold-cursor-v3">
   <link rel="stylesheet" href="admin-dashboard.css?v=20261206-compact-image-preview-v2">
   <style>
-    html:not(.janus-authenticated) body > :not(#janus-auth-gate) { visibility:hidden!important; pointer-events:none!important; }
+    html:not(.janus-authenticated) body > :not(#janus-auth-gate):not(#janus-audio-intro) { visibility:hidden!important; pointer-events:none!important; }
     #janus-auth-gate { position:fixed; inset:0; z-index:2147483000; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(ellipse at 50% 35%,#30200c 0%,#100c07 42%,#030303 100%); color:#f5eee2; font-family:'DM Sans',sans-serif; }
     #janus-auth-gate[hidden] { display:none!important; }
     .janus-auth-card { width:min(100%,470px); padding:42px 30px; text-align:center; border:1px solid rgba(229,169,47,.55); background:rgba(12,9,5,.94); box-shadow:0 20px 80px #000b,0 0 45px #d18b2a18; }
@@ -67,12 +67,39 @@
     #janusAccountGreeting{font-size:9px;color:#eac46d;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:650px){.janus-account-controls{margin:12px 0 0;justify-content:center;flex-wrap:wrap}.janus-auth-card{max-height:92vh;overflow:auto}}
 
-  </style>
+  
+    #janus-audio-intro{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#21170d 0%,#090807 48%,#020202 100%);color:#f4e7c7;font-family:'DM Sans',sans-serif;opacity:1;transition:opacity .55s ease}
+    #janus-audio-intro.is-leaving{opacity:0;pointer-events:none}
+    #janus-audio-intro[hidden]{display:none!important}
+    .janus-intro-card{width:min(100%,480px);padding:42px 28px;text-align:center;border:1px solid rgba(214,163,61,.58);background:linear-gradient(145deg,rgba(18,14,9,.97),rgba(4,4,4,.98));box-shadow:0 25px 90px #000,0 0 55px #d6a33d18}
+    .janus-intro-mark{width:76px;height:76px;object-fit:contain;margin-bottom:18px;filter:drop-shadow(0 0 18px #d6a33d44)}
+    .janus-intro-kicker{color:#d6a33d;font-size:9px;font-weight:800;letter-spacing:4px}
+    .janus-intro-title{margin:13px 0 7px;color:#f0c76a;font:900 clamp(42px,10vw,62px)/1 Georgia,serif;letter-spacing:3px}
+    .janus-intro-sub{margin:0 0 28px;color:#b7a27b;font-size:10px;letter-spacing:4px}
+    .janus-intro-enter{width:100%;padding:16px 20px;border:1px solid #f0c76a;background:linear-gradient(135deg,#f0c76a,#b77a20);color:#130e07;font-size:11px;font-weight:900;letter-spacing:2px;cursor:pointer}
+    .janus-intro-silent{margin-top:15px;padding:9px 14px;border:0;background:transparent;color:#9b8b6c;font-size:9px;letter-spacing:1.5px;cursor:pointer}
+    .janus-intro-foot{display:block;margin-top:22px;color:#66563a;font-size:8px;letter-spacing:2px}
+    @media(max-width:480px){.janus-intro-card{padding:34px 20px}}
+</style>
   <link rel="stylesheet" href="janus-chat.css?v=20261207-longpress-only-menu-v3">
   <link rel="stylesheet" href="janus-liquid-glass.css?v=20261207-google-button-mount-width-v3">
 </head>
 
 <body>
+
+  <!-- JANUS CINEMATIC AUDIO ENTRY -->
+  <section id="janus-audio-intro" role="dialog" aria-modal="true" aria-labelledby="janus-intro-title">
+    <div class="janus-intro-card">
+      <img class="janus-intro-mark" src="https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png" alt="JANUS">
+      <div class="janus-intro-kicker">A NEW CREATIVE REALM</div>
+      <h1 class="janus-intro-title" id="janus-intro-title">JANUS</h1>
+      <p class="janus-intro-sub">THE DESIGN ARENA</p>
+      <button type="button" class="janus-intro-enter" id="janusIntroEnter">ENTER JANUS</button>
+      <button type="button" class="janus-intro-silent" id="janusIntroSilent">CONTINUE SILENT</button>
+      <small class="janus-intro-foot">CREATE · INSPIRE · WIN</small>
+    </div>
+  </section>
+
   <!-- GLOBAL GOOGLE SIGN-IN GATE -->
   <section id="janus-auth-gate" role="dialog" aria-modal="true" aria-labelledby="janus-auth-title">
     <div class="janus-auth-card janus-account-card">
@@ -1009,6 +1036,120 @@
   <script src="script.js?v=20261207-liquid-glass-v2"></script>
   <script src="janus-chat.js?v=20261207-longpress-only-menu-v3"></script>
   <script src="ux-enhancements.js?v=20261206-gold-cursor-v1"></script>
+
+  <script>
+    (() => {
+      const overlay = document.getElementById('janus-audio-intro');
+      const enter = document.getElementById('janusIntroEnter');
+      const silent = document.getElementById('janusIntroSilent');
+      if (!overlay || !enter || !silent) return;
+
+      let started = false;
+      let audioContext = null;
+
+      function playDarkSoundBed() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          audioContext = new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const now = audioContext.currentTime;
+          const master = audioContext.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.exponentialRampToValueAtTime(0.22, now + 0.65);
+          master.gain.setValueAtTime(0.22, now + 2.8);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 7.4);
+          master.connect(audioContext.destination);
+
+          const low = audioContext.createOscillator();
+          const lowGain = audioContext.createGain();
+          low.type = 'sine';
+          low.frequency.setValueAtTime(48, now);
+          low.frequency.linearRampToValueAtTime(42, now + 6.8);
+          lowGain.gain.value = 0.72;
+          low.connect(lowGain).connect(master);
+          low.start(now);
+          low.stop(now + 7.5);
+
+          const harmonic = audioContext.createOscillator();
+          const harmonicGain = audioContext.createGain();
+          const filter = audioContext.createBiquadFilter();
+          harmonic.type = 'triangle';
+          harmonic.frequency.setValueAtTime(92, now);
+          harmonic.frequency.linearRampToValueAtTime(74, now + 7);
+          filter.type = 'lowpass';
+          filter.frequency.value = 180;
+          harmonicGain.gain.value = 0.13;
+          harmonic.connect(filter).connect(harmonicGain).connect(master);
+          harmonic.start(now);
+          harmonic.stop(now + 7.5);
+
+          const length = Math.floor(audioContext.sampleRate * 0.8);
+          const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+          const impact = audioContext.createBufferSource();
+          const impactFilter = audioContext.createBiquadFilter();
+          const impactGain = audioContext.createGain();
+          impact.buffer = buffer;
+          impactFilter.type = 'lowpass';
+          impactFilter.frequency.value = 260;
+          impactGain.gain.setValueAtTime(0.0001, now);
+          impactGain.gain.exponentialRampToValueAtTime(0.7, now + 0.035);
+          impactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.78);
+          impact.connect(impactFilter).connect(impactGain).connect(master);
+          impact.start(now);
+        } catch (error) {
+          console.warn('[JANUS] Audio ambience unavailable:', error);
+        }
+      }
+
+      function speakJanusIntro() {
+        if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const voices = window.speechSynthesis.getVoices();
+          const english = voices.filter(voice => /^en(-|_)/i.test(voice.lang));
+          const preferred = english.find(voice => /male|david|daniel|mark|alex|fred|guy|matthew/i.test(voice.name));
+          const voice = preferred || english.find(item => /en-US|en-GB/i.test(item.lang)) || english[0] || null;
+
+          const first = new SpeechSynthesisUtterance('JANUS.');
+          first.lang = voice?.lang || 'en-US';
+          first.pitch = 0.55;
+          first.rate = 0.78;
+          first.volume = 1;
+          if (voice) first.voice = voice;
+
+          const second = new SpeechSynthesisUtterance('THE DESIGN ARENA.');
+          second.lang = voice?.lang || 'en-US';
+          second.pitch = 0.58;
+          second.rate = 0.82;
+          second.volume = 1;
+          if (voice) second.voice = voice;
+          first.onend = () => window.setTimeout(() => window.speechSynthesis.speak(second), 420);
+          window.speechSynthesis.speak(first);
+        } catch (error) {
+          console.warn('[JANUS] Voice intro unavailable:', error);
+        }
+      }
+
+      function closeIntro() {
+        overlay.classList.add('is-leaving');
+        window.setTimeout(() => { overlay.hidden = true; }, 560);
+      }
+
+      enter.addEventListener('click', () => {
+        if (started) return;
+        started = true;
+        playDarkSoundBed();
+        speakJanusIntro();
+        closeIntro();
+      });
+
+      silent.addEventListener('click', closeIntro);
+    })();
+  </script>
+
 
   <style>
     #admin[hidden] { display: none !important; }
