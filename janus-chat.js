@@ -180,7 +180,7 @@
       const members=c.members||[];const online=members.filter(m=>m.isOnline===true&&String(m.email).toLowerCase()!==currentEmail()).length;
       setText('janusChatConversationMeta',(c.type==='GROUP'?members.length+' members':'PRIVATE CONVERSATION')+' · '+online+' online');
     }
-    $('janusChatMessageInput').disabled=!c;$('janusChatSend').disabled=!c;$('janusChatEmoji').disabled=!c;$('janusChatWallpaper').disabled=!c;
+    $('janusChatMessageInput').disabled=!c;$('janusChatSend').disabled=!c;$('janusChatWallpaper').disabled=!c;
   };
   async function refreshConversations(keepSelection=true){
     if(state.listBusy)return;state.listBusy=true;
@@ -314,10 +314,6 @@
     popup.classList.toggle('janus-chat-wallpaper-on');
     try{localStorage.setItem('janus-chat-wallpaper',popup.classList.contains('janus-chat-wallpaper-on')?'on':'off');}catch(_){}
   });
-  $('janusChatEmoji')?.addEventListener('click',()=>{
-    const tray=$('janusChatEmojiTray');if(tray)tray.hidden=!tray.hidden;
-  });
-  $('janusChatEmojiTray')?.querySelectorAll('button[data-emoji]').forEach(b=>b.addEventListener('click',()=>addComposerText(b.dataset.emoji)));
   try{if(localStorage.getItem('janus-chat-wallpaper')==='on')$('janusChatSection')?.classList.add('janus-chat-wallpaper-on');}catch(_){}
   // Close message reaction/context popups when tapping anywhere outside their panels.
   document.addEventListener('pointerdown',e=>{
