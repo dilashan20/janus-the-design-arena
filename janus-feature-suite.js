@@ -54,7 +54,7 @@ ready(()=>{
  const audit=(event)=>{const a=state.audit||[];a.unshift({event,at:new Date().toLocaleString()});state.audit=a.slice(0,20);save(state);renderAudit();};
  const open=()=>{panel.classList.add('is-open');launcher.setAttribute('aria-expanded','true');state.visits=(state.visits||0)+1;save(state);renderStats();audit('Opened Member Control Center');};
  const close=()=>{panel.classList.remove('is-open');launcher.setAttribute('aria-expanded','false');launcher.focus();};
- launcher.addEventListener('click',open);$('.js-close').addEventListener('click',close);
+ launcher.addEventListener('click',open);panel.querySelector('.js-close').addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))close()});
  panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{panel.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panel.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);audit('Opened '+b.textContent.trim());if(b.dataset.tab==='community')renderBoard();}));
  panel.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>panel.querySelector('[data-tab="'+b.dataset.jump+'"]').click()));
