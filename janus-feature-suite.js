@@ -9,7 +9,7 @@ const ready=fn=>document.readyState==='loading'?document.addEventListener('DOMCo
 ready(()=>{
  if(document.getElementById('janus-suite'))return;
  const state=read();
- const launcher=document.createElement('button');launcher.id='janus-suite-launcher';launcher.type='button';launcher.textContent='✦';launcher.setAttribute('aria-label','Open JANUS Member Hub');launcher.title='Member Hub';
+ const portfolioButton=document.getElementById('janusOpenPortfolio');
  const panel=document.createElement('section');panel.id='janus-suite';panel.setAttribute('aria-label','JANUS member feature suite');
  panel.innerHTML=`
  <div class="js-wrap">
@@ -49,7 +49,7 @@ ready(()=>{
   </div></div>
   <footer class="js-note">FEATURE SUITE · FRONTEND ONLY · NO BACKEND MIGRATION · PERSONAL DATA IS STORED LOCALLY ON THIS DEVICE</footer>
  </div>`;
- document.body.append(launcher,panel);
+ document.body.append(panel);
  const $=id=>panel.querySelector('#'+id);
  let isAdmin=false;
  const applyAccessMode=admin=>{
@@ -65,37 +65,36 @@ ready(()=>{
   if(heading)heading.textContent=isAdmin?'MEMBER CONTROL CENTER':'DESIGNER PORTFOLIO';
   const subtitles=panel.querySelectorAll('.js-top .js-sub');
   if(subtitles[1])subtitles[1].textContent=isAdmin?'YOUR CREATIVE JOURNEY, IN ONE PLACE':'CREATE AND PREVIEW YOUR DESIGNER PORTFOLIO';
-  launcher.title=isAdmin?'Member Control Center':'Portfolio Builder';
-  launcher.setAttribute('aria-label',isAdmin?'Open JANUS Member Hub':'Open Portfolio Builder');
   panel.setAttribute('aria-label',isAdmin?'JANUS administrator feature suite':'JANUS portfolio builder');
  };
- window.addEventListener('janus:google-verified',event=>applyAccessMode(event.detail?.isAdmin===true));
- window.addEventListener('janus:open-member-hub',()=>{if(isAdmin&&document.documentElement.classList.contains('janus-authenticated'))open();});
+ const mountForRole=admin=>{
+  applyAccessMode(admin===true);
+  const dashboard=document.getElementById('janusAdminDashboard');
+  if(admin===true&&dashboard){
+   dashboard.appendChild(panel);
+   panel.classList.add('is-admin-embedded');
+   panel.classList.remove('is-open');
+  }else{
+   document.body.appendChild(panel);
+   panel.classList.remove('is-admin-embedded');
+   panel.classList.remove('is-open');
+  }
+ };
+ window.addEventListener('janus:google-verified',event=>mountForRole(event.detail?.isAdmin===true));
  const audit=(event)=>{const a=state.audit||[];a.unshift({event,at:new Date().toLocaleString()});state.audit=a.slice(0,20);save(state);renderAudit();};
  const open=()=>{
   if(!document.documentElement.classList.contains('janus-authenticated'))return;
   applyAccessMode(isAdmin);
   panel.classList.add('is-open');
-  launcher.setAttribute('aria-expanded','true');
   state.visits=(state.visits||0)+1;save(state);renderStats();audit(isAdmin?'Opened Member Control Center':'Opened Portfolio Builder');
  };
- const close=()=>{panel.classList.remove('is-open');launcher.setAttribute('aria-expanded','false');launcher.focus();};
- launcher.addEventListener('click',open);panel.querySelector('.js-close').addEventListener('click',close);
-
- const dashboardHubButton=document.getElementById('janusOpenMemberHub');
- if(dashboardHubButton){
-  const syncDashboardHubButton=admin=>{
-   dashboardHubButton.hidden=admin!==true;
-   if(admin!==true&&panel.classList.contains('is-open'))close();
-  };
-  window.addEventListener('janus:google-verified',event=>syncDashboardHubButton(event.detail?.isAdmin===true));
-  dashboardHubButton.addEventListener('click',()=>{
-   if(!isAdmin||!document.documentElement.classList.contains('janus-authenticated'))return;
-   window.dispatchEvent(new CustomEvent('janus:open-member-hub'));
-  });
-  syncDashboardHubButton(false);
- }
-
+ const close=()=>{panel.classList.remove('is-open');portfolioButton?.focus();};
+ portfolioButton?.addEventListener('click',()=>{
+  if(!document.documentElement.classList.contains('janus-authenticated'))return;
+  mountForRole(isAdmin);
+  open();
+ });
+ panel.querySelector('.js-close').addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))close()});
  panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   if(!isAdmin&&b.dataset.tab!=='profile')return;
@@ -145,7 +144,7 @@ ready(()=>{
  let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('js-pwa-status').textContent='This browser supports installation.';});
  $('js-install-pwa').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else $('js-pwa-status').textContent='If supported, use your browser menu → Add to Home Screen / Install App.';});
  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('janus-sw.js').then(()=>$('js-pwa-status').textContent='Offline app shell registered.').catch(()=>$('js-pwa-status').textContent='Offline installation is unavailable in this browser.');
- applyAccessMode(false);
+ mountForRole(false);
  renderNotices();renderCountdown();renderTrack();renderStats();renderAudit();renderBoard();
  setInterval(renderCountdown,60000);
 });
