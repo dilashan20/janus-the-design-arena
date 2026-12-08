@@ -68,25 +68,21 @@ self.addEventListener('fetch', event => {
   }
 
   // Cache-first static assets make repeat visits faster; refresh cache in background.
-  event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    const refresh = fetch(request).then(response => {
-      if (response && response.ok && response.type === 'basic') {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-      }
-      return response;
-    }).catch(() => null);
-
-    if (cached) {
-      event.waitUntil(refresh);
-      return cached;
+  const cachedAsset = caches.match(request, { ignoreSearch: true });
+  const refreshAsset = fetch(request).then(response => {
+    if (response && response.ok && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
     }
+    return response;
+  }).catch(() => null);
 
-    const response = await refresh;
-    return response || new Response('JANUS asset unavailable offline.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
-  })());
+  event.waitUntil(refreshAsset);
+  event.respondWith(
+    cachedAsset.then(cached => cached || refreshAsset)
+      .then(response => response || new Response('JANUS asset unavailable offline.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      }))
+  );
 });
