@@ -12,7 +12,7 @@ ready(()=>{
  const panel=document.createElement('section');panel.id='janus-suite';panel.setAttribute('aria-label','JANUS member feature suite');
  panel.innerHTML=`
  <div class="js-wrap">
-  <header class="js-top"><div><div class="js-sub">JANUS · THE DESIGN ARENA</div><h2>MEMBER CONTROL CENTER</h2><div class="js-sub">ADMINISTRATION & MEMBER CONTROLS</div></div></header>
+  <header class="js-top"><div><div class="js-sub">JANUS · THE DESIGN ARENA</div><h2>MEMBER CONTROL CENTER</h2><div class="js-sub">ADMINISTRATION & MEMBER CONTROLS</div><div class="js-sub"><span id="js-member-name">JANUS ADMINISTRATOR</span> · <span id="js-member-email">Verified admin workspace</span></div></div></header>
   <nav class="js-tabs" aria-label="Feature sections">
    <button data-tab="overview" aria-pressed="true">OVERVIEW</button><button data-tab="progress">SUBMISSIONS</button><button data-tab="community">COMMUNITY</button><button data-tab="tools">TOOLS</button><button data-tab="admin">ADMIN & SECURITY</button>
   </nav>
