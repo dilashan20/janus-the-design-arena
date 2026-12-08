@@ -1,5 +1,5 @@
 /* JANUS PWA SERVICE WORKER — versioned, safe offline shell */
-const CACHE_NAME = 'janus-shell-v6';
+const CACHE_NAME = 'janus-shell-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -45,26 +45,48 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    fetch(request).then(response => {
+  // Network-first navigations ensure visitors see the latest published page.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response && response.ok && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        const shell = await caches.match('./index.html');
+        return shell || new Response('JANUS is offline. Please reconnect and try again.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      })
+    );
+    return;
+  }
+
+  // Cache-first static assets make repeat visits faster; refresh cache in background.
+  event.respondWith((async () => {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    const refresh = fetch(request).then(response => {
       if (response && response.ok && response.type === 'basic') {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
       }
       return response;
-    }).catch(async () => {
-      const cached = await caches.match(request, { ignoreSearch: true });
-      if (cached) return cached;
+    }).catch(() => null);
 
-      if (request.mode === 'navigate') {
-        const shell = await caches.match('./index.html');
-        if (shell) return shell;
-      }
+    if (cached) {
+      event.waitUntil(refresh);
+      return cached;
+    }
 
-      return new Response('JANUS is offline. Please reconnect and try again.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    })
-  );
+    const response = await refresh;
+    return response || new Response('JANUS asset unavailable offline.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  })());
 });
