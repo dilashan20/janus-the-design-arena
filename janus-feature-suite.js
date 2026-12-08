@@ -80,7 +80,10 @@ ready(()=>{
    panel.classList.remove('is-open');
   }
  };
- window.addEventListener('janus:google-verified',event=>mountForRole(event.detail?.isAdmin===true));
+ window.addEventListener('janus:google-verified',event=>{
+  if(portfolioButton)portfolioButton.hidden=false;
+  mountForRole(event.detail?.isAdmin===true);
+ });
  const audit=(event)=>{const a=state.audit||[];a.unshift({event,at:new Date().toLocaleString()});state.audit=a.slice(0,20);save(state);renderAudit();};
  const open=()=>{
   if(!document.documentElement.classList.contains('janus-authenticated'))return;
