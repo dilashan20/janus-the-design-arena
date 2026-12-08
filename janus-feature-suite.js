@@ -71,7 +71,7 @@ ready(()=>{
   panel.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);
   audit('Opened '+b.textContent.trim());if(b.dataset.tab==='community')renderBoard();
  }));
- panel.querySelectorAll('[data-anchor]').forEach(b=>b.addEventListener('click',()=>{close();document.querySelector(b.dataset.anchor)?.scrollIntoView({behavior:'smooth'});}));
+ panel.querySelectorAll('[data-anchor]').forEach(b=>b.addEventListener('click',()=>{document.querySelector(b.dataset.anchor)?.scrollIntoView({behavior:'smooth'});}));
  const greeting=document.getElementById('janusAccountGreeting');
  const name=(greeting?.textContent||'JANUS MEMBER').trim();
  $('js-member-name').textContent=name.toUpperCase();
