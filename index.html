@@ -108,7 +108,6 @@
     .janus-intro-foot{display:block;margin-top:22px;color:#66563a;font-size:8px;letter-spacing:2px}
     @media(max-width:480px){.janus-intro-card{padding:34px 20px}}
 </style>
-  <link rel="stylesheet" href="janus-chat.css?v=20261207-portal-entry-v1">
   <link rel="stylesheet" href="janus-liquid-glass.css?v=20261207-google-button-mount-width-v3">
   <link rel="stylesheet" href="janus-feature-suite.css?v=20261208-admin-hub-render-fix-v2">
   <link rel="stylesheet" href="janus-auth-upgrade.css?v=20261208-platform-ux-v2">
@@ -953,41 +952,7 @@
     </section>
 
   
-    <div id="janusChatWidget" class="janus-chat-widget">
-      <button type="button" id="janusChatLauncher" class="janus-chat-launcher" aria-label="Open JANUS chat" aria-controls="janusChatSection" aria-expanded="false" title="Open JANUS Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.4-.76L4 20l1.25-4.02A7.45 7.45 0 0 1 5 11.5 7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8.5 11.5h.01M12.0 11.5h.01M15.5 11.5h.01"></path></svg><span class="janus-chat-launcher-label">CHAT</span></button>
-      <section class="janus-chat-section janus-chat-popup" id="janusChatSection" aria-labelledby="janusChatTitle" hidden>
-      <div class="janus-chat-popup-bar"><span class="janus-chat-kicker">JANUS MEMBER NETWORK</span><button type="button" id="janusChatPopupClose" class="janus-chat-popup-close" aria-label="Close chat">×</button></div>
-      <div class="janus-chat-heading">
-        <div class="section-kicker">08 — JANUS MEMBER NETWORK</div><p class="eyebrow">CONNECT · COLLABORATE · CREATE</p>
-        <h2 id="janusChatTitle">THE JANUS <em>MESSENGER.</em></h2>
-        <p>Private conversations and creative group discussions for verified JANUS members.</p>
-      </div>
-      <div class="janus-chat-shell">
-        <aside class="janus-chat-sidebar" aria-label="Conversations">
-          <div class="janus-chat-sidebar-top"><div><span class="janus-chat-kicker">YOUR NETWORK</span><h3>MESSAGES</h3></div><button type="button" id="janusChatNewPrivate" class="janus-chat-icon-button" title="Start private chat" aria-label="Start private chat">＋</button></div>
-          <div class="janus-chat-sidebar-actions"><button type="button" id="janusChatNewGroup" class="janus-chat-secondary">＋ NEW GROUP</button><button type="button" id="janusChatRefresh" class="janus-chat-secondary" aria-label="Refresh conversations" title="Refresh">↻</button></div><label class="janus-chat-search-wrap"><span aria-hidden="true">⌕</span><input id="janusChatConversationSearch" type="search" placeholder="Search chats" aria-label="Search conversations"></label>
-          <div id="janusChatConversationList" class="janus-chat-conversation-list"><p class="janus-chat-empty">Your conversations will appear here.</p></div>
-          <p id="janusChatSidebarStatus" class="janus-chat-status" role="status" aria-live="polite">Sign in to load your conversations.</p>
-        </aside>
-        <section class="janus-chat-main" aria-label="Chat messages">
-          <header class="janus-chat-main-header"><button type="button" id="janusChatBack" class="janus-chat-back" aria-label="Back to chats">‹</button><div class="janus-chat-main-heading"><span class="janus-chat-kicker">JANUS MESSENGER</span><h3 id="janusChatConversationTitle">SELECT A CONVERSATION</h3><p id="janusChatConversationMeta">Choose a member or create a group to begin.</p></div><div class="janus-chat-header-tools"><label class="janus-chat-message-search"><span>⌕</span><input id="janusChatMessageSearch" type="search" placeholder="Find in chat" aria-label="Search messages"></label><button type="button" id="janusChatWallpaper" class="janus-chat-tool-button" title="Toggle chat wallpaper" aria-label="Toggle chat wallpaper" disabled>◈</button></div><span class="janus-chat-live-indicator"><i></i> ONLINE</span></header>
-          <div id="janusChatMessages" class="janus-chat-messages" aria-live="polite"><div class="janus-chat-welcome"><span>✦</span><h3>WELCOME TO JANUS CHAT</h3><p>Connect directly with other verified JANUS members.</p></div></div>
-          <div id="janusChatReplyPreview" class="janus-chat-reply-preview" hidden></div><form id="janusChatComposer" class="janus-chat-composer"><textarea id="janusChatMessageInput" rows="1" maxlength="4000" placeholder="Message" aria-label="Write a message" disabled required></textarea><button type="submit" id="janusChatSend" aria-label="Send message" title="Send message" disabled>➤</button></form>
-          <p id="janusChatMainStatus" class="janus-chat-status" role="status" aria-live="polite"></p>
-        </section>
-      </div>
-      </section>
-    </div>
-    <section id="janusChatDialog" class="janus-chat-dialog" hidden>
-      <div class="janus-chat-dialog-card" role="dialog" aria-modal="true" aria-labelledby="janusChatDialogTitle">
-        <button type="button" id="janusChatDialogClose" class="janus-chat-dialog-close" aria-label="Close">×</button><span class="janus-chat-kicker">JANUS MEMBER NETWORK</span><h3 id="janusChatDialogTitle">START A CONVERSATION</h3>
-        <div id="janusChatGroupNameWrap" hidden><label for="janusChatGroupName">GROUP NAME</label><input id="janusChatGroupName" maxlength="80" placeholder="e.g. Creative Team"></div>
-        <label for="janusChatMemberSearch">FIND JANUS MEMBERS</label><input id="janusChatMemberSearch" type="search" placeholder="Search by name or email…">
-        <p id="janusChatDialogHint" class="janus-chat-dialog-hint">Search at least 2 letters. Select a member to start a private chat.</p>
-        <div id="janusChatMemberResults" class="janus-chat-member-results"></div><div id="janusChatSelectedMembers" class="janus-chat-selected"></div>
-        <p id="janusChatDialogStatus" class="janus-chat-status" role="status" aria-live="polite"></p><button type="button" id="janusChatDialogSubmit" class="janus-chat-dialog-submit" disabled>START PRIVATE CHAT</button>
-      </div>
-    </section>
+    
 
   </main>
 
@@ -1068,7 +1033,6 @@
   <!-- FRONTEND JAVASCRIPT -->
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
   <script src="script.js?v=20261207-liquid-glass-v2"></script>
-  <script src="janus-chat.js?v=20261207-portal-entry-v1"></script>
   <script src="janus-feature-suite.js?v=20261208-admin-hub-render-fix-v2"></script>
   <script src="ux-enhancements.js?v=20261206-gold-cursor-v1"></script>
 
