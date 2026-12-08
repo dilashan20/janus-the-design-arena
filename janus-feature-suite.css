@@ -1,0 +1,34 @@
+/* JANUS FEATURE SUITE — frontend-only additions; existing backend untouched */
+#janus-suite-launcher{position:fixed;right:22px;bottom:22px;z-index:2147482000;border:1px solid #e7bb59;border-radius:999px;background:linear-gradient(135deg,#f4d27b,#b77a20);color:#160f05;padding:13px 19px;font:900 10px 'DM Sans',sans-serif;letter-spacing:1.5px;box-shadow:0 8px 30px #0009,0 0 22px #d6a33d35;cursor:pointer}
+html:not(.janus-authenticated) #janus-suite-launcher{display:none}
+#janus-suite{position:fixed;inset:0;z-index:2147482500;background:#050403f5;color:#f5eee2;font-family:'DM Sans',sans-serif;display:none;overflow:auto;padding:22px}
+#janus-suite.is-open{display:block}
+#janus-suite .js-wrap{max-width:1100px;margin:0 auto}
+#janus-suite .js-top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #62491e;padding:8px 0 18px}
+#janus-suite h2,#janus-suite h3{color:#efc66d;margin:0}
+#janus-suite h2{font:900 clamp(26px,5vw,42px) 'Barlow Condensed',sans-serif;letter-spacing:2px}
+#janus-suite .js-sub{color:#b6a27b;font-size:10px;letter-spacing:1.5px;margin-top:5px}
+#janus-suite .js-close{background:transparent;border:1px solid #8c672b;color:#f0cf80;padding:9px 13px;cursor:pointer}
+#janus-suite .js-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px;margin:20px 0}
+#janus-suite .js-card{background:linear-gradient(145deg,#171108,#090806);border:1px solid #60471f;padding:17px;min-width:0}
+#janus-suite .js-card h3{font:800 17px 'Barlow Condensed',sans-serif;letter-spacing:1px;margin-bottom:9px}
+#janus-suite p,#janus-suite li{color:#c8b995;font-size:12px;line-height:1.65}
+#janus-suite label{display:block;color:#d9bd7e;font-size:9px;letter-spacing:1px;margin:10px 0 5px}
+#janus-suite input,#janus-suite textarea,#janus-suite select{box-sizing:border-box;width:100%;padding:10px;background:#070604;border:1px solid #6c5126;color:#f5eee2;font:12px 'DM Sans',sans-serif}
+#janus-suite textarea{min-height:70px;resize:vertical}
+#janus-suite button.js-action{border:1px solid #e1b754;background:linear-gradient(135deg,#e9c56e,#b47b24);color:#171006;padding:10px 13px;font:900 9px 'DM Sans',sans-serif;letter-spacing:1px;cursor:pointer;margin:8px 6px 0 0}
+#janus-suite button.js-secondary{border:1px solid #80602d;background:#100c06;color:#e8c879;padding:9px 12px;font-size:9px;cursor:pointer;margin:5px 4px 0 0}
+#janus-suite .js-note{border-left:2px solid #bd8b36;padding:8px 10px;background:#d6a33d0d;color:#bca77e;font-size:10px;line-height:1.6;margin-top:10px}
+#janus-suite .js-list{padding-left:17px}
+#janus-suite .js-stat{font:900 28px 'Barlow Condensed',sans-serif;color:#f1cb73}
+#janus-suite .js-muted{color:#907b56;font-size:9px}
+#janus-suite .js-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+#janus-suite .js-tabs button{background:#110d07;border:1px solid #644a20;color:#d9bb79;padding:9px 11px;font-size:9px;cursor:pointer}
+#janus-suite .js-tabs button[aria-pressed=true]{background:#d5a33f;color:#130e06}
+#janus-suite [hidden]{display:none!important}
+#janus-suite .js-wide{grid-column:1/-1}
+#janus-suite .js-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#janus-suite .js-badge{display:inline-block;border:1px solid #88672e;color:#e8c879;padding:4px 7px;font-size:8px;letter-spacing:1px}
+#janus-suite .js-output{white-space:pre-wrap;background:#080705;border:1px solid #453419;padding:12px;color:#e9d8b1;font-size:11px;min-height:38px}
+@media(max-width:600px){#janus-suite{padding:14px}#janus-suite-launcher{right:13px;bottom:13px;padding:12px 15px}.js-top{align-items:flex-start!important}}
+@media print{body>*:not(#janus-certificate-print){display:none!important}#janus-certificate-print{display:block!important}}
