@@ -527,6 +527,8 @@ function completeJanusAccountLogin(result) {
   const greeting = document.getElementById('janusAccountGreeting');
   if (greeting) greeting.textContent = result.profile.displayName || result.profile.email;
   updateJanusProfileAvatars(result.profile.photoDataUrl || '', result.profile.displayName || result.profile.email || 'J');
+  const profileAdminButton = document.getElementById('janusProfileAdminDashboard');
+  if (profileAdminButton) profileAdminButton.hidden = !(result.profile.isAdmin === true && Boolean(janusAccountToken));
   const profileIdentity = document.getElementById('janusProfileIdentity');
   if (profileIdentity) profileIdentity.textContent = (result.profile.displayName || 'JANUS member') + ' · ' + result.profile.email;
   ['janusGoogleSignIn','janusAdminGoogleSignIn'].forEach(id => document.getElementById(id)?.replaceChildren());
@@ -736,6 +738,26 @@ document.getElementById('janusOpenProfile')?.addEventListener('click', async () 
 document.getElementById('janusProfileClose')?.addEventListener('click', () => {
   const modal = document.getElementById('janusProfileModal');
   if (modal) modal.hidden = true;
+});
+document.getElementById('janusProfileAdminDashboard')?.addEventListener('click', async () => {
+  if (!janusAccountToken || janusGoogleVerifiedUser?.isAdmin !== true || janusCurrentProfile?.isAdmin !== true) return;
+  const button = document.getElementById('janusProfileAdminDashboard');
+  const modal = document.getElementById('janusProfileModal');
+  const adminSection = document.getElementById('admin');
+  if (button) { button.disabled = true; button.textContent = 'OPENING ADMIN DASHBOARD…'; }
+  try {
+    if (adminSection) adminSection.hidden = false;
+    await loadJanusAdminDashboard();
+    const dashboard = document.getElementById('janusAdminDashboard');
+    if (dashboard && !dashboard.hidden) {
+      if (modal) modal.hidden = true;
+      adminSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (adminSection) {
+      adminSection.hidden = true;
+    }
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'ADMIN DASHBOARD'; }
+  }
 });
 document.getElementById('janusProfileNameForm')?.addEventListener('submit', async event => {
   event.preventDefault();
