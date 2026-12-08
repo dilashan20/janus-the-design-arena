@@ -24,7 +24,9 @@ function janusFsChatCall_(method, path, body) {
     options.contentType = 'application/json';
     options.payload = JSON.stringify(body);
   }
-  var response = UrlFetchApp.fetch(JANUS_FS_CHAT.ROOT + '/' + path, options);
+  // Firestore RPC methods use a colon directly after /documents (e.g. documents:commit).
+  var url = JANUS_FS_CHAT.ROOT + (String(path).charAt(0) === ':' ? path : '/' + path);
+  var response = UrlFetchApp.fetch(url, options);
   var status = response.getResponseCode();
   var raw = response.getContentText();
   if (status === 404 && method === 'get') return null;
