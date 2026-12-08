@@ -1,0 +1,14 @@
+{
+  "name": "JANUS — The Design Arena",
+  "short_name": "JANUS",
+  "description": "JANUS — The Design Arena",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {"src":"https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
