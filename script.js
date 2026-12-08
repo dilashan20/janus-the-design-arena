@@ -224,15 +224,21 @@ function collectApplication(file) {
 async function uploadDesignFile(file, application) {
   const uploadId =
     'UPLOAD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
+  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+    throw new Error('This browser cannot create a secure upload session. Please use an updated browser.');
+  }
+  const tokenBytes = new Uint8Array(32);
+  window.crypto.getRandomValues(tokenBytes);
+  const uploadToken = Array.from(tokenBytes, value => value.toString(16).padStart(2, '0')).join('');
 
   showJanusMessage('Preparing your application and upload session...');
 
   const started = await sendJanusRequest({
     action: 'start',
     uploadId,
+    uploadToken,
     application
   });
-
   const chunkSize = Number(started.chunkSize) || CHUNK_SIZE;
   let offset = 0;
   let recoveryAttempts = 0;
@@ -249,6 +255,7 @@ async function uploadDesignFile(file, application) {
       const result = await sendJanusRequest({
         action: 'chunk',
         uploadId,
+        uploadToken,
         start: offset,
         end,
         chunkData
@@ -275,7 +282,8 @@ async function uploadDesignFile(file, application) {
 
       const status = await sendJanusRequest({
         action: 'status',
-        uploadId
+        uploadId,
+        uploadToken
       });
 
       if (status.complete) return status;
@@ -296,7 +304,8 @@ async function uploadDesignFile(file, application) {
   /* Ask Drive to confirm final status if final chunk response was delayed. */
   const finalStatus = await sendJanusRequest({
     action: 'status',
-    uploadId
+    uploadId,
+    uploadToken
   });
 
   if (finalStatus.complete) return finalStatus;
