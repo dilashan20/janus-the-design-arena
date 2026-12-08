@@ -9,7 +9,7 @@ const ready=fn=>document.readyState==='loading'?document.addEventListener('DOMCo
 ready(()=>{
  if(document.getElementById('janus-suite'))return;
  const state=read();
- const launcher=document.createElement('button');launcher.id='janus-suite-launcher';launcher.type='button';launcher.textContent='✦ MEMBER HUB';
+ const launcher=document.createElement('button');launcher.id='janus-suite-launcher';launcher.type='button';launcher.textContent='✦';launcher.setAttribute('aria-label','Open JANUS Member Hub');launcher.title='Member Hub';
  const panel=document.createElement('section');panel.id='janus-suite';panel.setAttribute('aria-label','JANUS member feature suite');
  panel.innerHTML=`
  <div class="js-wrap">
