@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, messageRequestId: 0, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
+  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], messageCursor: '', lastConversationRefreshAt: 0, mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, messageRequestId: 0, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
   const api = payload => {
     if (typeof janusAccountToken === 'undefined' || !janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
     return sendJanusRequest(payload);
@@ -184,7 +184,7 @@
     $('janusChatMessageInput').disabled=!c;$('janusChatSend').disabled=!c;$('janusChatWallpaper').disabled=!c;
   };
   async function refreshConversations(keepSelection=true){
-    if(state.listBusy)return;state.listBusy=true;
+    if(state.listBusy)return;state.listBusy=true;state.lastConversationRefreshAt=Date.now();
     try{
       const r=await api({action:'chatListConversations'});state.conversations=r.conversations||[];
       if(keepSelection&&state.activeId){state.activeConversation=state.conversations.find(c=>c.conversationId===state.activeId)||state.activeConversation;}
@@ -193,20 +193,48 @@
     }catch(e){setText('janusChatSidebarStatus',e.message||'Could not load conversations.');}
     finally{state.listBusy=false;}
   }
-  async function refreshMessages(markRead=true){
+  const latestMessageCursor = messages => messages.reduce((latest,m)=>{
+    const value=String(m.createdAt||'');
+    return value>latest?value:latest;
+  },'');
+  async function refreshMessages(markRead=true,incremental=false){
     const conversationId=state.activeId;
     if(!conversationId||state.messageBusy)return;
     state.messageBusy=true;
     const requestId=++state.messageRequestId;
+    const cursor=incremental?state.messageCursor:'';
     try{
-      const r=await api({action:'chatGetMessages',conversationId,limit:100});
+      const payload={action:'chatGetMessages',conversationId,limit:100};
+      if(cursor)payload.after=cursor;
+      const r=await api(payload);
       if(state.activeId!==conversationId||state.messageRequestId!==requestId||r.conversationId!==conversationId)return;
-      state.messages=r.messages||[];
+      const incoming=Array.isArray(r.messages)?r.messages:[];
+      let hasIncoming=false;
+      if(incremental){
+        const known=new Set(state.messages.map(messageKey));
+        incoming.forEach(message=>{if(!known.has(messageKey(message))){state.messages.push(message);hasIncoming=true;}});
+        state.messages.sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
+      }else{
+        state.messages=incoming;
+      }
+      if(Array.isArray(r.members)&&state.activeConversation){
+        state.activeConversation.members=r.members;
+        state.messages.forEach(message=>{
+          const sentAt=new Date(message.createdAt||0).getTime();
+          message.readBy=r.members.filter(member=>
+            String(member.email||'').toLowerCase()!==String(message.senderEmail||'').toLowerCase() &&
+            member.lastReadAt && new Date(member.lastReadAt).getTime()>=sentAt
+          ).map(member=>String(member.email));
+        });
+        renderActiveHeader();
+      }
+      state.messageCursor=latestMessageCursor(state.messages);
       localWrite('messages-'+conversationId,state.messages);
       state.pinnedMessageId=localRead('pin-'+conversationId).id||'';
-      renderMessages();
-      if(markRead)api({action:'chatMarkRead',conversationId}).catch(()=>{});
-      setText('janusChatMainStatus','Messages are synced with JANUS.');
+      if(!incremental||hasIncoming||Array.isArray(r.members))renderMessages();
+      if(markRead&&(!incremental||hasIncoming))api({action:'chatMarkRead',conversationId}).catch(()=>{});
+      if(!incremental)setText('janusChatMainStatus','Messages are synced with JANUS.');
+      else if(hasIncoming)setText('janusChatMainStatus','New message received.');
     }catch(e){
       if(state.activeId===conversationId&&state.messageRequestId===requestId)setText('janusChatMainStatus',e.message||'Could not load messages.');
     }finally{
@@ -217,6 +245,7 @@
     state.activeId=id;state.activeConversation=state.conversations.find(c=>c.conversationId===id)||null;
     state.messageRequestId++;state.messageBusy=false;
     state.messages=localRead('messages-'+id);
+    state.messageCursor=latestMessageCursor(state.messages);
     state.pinnedMessageId=localRead('pin-'+id).id||'';
     $('janusChatSection')?.classList.add('janus-chat-mobile-conversation');$('janusChatSection')?.classList.remove('janus-chat-mobile-list');
     renderConversations();renderActiveHeader();renderMessages();
@@ -232,7 +261,14 @@
     clearInterval(state.heartbeatTimer);clearInterval(state.pollTimer);
     heartbeat();refreshConversations(false);
     state.heartbeatTimer=setInterval(heartbeat,60000);
-    state.pollTimer=setInterval(()=>{if(document.visibilityState==='visible'){refreshConversations(true);if(state.activeId)refreshMessages(false);}},15000);
+    // Near-real-time sync: only fetch changes for the open conversation.
+    // The sidebar is refreshed less often because its unread-count query is heavier.
+    state.pollTimer=setInterval(()=>{
+      if(document.visibilityState!=='visible')return;
+      const popup=$('janusChatSection');
+      if(popup&&!popup.hidden&&state.activeId)refreshMessages(true,true);
+      if(Date.now()-state.lastConversationRefreshAt>=15000)refreshConversations(true);
+    },4000);
   }
   async function createSelected(){
     const button=$('janusChatDialogSubmit');button.disabled=true;
