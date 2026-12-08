@@ -30,8 +30,7 @@ service cloud.firestore {
     }
 
     match /chatUserConversations/{userUid}/items/{conversationId} {
-      allow get, list: if signedIn() && request.auth.uid == userUid
-        && isConversationMember(conversationId);
+      allow get, list: if signedIn() && request.auth.uid == userUid;
       allow create, update, delete: if false;
     }
 
