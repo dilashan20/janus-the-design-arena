@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.janus == true;
+    }
+
+    function isConversationMember(conversationId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/chatConversations/$(conversationId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/chatConversations/$(conversationId)/members/$(request.auth.uid)).data.isActive == true;
+    }
+
+    match /chatConversations/{conversationId} {
+      allow get: if isConversationMember(conversationId);
+      // Clients receive messages through the per-user index, not a public collection listing.
+      allow list: if false;
+
+      match /members/{memberUid} {
+        allow get: if isConversationMember(conversationId);
+        allow list: if isConversationMember(conversationId);
+        allow create, update, delete: if false;
+      }
+
+      match /messages/{messageId} {
+        allow get, list: if isConversationMember(conversationId);
+        // All writes remain on the trusted JANUS Apps Script backend.
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /chatUserConversations/{userUid}/items/{conversationId} {
+      allow get, list: if signedIn() && request.auth.uid == userUid
+        && isConversationMember(conversationId);
+      allow create, update, delete: if false;
+    }
+
+    // Deny every collection not explicitly allowed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
