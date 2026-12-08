@@ -110,7 +110,7 @@
 </style>
   <link rel="stylesheet" href="janus-chat.css?v=20261207-portal-entry-v1">
   <link rel="stylesheet" href="janus-liquid-glass.css?v=20261207-google-button-mount-width-v3">
-  <link rel="stylesheet" href="janus-feature-suite.css?v=20261208-icon-launcher-v3">
+  <link rel="stylesheet" href="janus-feature-suite.css?v=20261208-dashboard-embedded-portfolio-v1">
   <link rel="stylesheet" href="janus-auth-upgrade.css?v=20261208-platform-ux-v2">
   <link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -261,6 +261,7 @@
 
     <div id="janusAccountControls" class="janus-account-controls" hidden>
       <span id="janusAccountGreeting" aria-live="polite"></span>
+      <button type="button" id="janusOpenPortfolio" class="janus-portfolio-nav-button" hidden>PORTFOLIO</button>
       <button type="button" id="janusOpenProfile" class="janus-header-profile" aria-label="Open your profile" title="Your profile">
         <img id="janusHeaderProfileAvatar" alt="" hidden>
         <span id="janusHeaderProfileFallback">J</span>
@@ -926,7 +927,6 @@
         <div class="janus-admin-toolbar">
           <h3>APPLICATION REVIEW</h3>
           <div class="janus-admin-actions">
-            <button type="button" id="janusOpenMemberHub" hidden>OPEN MEMBER HUB</button>
             <button type="button" id="janusRefreshApplications">REFRESH APPLICATIONS</button>
           </div>
         </div>
@@ -1070,7 +1070,7 @@
   <script src="https://accounts.google.com/gsi/client" async defer onload="initialiseJanusGoogleSignIn()"></script>
   <script src="script.js?v=20261207-liquid-glass-v2"></script>
   <script src="janus-chat.js?v=20261207-portal-entry-v1"></script>
-  <script src="janus-feature-suite.js?v=20261208-member-portfolio-role-v1"></script>
+  <script src="janus-feature-suite.js?v=20261208-dashboard-embedded-portfolio-v1"></script>
   <script src="ux-enhancements.js?v=20261206-gold-cursor-v1"></script>
 
   <script>

@@ -32,3 +32,27 @@ html:not(.janus-authenticated) #janus-suite-launcher{display:none}
 #janus-suite .js-output{white-space:pre-wrap;background:#080705;border:1px solid #453419;padding:12px;color:#e9d8b1;font-size:11px;min-height:38px}
 @media(max-width:600px){#janus-suite{padding:14px}#janus-suite-launcher{right:14px;bottom:146px;width:48px;height:48px;font-size:23px}.js-top{align-items:flex-start!important}}
 @media print{body>*:not(#janus-certificate-print){display:none!important}#janus-certificate-print{display:block!important}}
+
+
+/* JANUS role-based entry: shared portfolio link + embedded admin member hub */
+.janus-portfolio-nav-button{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-left:10px;padding:10px 16px;border:1px solid #e5b957;border-radius:999px;
+  background:linear-gradient(135deg,#f1d58b,#bd852a);color:#160f05;
+  font:900 9px 'DM Sans',sans-serif;letter-spacing:1.2px;cursor:pointer;
+  box-shadow:0 4px 16px #d6a33d25;
+}
+.janus-portfolio-nav-button[hidden]{display:none!important}
+#janus-suite.is-admin-embedded{
+  position:relative;inset:auto;z-index:auto;display:block;overflow:visible;
+  padding:26px 0 0;margin-top:28px;border-top:1px solid rgba(218,171,78,.28);
+  background:transparent;
+}
+#janus-suite.is-admin-embedded.is-open{
+  position:fixed;inset:0;z-index:2147482500;display:block;overflow:auto;
+  padding:22px;background:#050403f5;
+}
+#janus-suite.is-admin-embedded:not(.is-open) .js-close{display:none}
+@media(max-width:650px){
+  .janus-portfolio-nav-button{margin:8px auto 0}
+}
