@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], messageCursor: '', lastConversationRefreshAt: 0, mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, messageRequestId: 0, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
+  const state = { conversations: [], activeId: '', activeConversation: null, messages: [], messageCursor: '', messagesInitialized: false, lastConversationRefreshAt: 0, mode: 'private', selectedMembers: new Map(), busy: false, heartbeatTimer: null, pollTimer: null, listBusy: false, messageBusy: false, messageRequestId: 0, searchQuery: '', messageQuery: '', replyDraft: null, localReactions: {}, localStars: {}, pinnedMessageId: '' };
   const api = payload => {
     if (typeof janusAccountToken === 'undefined' || !janusAccountToken) return Promise.reject(new Error('Please sign in to your JANUS account first.'));
     return sendJanusRequest(payload);
@@ -205,7 +205,7 @@
     const cursor=incremental?state.messageCursor:'';
     try{
       const payload={action:'chatGetMessages',conversationId,limit:100};
-      if(cursor)payload.after=cursor;
+      if(incremental&&state.messagesInitialized)payload.after=cursor||'1970-01-01T00:00:00.000Z';
       const r=await api(payload);
       if(state.activeId!==conversationId||state.messageRequestId!==requestId||r.conversationId!==conversationId)return;
       const incoming=Array.isArray(r.messages)?r.messages:[];
@@ -217,21 +217,27 @@
       }else{
         state.messages=incoming;
       }
+      let readStateChanged=false;
       if(Array.isArray(r.members)&&state.activeConversation){
         state.activeConversation.members=r.members;
         state.messages.forEach(message=>{
           const sentAt=new Date(message.createdAt||0).getTime();
-          message.readBy=r.members.filter(member=>
+          const nextReadBy=r.members.filter(member=>
             String(member.email||'').toLowerCase()!==String(message.senderEmail||'').toLowerCase() &&
             member.lastReadAt && new Date(member.lastReadAt).getTime()>=sentAt
           ).map(member=>String(member.email));
+          const previous=(message.readBy||[]).slice().sort().join('|');
+          const next=nextReadBy.slice().sort().join('|');
+          if(previous!==next)readStateChanged=true;
+          message.readBy=nextReadBy;
         });
         renderActiveHeader();
       }
       state.messageCursor=latestMessageCursor(state.messages);
+      if(!incremental)state.messagesInitialized=true;
       localWrite('messages-'+conversationId,state.messages);
       state.pinnedMessageId=localRead('pin-'+conversationId).id||'';
-      if(!incremental||hasIncoming||Array.isArray(r.members))renderMessages();
+      if(!incremental||hasIncoming||readStateChanged)renderMessages();
       if(markRead&&(!incremental||hasIncoming))api({action:'chatMarkRead',conversationId}).catch(()=>{});
       if(!incremental)setText('janusChatMainStatus','Messages are synced with JANUS.');
       else if(hasIncoming)setText('janusChatMainStatus','New message received.');
@@ -245,6 +251,7 @@
     state.activeId=id;state.activeConversation=state.conversations.find(c=>c.conversationId===id)||null;
     state.messageRequestId++;state.messageBusy=false;
     state.messages=localRead('messages-'+id);
+    state.messagesInitialized=false;
     state.messageCursor=latestMessageCursor(state.messages);
     state.pinnedMessageId=localRead('pin-'+id).id||'';
     $('janusChatSection')?.classList.add('janus-chat-mobile-conversation');$('janusChatSection')?.classList.remove('janus-chat-mobile-list');
