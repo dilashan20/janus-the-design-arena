@@ -696,6 +696,8 @@ function renderJanusProfileData(profile) {
   if (email) email.textContent = profile.email || '';
   if (name) name.value = profile.displayName || '';
   if (identity) identity.textContent = profile.isAdmin ? 'JANUS Administrator' : 'JANUS Member';
+  const profileAdminButton = document.getElementById('janusProfileAdminDashboard');
+  if (profileAdminButton) profileAdminButton.hidden = !(profile.isAdmin === true && Boolean(janusAccountToken));
   const passwordDetails = document.getElementById('janusPasswordDetails');
   const passwordNote = document.getElementById('janusPasswordNote');
   if (passwordDetails) passwordDetails.hidden = profile.hasPassword !== true;
