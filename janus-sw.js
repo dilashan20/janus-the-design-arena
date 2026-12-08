@@ -1,20 +1,22 @@
 /* JANUS PWA SERVICE WORKER — versioned, safe offline shell */
-const CACHE_NAME = 'janus-shell-v5';
+const CACHE_NAME = 'janus-shell-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './ux-enhancements.css',
   './admin-dashboard.css',
-  './janus-chat.css',
   './janus-liquid-glass.css',
   './janus-feature-suite.css',
   './janus-auth-upgrade.css',
   './script.js',
-  './janus-chat.js',
   './janus-feature-suite.js',
   './ux-enhancements.js',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './privacy.html',
+  './assets/janus-shadow-entity.jpg',
+  './assets/janus-founder-profile.webp',
+  './assets/janus-prazha-profile.webp'
 ];
 
 self.addEventListener('install', event => {
