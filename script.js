@@ -143,6 +143,7 @@ function sendJanusRequestNow(payload) {
     const onMessage = event => {
       const message = event.data;
       if (
+        event.source !== requestFrame.contentWindow ||
         !message ||
         message.type !== 'JANUS_RESPONSE' ||
         message.requestId !== requestId

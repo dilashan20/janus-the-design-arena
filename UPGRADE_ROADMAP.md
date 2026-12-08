@@ -1,50 +1,47 @@
-# JANUS — THE DESIGN ARENA
-## Upgrade programme (safe-backend track)
+# JANUS — RELEASE READINESS AND OPERATIONS
 
-This roadmap records the agreed full-platform upgrade scope. Work is staged so the current production website and its Google Apps Script / Sheets / Drive workflows remain protected.
+## Current production architecture
 
-### Guardrails
-- Keep the current production site unchanged while work is developed on `upgrade/foundation-hardening-2026-12`.
-- Do not change Apps Script, Google Sheets, Drive permissions, authentication, applications, or voting endpoints until the complete Apps Script source is reviewed and a rollback plan exists.
-- Never label local browser data as shared, official, live, or server-verified.
-- Add no analytics tracking until the owner supplies the GA4 Measurement ID and confirms the privacy notice.
-- Promote changes only after static checks and end-to-end checks of login, profile, application upload, gallery, voting, winners, admin access, and chat.
+- Frontend: static HTML, CSS and vanilla JavaScript hosted by GitHub Pages.
+- Backend: separately deployed Google Apps Script web app.
+- Accounts and identity: JANUS account service plus Google Sign-In verification.
+- Applications and design files: Apps Script, Google Sheets and Google Drive resumable uploads.
+- Public competition features: gallery, voting and winners.
+- PWA: versioned service-worker offline shell.
+- Chat: removed from the website frontend. Historical Firestore and Google Sheets records are preserved.
 
-### Phase 1 — Foundation, PWA and audit
-- [x] Create an isolated upgrade branch.
-- [x] Version the service-worker cache and include the site's first-party CSS, JavaScript, manifest and HTML shell.
-- [x] Use safe offline fallbacks; do not return HTML as a substitute for missing JavaScript/CSS.
-- [ ] Validate PWA install and offline behaviour on desktop and iOS.
-- [ ] Add automated static checks and accessibility checks.
-- [ ] Complete frontend and Apps Script security review.
+## Completed repository hardening
 
-### Phase 2 — Measurement and SEO
-- [ ] Configure Google Analytics 4 after receiving the Measurement ID.
-- [ ] Configure Google Search Console and sitemap/robots strategy.
-- [ ] Add privacy-aware event tracking for registration, application start/completion, submissions and voting, without collecting passwords, tokens or private form contents.
-- [ ] Build a real analytics view from verified measurement data.
+- [x] Removed the Chat launcher, messenger interface, dialogs and frontend assets.
+- [x] Removed deleted Chat assets from the service-worker precache list.
+- [x] Incremented the service-worker cache version to invalidate the previous offline shell.
+- [x] Fixed the Member Control Center JavaScript syntax error that prevented the feature-suite script from loading.
+- [x] Added a source-window check to isolate responses from the JANUS Apps Script request iframe.
+- [x] Added dependency-free static smoke checks and a GitHub Actions workflow.
 
-### Phase 3 — Admin control centre
-- [ ] Consolidate competition settings, applications, submissions, voting, winners and notifications.
-- [ ] Enforce every admin action on the server, not only by hiding frontend controls.
-- [ ] Add searchable audit history and confirmation/undo safeguards.
+## Static validation scope
 
-### Phase 4 — Member experience
-- [ ] Keep Member Hub focused on the member profile and portfolio.
-- [ ] Move competition countdown and broadcast-notification controls into the Admin Dashboard.
-- [ ] Connect member profile, application status and submission history to verified backend records.
-- [ ] Add member-visible notification history and read state.
+The repository smoke checks validate:
+- JavaScript syntax for all first-party JavaScript files.
+- Inline JavaScript syntax in the homepage.
+- Duplicate HTML IDs and broken in-page anchors.
+- Form tag balance and nested-form errors.
+- Local files referenced by the homepage.
+- All files listed in the service-worker precache.
+- JSON validity of the PWA manifest.
+- Absence of removed Chat frontend references.
 
-### Phase 5 — Competition engine
-- [ ] Add server-validated jury assignments and scoring.
-- [ ] Add duplicate-vote protection and voting audit trail.
-- [ ] Add winner publication and automatic notifications.
-- [ ] Generate verifiable certificates only from confirmed award records.
+## Separate backend work still requiring verification
 
-### Phase 6 — Community, chat and operations
-- [ ] Review the current Apps Script chat before changing transport or storage.
-- [ ] Improve message sync, delivery/read states and moderation with a tested migration plan.
-- [ ] Add backups, restore drills, error monitoring and operational documentation.
+The Apps Script project is not stored in this repository. The complete deployed source must be reviewed before any backend change. In particular:
+- Remove legacy Chat routes and helper functions only after tracing dependencies.
+- Preserve existing Firestore and Sheets records unless a separate explicit deletion is approved.
+- Verify account login, Google Sign-In, profile updates, password changes and logout.
+- Verify 50 MB resumable uploads and recovery from interrupted chunks.
+- Verify admin authorization on the server for application review, voting and winner updates.
+- Verify gallery and public winner data against the deployed backend.
+- Record the active deployment version and a rollback procedure before publishing backend changes.
 
-### Current limitations
-The existing feature-suite reminders, countdown, tracking notes, practice scorecard, analytics snapshot and audit log are browser-local demonstrations. They are not official shared JANUS records. The live backend source is not stored in this repository and must be supplied/retrieved before backend changes can safely begin.
+## Release rule
+
+A successful GitHub Pages build or static smoke test does not prove that external Apps Script, Google OAuth, Drive, Sheets or Firestore operations work. Mark the project fully released only after the live end-to-end checks above have passed.
