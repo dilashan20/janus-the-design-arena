@@ -51,13 +51,46 @@ ready(()=>{
  </div>`;
  document.body.append(launcher,panel);
  const $=id=>panel.querySelector('#'+id);
+ let isAdmin=false;
+ const applyAccessMode=admin=>{
+  isAdmin=admin===true;
+  const active=panel.querySelector('[data-page]:not([hidden])')?.dataset.page;
+  const nextPage=isAdmin?(active&&active!=='profile'?active:'overview'):'profile';
+  panel.querySelectorAll('[data-tab]').forEach(tab=>{
+   tab.hidden=!isAdmin&&tab.dataset.tab!=='profile';
+   tab.setAttribute('aria-pressed',String(tab.dataset.tab===nextPage));
+  });
+  panel.querySelectorAll('[data-page]').forEach(page=>{page.hidden=page.dataset.page!==nextPage;});
+  const heading=panel.querySelector('.js-top h2');
+  if(heading)heading.textContent=isAdmin?'MEMBER CONTROL CENTER':'DESIGNER PORTFOLIO';
+  const subtitles=panel.querySelectorAll('.js-top .js-sub');
+  if(subtitles[1])subtitles[1].textContent=isAdmin?'YOUR CREATIVE JOURNEY, IN ONE PLACE':'CREATE AND PREVIEW YOUR DESIGNER PORTFOLIO';
+  launcher.title=isAdmin?'Member Control Center':'Portfolio Builder';
+  launcher.setAttribute('aria-label',isAdmin?'Open JANUS Member Hub':'Open Portfolio Builder');
+  panel.setAttribute('aria-label',isAdmin?'JANUS administrator feature suite':'JANUS portfolio builder');
+ };
+ window.addEventListener('janus:google-verified',event=>applyAccessMode(event.detail?.isAdmin===true));
  const audit=(event)=>{const a=state.audit||[];a.unshift({event,at:new Date().toLocaleString()});state.audit=a.slice(0,20);save(state);renderAudit();};
- const open=()=>{panel.classList.add('is-open');launcher.setAttribute('aria-expanded','true');state.visits=(state.visits||0)+1;save(state);renderStats();audit('Opened Member Control Center');};
+ const open=()=>{
+  if(!document.documentElement.classList.contains('janus-authenticated'))return;
+  applyAccessMode(isAdmin);
+  panel.classList.add('is-open');
+  launcher.setAttribute('aria-expanded','true');
+  state.visits=(state.visits||0)+1;save(state);renderStats();audit(isAdmin?'Opened Member Control Center':'Opened Portfolio Builder');
+ };
  const close=()=>{panel.classList.remove('is-open');launcher.setAttribute('aria-expanded','false');launcher.focus();};
  launcher.addEventListener('click',open);panel.querySelector('.js-close').addEventListener('click',close);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))close()});
- panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{panel.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));panel.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);audit('Opened '+b.textContent.trim());if(b.dataset.tab==='community')renderBoard();}));
- panel.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>panel.querySelector('[data-tab="'+b.dataset.jump+'"]').click()));
+ panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  if(!isAdmin&&b.dataset.tab!=='profile')return;
+  panel.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  panel.querySelectorAll('[data-page]').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);
+  audit('Opened '+b.textContent.trim());if(b.dataset.tab==='community')renderBoard();
+ }));
+ panel.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{
+  if(!isAdmin&&b.dataset.jump!=='profile')return;
+  panel.querySelector('[data-tab="'+b.dataset.jump+'"]')?.click();
+ }));
  panel.querySelectorAll('[data-anchor]').forEach(b=>b.addEventListener('click',()=>{close();document.querySelector(b.dataset.anchor)?.scrollIntoView({behavior:'smooth'});}));
  const greeting=document.getElementById('janusAccountGreeting');
  const name=(greeting?.textContent||'JANUS MEMBER').trim();
@@ -96,6 +129,7 @@ ready(()=>{
  let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('js-pwa-status').textContent='This browser supports installation.';});
  $('js-install-pwa').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;}else $('js-pwa-status').textContent='If supported, use your browser menu → Add to Home Screen / Install App.';});
  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('janus-sw.js').then(()=>$('js-pwa-status').textContent='Offline app shell registered.').catch(()=>$('js-pwa-status').textContent='Offline installation is unavailable in this browser.');
+ applyAccessMode(false);
  renderNotices();renderCountdown();renderTrack();renderStats();renderAudit();renderBoard();
  setInterval(renderCountdown,60000);
 });
