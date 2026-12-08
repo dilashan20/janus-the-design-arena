@@ -1,5 +1,5 @@
 /* JANUS PWA SERVICE WORKER — versioned, safe offline shell */
-const CACHE_NAME = 'janus-shell-v4';
+const CACHE_NAME = 'janus-shell-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
