@@ -1,32 +1,58 @@
 # JANUS — THE DESIGN ARENA
 
-Official website concept for JANUS — THE DESIGN ARENA.
+JANUS is a GitHub Pages frontend connected to a separately deployed Google Apps Script backend.
 
-## Current version
-A responsive cinematic frontend with:
-- Home / hero section featuring an abstract SHADOW ENTITY placeholder
-- Vision, competition awards, showcase, winners and application sections
-- Responsive mobile navigation
-- Application form validation and local file selection preview
+## Production website
 
-## Important: backend not connected yet
-The application form is currently a frontend preview only. It does **not** submit or store personal information or uploaded designs. No email confirmations, voting, authentication or admin dashboard functionality is active yet.
+https://dilashan20.github.io/janus-the-design-arena/
 
-## Publish with GitHub Pages
-1. Open the repository **Settings**.
-2. Select **Pages** in the left sidebar.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch **main** and folder **/(root)**, then Save.
-5. Wait for the deployment status and open the published URL.
+## Current website features
 
-Expected URL: https://dilashan20.github.io/janus-the-design-arena/
+- Responsive JANUS landing page and competition information
+- JANUS account login, registration and profile management
+- Google Sign-In verification
+- Application submission with resumable design-file uploads (up to 50 MB)
+- Admin application review
+- Public gallery, voting controls and winner publication
+- Admin-only dashboard and member control tools
+- Privacy policy and a progressive web app (PWA) offline shell
 
-## Next development stage
-Connect Supabase for secure registration, private file storage, moderation workflow, public entries, voting and protected admin access. Configure database policies and file-size/type restrictions before accepting real submissions.
+## Chat removal
 
-## Brand direction
-Original JANUS visual identity: premium cinematic dark interface, electric blue atmosphere, golden accents and the slogan:
+The JANUS chat interface and its frontend assets have been removed from the website. Existing chat records in Firestore and Google Sheets have been preserved. Legacy chat routes in the separately deployed Apps Script backend have not yet been removed and are not exposed by the current website.
 
-**ENTER THE UNKNOWN. CREATE THE IMPOSSIBLE.**
+## Architecture
 
-The abstract CSS character is a temporary visual placeholder. Replace it with the approved SHADOW ENTITY artwork when supplied.
+- Frontend: HTML, CSS and vanilla JavaScript in this repository.
+- Hosting: GitHub Pages, published from `main`.
+- Backend: Google Apps Script web app, deployed separately from this repository.
+- Data and files: Google Sheets, Google Drive and Firestore for legacy chat records.
+- PWA: `janus-sw.js` manages a versioned offline cache.
+
+The Apps Script source and deployment are not maintained in this Git repository. Do not change backend actions or deploy a new Apps Script version without reviewing the complete source and verifying a rollback path.
+
+## Validation
+
+A dependency-free static smoke test is available:
+
+```bash
+node scripts/validate-site.cjs
+```
+
+GitHub Actions runs these checks on pushes and pull requests. The checks validate JavaScript syntax, inline scripts, HTML IDs and anchors, form structure, local assets, the service-worker cache list and the PWA manifest.
+
+These are static checks. They do not replace live end-to-end tests of Google Sign-In, account sessions, uploads, admin authorization, gallery, voting or winner publication.
+
+## Publishing
+
+1. Review and merge the verified changes into `main`.
+2. Confirm the GitHub Pages deployment workflow succeeds.
+3. Open the production URL in a fresh browser session.
+4. Verify the backend-dependent features against the deployed Apps Script service.
+
+## Known operational limits
+
+- The Apps Script backend is external to this repository and must be tested separately.
+- Legacy Chat backend routes and stored Chat data remain preserved pending a separate backend cleanup.
+- The Member Control Center's reminders, tracking notes, practice scorecard and analytics snapshot are browser-local tools, not shared JANUS records.
+- Analytics and Search Console are not configured in this repository.
