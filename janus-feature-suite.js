@@ -70,6 +70,7 @@ ready(()=>{
   panel.setAttribute('aria-label',isAdmin?'JANUS administrator feature suite':'JANUS portfolio builder');
  };
  window.addEventListener('janus:google-verified',event=>applyAccessMode(event.detail?.isAdmin===true));
+ window.addEventListener('janus:open-member-hub',()=>{if(isAdmin&&document.documentElement.classList.contains('janus-authenticated'))open();});
  const audit=(event)=>{const a=state.audit||[];a.unshift({event,at:new Date().toLocaleString()});state.audit=a.slice(0,20);save(state);renderAudit();};
  const open=()=>{
   if(!document.documentElement.classList.contains('janus-authenticated'))return;
@@ -80,6 +81,21 @@ ready(()=>{
  };
  const close=()=>{panel.classList.remove('is-open');launcher.setAttribute('aria-expanded','false');launcher.focus();};
  launcher.addEventListener('click',open);panel.querySelector('.js-close').addEventListener('click',close);
+
+ const dashboardHubButton=document.getElementById('janusOpenMemberHub');
+ if(dashboardHubButton){
+  const syncDashboardHubButton=admin=>{
+   dashboardHubButton.hidden=admin!==true;
+   if(admin!==true&&panel.classList.contains('is-open'))close();
+  };
+  window.addEventListener('janus:google-verified',event=>syncDashboardHubButton(event.detail?.isAdmin===true));
+  dashboardHubButton.addEventListener('click',()=>{
+   if(!isAdmin||!document.documentElement.classList.contains('janus-authenticated'))return;
+   window.dispatchEvent(new CustomEvent('janus:open-member-hub'));
+  });
+  syncDashboardHubButton(false);
+ }
+
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))close()});
  panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
   if(!isAdmin&&b.dataset.tab!=='profile')return;
