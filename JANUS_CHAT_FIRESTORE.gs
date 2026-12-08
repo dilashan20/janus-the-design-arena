@@ -336,12 +336,47 @@ function janusFsChatGetMessages_(request) {
   var id = String(request.conversationId || '').trim();
   if (!id) throw new Error('Conversation ID is required.');
   var access = janusFsChatRequireMembership_(id, identity.email);
-  var rows = janusFsChatList_(janusFsChatMessagesPath_(id)).filter(function(message) {
-    return String(message.status || 'SENT') !== 'DELETED';
-  });
-  rows.sort(function(a, b) {
-    return janusFsChatDateMs_(a.createdAt) - janusFsChatDateMs_(b.createdAt);
-  });
+  var after = String(request.after || '').trim();
+  var rows;
+  if (after) {
+    if (after.length > 40 || isNaN(new Date(after).getTime())) {
+      throw new Error('Invalid message sync cursor.');
+    }
+    // Query only messages at or after the last seen timestamp. The client
+    // deduplicates by messageId, so equal-timestamp messages are not missed.
+    var queryResult = janusFsChatCall_(
+      'post',
+      janusFsChatConvPath_(id) + ':runQuery',
+      {
+        structuredQuery: {
+          from: [{ collectionId: 'messages' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'createdAt' },
+              op: 'GREATER_THAN_OR_EQUAL',
+              value: { stringValue: after }
+            }
+          },
+          orderBy: [
+            { field: { fieldPath: 'createdAt' }, direction: 'ASCENDING' }
+          ],
+          limit: 100
+        }
+      }
+    );
+    rows = (Array.isArray(queryResult) ? queryResult : [])
+      .map(function(item) { return item && item.document ? janusFsChatDecodeDoc_(item.document) : null; })
+      .filter(function(message) {
+        return message && String(message.status || 'SENT') !== 'DELETED';
+      });
+  } else {
+    rows = janusFsChatList_(janusFsChatMessagesPath_(id)).filter(function(message) {
+      return String(message.status || 'SENT') !== 'DELETED';
+    });
+    rows.sort(function(a, b) {
+      return janusFsChatDateMs_(a.createdAt) - janusFsChatDateMs_(b.createdAt);
+    });
+  }
   var limit = Math.max(1, Math.min(100, Number(request.limit) || JANUS_FS_CHAT.PAGE_SIZE));
   var before = request.before ? janusFsChatDateMs_(request.before) : Infinity;
   rows = rows.filter(function(message) { return janusFsChatDateMs_(message.createdAt) < before; });
