@@ -233,6 +233,8 @@ async function uploadDesignFile(file, application) {
     application
   });
 
+  const uploadToken = String(started.uploadToken || '');
+  if (!uploadToken) throw new Error('The server did not issue an upload authorization token. Please retry.');
   const chunkSize = Number(started.chunkSize) || CHUNK_SIZE;
   let offset = 0;
   let recoveryAttempts = 0;
@@ -249,6 +251,7 @@ async function uploadDesignFile(file, application) {
       const result = await sendJanusRequest({
         action: 'chunk',
         uploadId,
+        uploadToken,
         start: offset,
         end,
         chunkData
@@ -275,7 +278,8 @@ async function uploadDesignFile(file, application) {
 
       const status = await sendJanusRequest({
         action: 'status',
-        uploadId
+        uploadId,
+        uploadToken
       });
 
       if (status.complete) return status;
@@ -296,7 +300,8 @@ async function uploadDesignFile(file, application) {
   /* Ask Drive to confirm final status if final chunk response was delayed. */
   const finalStatus = await sendJanusRequest({
     action: 'status',
-    uploadId
+    uploadId,
+    uploadToken
   });
 
   if (finalStatus.complete) return finalStatus;
