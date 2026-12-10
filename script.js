@@ -142,8 +142,16 @@ function sendJanusRequestNow(payload) {
 
     const onMessage = event => {
       const message = event.data;
+      // Apps Script HTML Service can deliver postMessage from its nested
+      // googleusercontent frame rather than the named outer request iframe.
+      // Trust only Google's Apps Script origins and this request's unguessable ID.
+      const trustedGoogleOrigin =
+        event.origin === 'https://script.google.com' ||
+        event.origin === 'https://script.googleusercontent.com' ||
+        event.origin.endsWith('.googleusercontent.com');
+
       if (
-        event.source !== requestFrame.contentWindow ||
+        !trustedGoogleOrigin ||
         !message ||
         message.type !== 'JANUS_RESPONSE' ||
         message.requestId !== requestId
@@ -935,6 +943,8 @@ function initialiseJanusGoogleSignIn() {
   if (status) status.textContent = 'Sign in with your Google Account to verify your identity.';
   if (globalStatus) globalStatus.textContent = 'Choose your Google Account to continue.';
 }
+
+window.addEventListener('janus:google-library-loaded', initialiseJanusGoogleSignIn);
 
 /* PUBLIC GALLERY — ONLY ADMIN-APPROVED IMAGE ENTRIES */
 async function loadJanusPublicGallery() {
