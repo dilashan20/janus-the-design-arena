@@ -944,6 +944,8 @@ function initialiseJanusGoogleSignIn() {
   if (globalStatus) globalStatus.textContent = 'Choose your Google Account to continue.';
 }
 
+window.addEventListener('janus:google-library-loaded', initialiseJanusGoogleSignIn);
+
 /* PUBLIC GALLERY — ONLY ADMIN-APPROVED IMAGE ENTRIES */
 async function loadJanusPublicGallery() {
   const container = document.getElementById('janusGallery');
