@@ -142,8 +142,16 @@ function sendJanusRequestNow(payload) {
 
     const onMessage = event => {
       const message = event.data;
+      // Apps Script HTML Service can deliver postMessage from its nested
+      // googleusercontent frame rather than the named outer request iframe.
+      // Trust only Google's Apps Script origins and this request's unguessable ID.
+      const trustedGoogleOrigin =
+        event.origin === 'https://script.google.com' ||
+        event.origin === 'https://script.googleusercontent.com' ||
+        event.origin.endsWith('.googleusercontent.com');
+
       if (
-        event.source !== requestFrame.contentWindow ||
+        !trustedGoogleOrigin ||
         !message ||
         message.type !== 'JANUS_RESPONSE' ||
         message.requestId !== requestId
