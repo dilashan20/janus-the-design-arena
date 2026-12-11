@@ -64,51 +64,6 @@
   <link rel="stylesheet" href="ux-enhancements.css?v=20261206-gold-cursor-v3">
   <link rel="stylesheet" href="admin-dashboard.css?v=20261206-compact-image-preview-v2">
   <style>
-    html:not(.janus-authenticated) body > :not(#janus-auth-gate):not(#janus-audio-intro) { visibility:hidden!important; pointer-events:none!important; }
-    #janus-auth-gate { position:fixed; inset:0; z-index:2147483000; display:flex; align-items:center; justify-content:center; padding:24px; background:radial-gradient(ellipse at 50% 35%,#30200c 0%,#100c07 42%,#030303 100%); color:#f5eee2; font-family:'DM Sans',sans-serif; }
-    #janus-auth-gate[hidden] { display:none!important; }
-    .janus-auth-card { width:min(100%,470px); padding:42px 30px; text-align:center; border:1px solid rgba(229,169,47,.55); background:rgba(12,9,5,.94); box-shadow:0 20px 80px #000b,0 0 45px #d18b2a18; }
-    .janus-auth-logo { width:86px; height:86px; object-fit:contain; margin-bottom:18px; }
-    .janus-auth-kicker { color:#e5a92f; font-size:9px; letter-spacing:3px; font-weight:800; }
-    .janus-auth-card h1 { margin:14px 0 8px; color:#efbd51; font:900 clamp(42px,10vw,62px)/1 Georgia,serif; letter-spacing:2px; }
-    .janus-auth-card p { color:#cbbda5; font-size:12px; line-height:1.8; }
-    #janusGlobalGoogleSignIn { display:flex; justify-content:center; min-height:44px; margin:26px auto 14px; }
-    #janusGlobalAuthStatus { min-height:22px; color:#e5c778; font-size:11px; overflow-wrap:anywhere; }
-    .janus-auth-foot { margin-top:28px; color:#806d4a; font-size:8px; letter-spacing:1.5px; }
-    @media(max-width:480px) { .janus-auth-card { padding:34px 20px; } }
-    .janus-account-card{max-height:90vh;overflow:auto}
-    .janus-auth-tabs{display:flex;gap:8px;margin:20px 0}
-    .janus-google-area{margin-top:17px}
-    .janus-auth-divider{display:flex;align-items:center;gap:12px;color:#9f8b65;font-size:9px;letter-spacing:1.5px;margin:14px 0}
-    .janus-auth-divider:before,.janus-auth-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#73531f)}
-    .janus-auth-divider:after{background:linear-gradient(90deg,#73531f,transparent)}
-    .janus-google-frame{border:1px solid #7c5a25;background:linear-gradient(145deg,#1c160c,#0b0906);padding:12px;border-radius:4px;box-shadow:inset 0 0 18px #d4a33a12}
-    .janus-google-frame>div{display:flex;justify-content:center;min-height:42px}
-    .janus-google-frame small{display:block;text-align:center;color:#b99b61;font-size:8px;letter-spacing:1.5px;margin-top:8px}
-    .janus-verified-card{text-align:center}
-    .janus-verified-mark{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#163d2a;border:1px solid #58c98b;color:#7df0ac;font-size:30px}
-    .janus-verified-card p{color:#d0bc92;font-size:12px;line-height:1.7;margin:18px 0 24px}
-
-    .janus-auth-tabs button,.janus-account-controls button{background:#171108;border:1px solid #76551e;color:#e8c16a;padding:11px 13px;font-size:9px;letter-spacing:1px;font-weight:800;cursor:pointer}
-    .janus-auth-tabs button{flex:1}.janus-auth-tabs button.active{background:#d89a2b;color:#160f05}
-    #janus-auth-gate [hidden]{display:none!important}
-    .janus-auth-form{display:grid;gap:13px;text-align:left;margin-top:16px}
-    .janus-auth-form label{display:grid;gap:7px;color:#d8bd82;font-size:9px;letter-spacing:1px;text-align:left}
-    .janus-auth-form input{width:100%;box-sizing:border-box;padding:13px;background:#080705;border:1px solid #62481f;color:#f5eee2;font-size:13px}
-    .janus-auth-submit{padding:14px;background:linear-gradient(135deg,#ffe18a,#d68b13);border:1px solid #ffdf82;color:#17100a;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer}
-    .janus-auth-submit:disabled{opacity:.55;cursor:wait}
-    .janus-auth-hint{font-size:10px;color:#b8a47e}
-    .janus-profile-modal{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:20px;background:#000d}
-    .janus-profile-modal[hidden]{display:none!important}
-    .janus-profile-card{position:relative;width:min(100%,430px);padding:32px;background:#100c07;border:1px solid #b18431;color:#f5eee2}
-    .janus-profile-card h2{color:#efbd51;letter-spacing:2px}
-    .janus-profile-close{position:absolute;right:14px;top:10px;background:none;border:0;color:#f2d18b;font-size:28px;cursor:pointer}
-    #janusProfileIdentity,#janusProfileStatus{font-size:11px;color:#d0bc92;overflow-wrap:anywhere}
-    .janus-account-controls{display:flex;align-items:center;gap:8px;margin-left:16px}
-    #janusAccountGreeting{font-size:9px;color:#eac46d;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    @media(max-width:650px){.janus-account-controls{margin:12px 0 0;justify-content:center;flex-wrap:wrap}.janus-auth-card{max-height:92vh;overflow:auto}}
-
-  
     #janus-audio-intro{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#21170d 0%,#090807 48%,#020202 100%);color:#f4e7c7;font-family:'DM Sans',sans-serif;opacity:1;transition:opacity .55s ease}
     #janus-audio-intro.is-leaving{opacity:0;pointer-events:none}
     #janus-audio-intro[hidden]{display:none!important}
@@ -157,91 +112,6 @@
       <small class="janus-intro-foot">CREATE · INSPIRE · WIN</small>
     </div>
   </section>
-
-  <!-- GLOBAL GOOGLE SIGN-IN GATE -->
-  <section id="janus-auth-gate" role="dialog" aria-modal="true" aria-labelledby="janus-auth-title">
-    <div class="janus-auth-card janus-account-card">
-      <img class="janus-auth-logo" src="https://i.postimg.cc/xdt4T2SB/Gemini-Generated-Image-hu1mxxhu1mxxhu1m.png" alt="JANUS logo">
-      <div class="janus-auth-kicker">THE DESIGN ARENA</div>
-      <h1 id="janus-auth-title">JANUS</h1>
-      <p>Sign in to your JANUS account or create one to enter the arena.</p>
-      <div class="janus-auth-tabs">
-        <button type="button" class="active" data-auth-tab="login">LOG IN</button>
-        <button type="button" data-auth-tab="signup">CREATE ACCOUNT</button>
-      </div>
-      <form id="janusAccountLoginForm" class="janus-auth-form">
-        <label>EMAIL ADDRESS<input type="email" id="janusLoginEmail" autocomplete="username" required placeholder="you@example.com"></label>
-        <label>PASSWORD<input type="password" id="janusLoginPassword" autocomplete="current-password" required placeholder="Your password"></label>
-        <button class="janus-auth-submit" type="submit">LOG IN TO JANUS</button>
-      </form>
-      <div class="janus-google-area">
-        <div class="janus-auth-divider"><span>OR CONTINUE WITH</span></div>
-        <div class="janus-google-frame">
-          <div id="janusGlobalGoogleSignIn"></div>
-          <small id="janusGoogleButtonCaption">JANUS SECURE GOOGLE ACCESS</small>
-        </div>
-      </div>
-      <div id="janusGoogleSignupPanel" hidden>
-        <form id="janusAccountSignupForm" class="janus-auth-form">
-          <label>PROFILE NAME<input type="text" id="janusSignupName" maxlength="100" autocomplete="name" required placeholder="Your name"></label>
-          <label>EMAIL ADDRESS<input type="email" id="janusSignupEmail" autocomplete="email" required placeholder="you@example.com"></label>
-          <label>CREATE PASSWORD<input type="password" id="janusSignupPassword" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></label>
-          <label>CONFIRM PASSWORD<input type="password" id="janusSignupConfirmPassword" autocomplete="new-password" minlength="10" required placeholder="Re-enter your password"></label>
-          <small class="janus-auth-hint">Use at least 10 characters with uppercase, lowercase and one number.</small>
-          <button class="janus-auth-submit" type="submit">CREATE MY JANUS ACCOUNT</button>
-        </form>
-      </div>
-      <p id="janusGlobalAuthStatus" role="status" aria-live="polite">Loading secure JANUS sign-in…</p>
-      <div class="janus-auth-foot">CREATE · INSPIRE · WIN</div>
-    </div>
-  </section>
-  <section id="janusVerifiedPopup" class="janus-profile-modal" hidden>
-    <div class="janus-profile-card janus-verified-card" role="dialog" aria-modal="true" aria-labelledby="janusVerifiedTitle">
-      <div class="janus-verified-mark">✓</div>
-      <div class="janus-auth-kicker">JANUS ACCOUNT SYSTEM</div>
-      <h2 id="janusVerifiedTitle">ACCOUNT CREATED</h2>
-      <p>Your JANUS account has been created successfully. Please log in using your email address and password.</p>
-      <button type="button" id="janusVerifiedContinue" class="janus-auth-submit">CONTINUE TO LOGIN</button>
-    </div>
-  </section>
-  <section id="janusProfileModal" class="janus-profile-modal" hidden>
-    <div class="janus-profile-card janus-profile-card-expanded" role="dialog" aria-modal="true" aria-labelledby="janusProfileTitle">
-      <button type="button" id="janusProfileClose" class="janus-profile-close" aria-label="Close">×</button>
-      <div class="janus-auth-kicker">JANUS ACCOUNT</div>
-      <h2 id="janusProfileTitle">MEMBER PROFILE</h2>
-      <div class="janus-profile-avatar-wrap janus-profile-avatar-edit">
-        <img id="janusProfileAvatar" alt="Your JANUS profile photo" hidden>
-        <div id="janusProfileAvatarFallback" class="janus-profile-avatar-fallback">J</div>
-        <button type="button" id="janusChooseProfilePhoto" class="janus-avatar-upload-trigger" aria-label="Upload or change profile photo">＋</button>
-        <input type="file" id="janusProfilePhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
-      </div>
-      <p class="janus-profile-help janus-photo-hint">Tap the centre of the circle to upload or change your photo · JPG, PNG or WEBP · Max 2 MB</p>
-      <div class="janus-profile-account-details">
-        <span>ACCOUNT EMAIL</span>
-        <strong id="janusProfileEmail">Loading…</strong>
-      </div>
-      <form id="janusProfileNameForm" class="janus-auth-form">
-        <label>DISPLAY NAME
-          <input type="text" id="janusProfileName" maxlength="100" required autocomplete="name">
-        </label>
-        <button class="janus-auth-submit" type="submit">SAVE PROFILE NAME</button>
-      </form>
-      <details class="janus-password-details" id="janusPasswordDetails">
-        <summary>CHANGE PASSWORD (OPTIONAL)</summary>
-        <form id="janusPasswordChangeForm" class="janus-auth-form">
-          <label>CURRENT PASSWORD<input type="password" id="janusCurrentPassword" autocomplete="current-password" required></label>
-          <label>NEW PASSWORD<input type="password" id="janusNewPassword" autocomplete="new-password" minlength="10" required></label>
-          <button class="janus-auth-submit" type="submit">UPDATE PASSWORD</button>
-        </form>
-      </details>
-      <p id="janusPasswordNote" class="janus-profile-help" hidden> This account uses Google Sign-In. Manage its password through your Google Account.</p>
-      <p id="janusProfileIdentity"></p>
-      <p id="janusProfileStatus" role="status" aria-live="polite"></p>
-      <button type="button" id="janusProfileAdminDashboard" class="janus-auth-submit" hidden>ADMIN DASHBOARD</button>
-      <button type="button" id="janusLogout" class="janus-modal-logout">LOG OUT OF JANUS</button>
-    </div>
-  </section>
-
 
   <!-- PRELOADER -->
   <div class="preloader" id="preloader">
@@ -925,7 +795,7 @@
 
 
     <!-- ADMIN INFORMATION PLACEHOLDER -->
-    <section class="section" id="admin" hidden>
+    <section class="section" id="admin">
 
       <div class="section-kicker">07 — ADMINISTRATION</div>
 
@@ -947,7 +817,7 @@
 
       <div class="janus-admin-login">
         <div id="janusAdminGoogleSignIn"></div>
-        <p id="janusAdminStatus" role="status" aria-live="polite">Sign in with the JANUS administrator Google Account to access management tools.</p>
+        <p id="janusAdminStatus" role="status" aria-live="polite">Administrator access is restricted to the authorised Google Account.</p>
       </div>
 
       <div id="janusAdminDashboard" class="janus-admin-dashboard" hidden>
@@ -1052,6 +922,7 @@
     </p>
 
     <div class="footer-legal">
+      <a href="#admin">ADMIN ACCESS</a>
       <a href="privacy.html">PRIVACY POLICY</a>
       <span>© 2026 JANUS. ALL RIGHTS RESERVED.</span>
     </div>
