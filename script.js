@@ -484,18 +484,13 @@ async function handleJanusGoogleCredential(response) {
     ? 'Verifying your Google Account for registration…'
     : 'Signing in with Google securely…';
   try {
-    if (janusGoogleIntent !== 'login') {
-      if (globalStatus) globalStatus.textContent = 'Google Login is available from the Login tab only.';
-      return;
-    }
+    // Google sign-in also serves as Google registration: the backend creates
+    // a member account on the first verified Google sign-in.
     const login = await sendJanusRequest({ action: 'janusAccountGoogleLogin', credential: response.credential });
     completeJanusAccountLogin(login);
   } catch (error) {
     if (globalStatus) {
-      const message = error.message || 'Google sign-in failed. Please try again.';
-      globalStatus.textContent = message.includes('NO_JANUS_ACCOUNT')
-        ? 'No JANUS account is linked to this Google Account yet. Choose CREATE ACCOUNT to register first.'
-        : message;
+      globalStatus.textContent = error.message || 'Google sign-in or registration failed. Please try again.';
     }
   } finally {
     janusGoogleVerificationPending = false;
@@ -574,13 +569,15 @@ function showJanusAuthTab(tab) {
   document.querySelector('.janus-account-card')?.classList.toggle('janus-signup-mode', !isLogin);
   if (loginForm) loginForm.hidden = !isLogin;
   if (signupPanel) signupPanel.hidden = isLogin;
-  if (googleArea) googleArea.hidden = !isLogin;
+  // Keep Google available on both tabs. The backend creates the JANUS member
+  // record automatically when a Google identity signs in for the first time.
+  if (googleArea) googleArea.hidden = false;
   document.querySelectorAll('[data-auth-tab]').forEach(button => button.classList.toggle('active', button.dataset.authTab === tab));
   const status = document.getElementById('janusGlobalAuthStatus');
   if (status) status.textContent = isLogin
     ? 'Log in with your JANUS email and password, or use Google.'
     : 'Create your JANUS account using your name, email address and password.';
-  if (isLogin) renderJanusGoogleButton();
+  renderJanusGoogleButton();
 }
 
 document.querySelectorAll('[data-auth-tab]').forEach(button => button.addEventListener('click', () => showJanusAuthTab(button.dataset.authTab)));
@@ -891,6 +888,9 @@ document.getElementById('janusLogout')?.addEventListener('click', async () => {
   janusCurrentProfile = null;
   janusGoogleVerifiedUser = null;
   localStorage.removeItem('janusAccountToken');
+  // Do not immediately sign the user back in through One Tap after an
+  // intentional logout in the same browser tab.
+  try { sessionStorage.setItem('janusSkipGoogleAutoPrompt', '1'); } catch (ignored) {}
   window.location.reload();
 });
 
@@ -913,7 +913,7 @@ function initialiseJanusGoogleSignIn() {
   window.google.accounts.id.initialize({
     client_id: JANUS_GOOGLE_CLIENT_ID,
     callback: handleJanusGoogleCredential,
-    auto_select: false,
+    auto_select: true,
     cancel_on_tap_outside: true
   });
 
@@ -933,6 +933,18 @@ function initialiseJanusGoogleSignIn() {
   if (adminMount) window.google.accounts.id.renderButton(adminMount, buttonOptions);
 
   if (status) status.textContent = 'Sign in with your Google Account to verify your identity.';
+
+  // Attempt Google One Tap / automatic account recognition. The visible
+  // Google button remains available whenever the browser does not allow it.
+  let skipAutoPrompt = false;
+  try {
+    skipAutoPrompt = sessionStorage.getItem('janusSkipGoogleAutoPrompt') === '1';
+    if (skipAutoPrompt) sessionStorage.removeItem('janusSkipGoogleAutoPrompt');
+  } catch (ignored) {}
+  if (!janusAccountToken && !skipAutoPrompt) {
+    try { window.google.accounts.id.prompt(); }
+    catch (promptError) { console.warn('[JANUS] Google automatic sign-in prompt unavailable:', promptError); }
+  }
   if (globalStatus) globalStatus.textContent = 'Choose your Google Account to continue.';
 }
 
