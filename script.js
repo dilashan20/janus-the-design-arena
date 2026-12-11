@@ -120,6 +120,13 @@ function sendJanusRequestNow(payload) {
     payload.requestId = requestId;
 
     let finished = false;
+    const diagnosticAction = String(payload.action || 'unknown');
+    console.info('[JANUS DIAG] Request started', {
+      action: diagnosticAction,
+      requestId,
+      frameName
+    });
+
     const backendForm = document.createElement('form');
     const requestFrame = document.createElement('iframe');
     requestFrame.name = frameName;
@@ -142,6 +149,19 @@ function sendJanusRequestNow(payload) {
 
     const onMessage = event => {
       const message = event.data;
+      // Diagnostic logging deliberately excludes response data and credentials.
+      if (message && (message.type === 'JANUS_RESPONSE' || String(message.requestId || '').startsWith('JANUS-'))) {
+        console.info('[JANUS DIAG] Message observed', {
+          action: diagnosticAction,
+          expectedRequestId: requestId,
+          receivedType: message.type || null,
+          receivedRequestId: message.requestId || null,
+          requestIdMatches: message.requestId === requestId,
+          origin: event.origin || 'unknown',
+          sourceMatchesFrame: event.source === requestFrame.contentWindow
+        });
+      }
+
       // Apps Script may serve the HTML response through a redirected
       // googleusercontent iframe. Validate the unpredictable per-request ID
       // rather than relying on WindowProxy identity across that redirect.
@@ -152,11 +172,28 @@ function sendJanusRequestNow(payload) {
       ) return;
 
       const result = message.data || {};
+      console.info('[JANUS DIAG] Matching response received', {
+        action: diagnosticAction,
+        requestId,
+        success: result.success === true
+      });
       if (result.success) finish(resolve, result);
       else finish(reject, new Error(result.message || 'Backend request failed.'));
     };
 
+    requestFrame.addEventListener('load', () => {
+      console.info('[JANUS DIAG] Response iframe loaded', {
+        action: diagnosticAction,
+        requestId
+      });
+    });
+
     const timeout = setTimeout(() => {
+      console.error('[JANUS DIAG] Request timed out waiting for matching response', {
+        action: diagnosticAction,
+        requestId,
+        timeoutMs: REQUEST_TIMEOUT
+      });
       finish(reject, new Error('The server response timed out. Please retry after checking your application status.'));
     }, REQUEST_TIMEOUT);
 
