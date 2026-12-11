@@ -142,8 +142,10 @@ function sendJanusRequestNow(payload) {
 
     const onMessage = event => {
       const message = event.data;
+      // Apps Script may serve the HTML response through a redirected
+      // googleusercontent iframe. Validate the unpredictable per-request ID
+      // rather than relying on WindowProxy identity across that redirect.
       if (
-        event.source !== requestFrame.contentWindow ||
         !message ||
         message.type !== 'JANUS_RESPONSE' ||
         message.requestId !== requestId
