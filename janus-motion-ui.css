@@ -107,3 +107,43 @@ body:before{
   .janus-cursor-aura{display:none}
   :where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.entry-form,.gallery-placeholder,.button,.nav-apply){transition:none!important}
 }
+
+
+/* Hidden two-second JANUS title Easter egg — deliberately limited to the hero wordmark. */
+.hero-copy h1.janus-secret-trigger{position:relative;cursor:crosshair}
+.hero-copy h1.janus-secret-trigger:after{
+  content:"THE ARENA REMEMBERS.";
+  position:absolute;left:50%;top:calc(100% + 16px);
+  width:max-content;max-width:80vw;
+  transform:translate(-50%,-5px) scale(.94);
+  padding:9px 15px;border:1px solid rgba(232,189,84,.42);
+  background:rgba(5,5,5,.88);color:#f1d58b;
+  font:700 9px/1.2 "DM Sans",sans-serif;letter-spacing:3px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  box-shadow:0 0 28px rgba(232,189,84,.13);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.2,.75,.25,1),visibility .35s;
+}
+.hero-copy h1.janus-secret-found{
+  filter:drop-shadow(0 0 16px rgba(232,189,84,.85)) drop-shadow(0 0 42px rgba(232,189,84,.42));
+  animation:janusSecretPulse .72s ease-in-out 2;
+}
+.hero-copy h1.janus-secret-found:after{
+  opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);
+}
+.hero-copy h1.janus-secret-found:before{
+  content:"";position:absolute;z-index:2;inset:-12% -5%;
+  pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,245,205,.9) 49%,rgba(232,189,84,.4) 52%,transparent 66%);
+  background-size:220% 100%;mix-blend-mode:screen;
+  animation:janusSecretSweep 1.15s ease-out 1;
+}
+@keyframes janusSecretPulse{
+  0%,100%{transform:scale(1)}
+  45%{transform:scale(1.025)}
+}
+@keyframes janusSecretSweep{from{background-position:120% 0}to{background-position:-120% 0}}
+@media(max-width:850px),(pointer:coarse){.hero-copy h1.janus-secret-trigger{cursor:inherit}.hero-copy h1.janus-secret-trigger:after{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .hero-copy h1.janus-secret-found{animation:none}
+  .hero-copy h1.janus-secret-found:before{display:none}
+  .hero-copy h1.janus-secret-trigger:after{transition:none}
+}
