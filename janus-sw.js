@@ -1,5 +1,5 @@
 /* JANUS PWA SERVICE WORKER — versioned, safe offline shell */
-const CACHE_NAME = 'janus-shell-v7';
+const CACHE_NAME = 'janus-shell-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,9 +9,13 @@ const CORE_ASSETS = [
   './janus-liquid-glass.css',
   './janus-feature-suite.css',
   './janus-auth-upgrade.css',
+  './janus-motion-ui.css',
+  './janus-premium-redesign.css',
   './script.js',
   './janus-feature-suite.js',
   './ux-enhancements.js',
+  './janus-motion-ui.js',
+  './janus-premium-redesign.js',
   './manifest.webmanifest',
   './privacy.html',
   './assets/janus-shadow-entity.jpg',
