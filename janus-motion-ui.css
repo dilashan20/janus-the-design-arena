@@ -1,0 +1,109 @@
+/* JANUS MOTION DESIGN SYSTEM — additive visual layer inspired by modern premium product sites.
+   Keeps all existing competition, account, application, voting and admin behaviour intact. */
+:root{
+  --janus-motion-gold:#e8bd54;
+  --janus-motion-cream:#f4e7c7;
+  --janus-motion-ease:cubic-bezier(.2,.75,.25,1);
+}
+body{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(194,139,42,.075),transparent 34%),
+    radial-gradient(ellipse at 88% 28%,rgba(54,111,145,.075),transparent 38%);
+  background-attachment:fixed;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.14;
+  background-image:linear-gradient(rgba(232,189,84,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(232,189,84,.055) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;width:min(62vw,760px);aspect-ratio:1;
+  right:-12%;top:4%;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,189,84,.13),rgba(35,105,145,.075) 38%,transparent 69%);
+  filter:blur(18px);animation:janusAmbientFloat 13s ease-in-out infinite alternate;
+}
+.hero:after{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.34;
+  background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.025) 48%,transparent 72%);
+  transform:translateX(-100%);animation:janusHeroSweep 12s ease-in-out infinite;
+}
+@keyframes janusAmbientFloat{to{transform:translate3d(-5%,4%,0) scale(1.12)}}
+@keyframes janusHeroSweep{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.hero h1,.about-layout h2,.arena-heading h2,.showcase-top h2,.winner-copy h2,.apply-copy h2{
+  text-wrap:balance;
+}
+.hero h1{
+  text-shadow:0 8px 48px rgba(0,0,0,.36);
+}
+.hero .eyebrow,.section-kicker,.hero-index,.hero-side-label{
+  text-shadow:0 0 24px rgba(232,189,84,.18);
+}
+:where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.entry-form,.gallery-placeholder,.winner-art,.principles article){
+  transform-style:preserve-3d;
+  transition:transform .55s var(--janus-motion-ease),border-color .35s ease,box-shadow .45s ease,background-color .35s ease;
+}
+:where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.entry-form,.gallery-placeholder):hover{
+  border-color:rgba(232,189,84,.48)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.34),0 0 36px rgba(232,189,84,.055),inset 0 1px rgba(255,255,255,.08);
+}
+:where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.gallery-placeholder):after{
+  transition:opacity .45s ease,transform .7s var(--janus-motion-ease);
+}
+:where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.gallery-placeholder):hover:after{
+  opacity:.9;transform:translate3d(-8px,-8px,0) scale(1.04);
+}
+:where(.janus-gallery-card,.janus-voting-card) img{
+  transition:transform .8s var(--janus-motion-ease),filter .5s ease;
+}
+:where(.janus-gallery-card,.janus-voting-card):hover img{
+  transform:scale(1.045);filter:saturate(1.08) contrast(1.035);
+}
+:where(.button,.nav-apply,.entry-form button,.janus-vote-button,.janus-auth-submit){
+  isolation:isolate;overflow:hidden;
+}
+:where(.button,.nav-apply,.entry-form button,.janus-vote-button,.janus-auth-submit):before{
+  content:"";position:absolute;inset:-120% auto -120% -45%;width:34%;z-index:-1;
+  transform:translateX(-180%) rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+  transition:transform .8s var(--janus-motion-ease);pointer-events:none;
+}
+:where(.button,.nav-apply,.entry-form button,.janus-vote-button,.janus-auth-submit):hover:before{
+  transform:translateX(520%) rotate(22deg);
+}
+.main-nav a{position:relative;transition:color .25s ease,background .3s ease,transform .3s var(--janus-motion-ease)}
+.main-nav a:not(.nav-apply):hover{background:rgba(232,189,84,.09);transform:translateY(-1px)}
+.site-header{transition:background .35s ease,box-shadow .35s ease,border-color .35s ease}
+.site-header.janus-scrolled{
+  background:rgba(5,5,5,.88)!important;
+  box-shadow:0 14px 48px rgba(0,0,0,.4),0 1px rgba(232,189,84,.12);
+  border-color:rgba(232,189,84,.25)!important;
+}
+.janus-reveal{
+  opacity:0;transform:translate3d(0,26px,0);
+  transition:opacity .8s var(--janus-motion-ease),transform .8s var(--janus-motion-ease);
+  transition-delay:var(--janus-reveal-delay,0ms);
+}
+.janus-reveal.is-in-view{opacity:1;transform:translate3d(0,0,0)}
+.janus-cursor-aura{
+  position:fixed;z-index:2;left:0;top:0;width:280px;height:280px;border-radius:50%;
+  pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(232,189,84,.075),rgba(232,189,84,.025) 34%,transparent 70%);
+  transform:translate(-50%,-50%);transition:opacity .25s ease;
+}
+.janus-cursor-aura.is-visible{opacity:1}
+@media(max-width:850px){
+  body:before{background-size:52px 52px;opacity:.09}
+  .hero:before{width:95vw;right:-34%;top:12%}
+}
+@media(hover:none),(pointer:coarse){
+  .janus-cursor-aura{display:none}
+  .janus-reveal{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before,.hero:before,.hero:after{animation:none!important}
+  .janus-reveal{opacity:1;transform:none;transition:none}
+  .janus-cursor-aura{display:none}
+  :where(.award-card,.team-card,.janus-gallery-card,.janus-voting-card,.entry-form,.gallery-placeholder,.button,.nav-apply){transition:none!important}
+}
