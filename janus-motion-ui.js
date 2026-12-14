@@ -33,6 +33,35 @@
       });
     }
 
+
+    // Hidden JANUS Easter egg: hold the pointer over the hero title for two seconds.
+    const heroTitle=document.querySelector('.hero-copy h1');
+    if(heroTitle && finePointer && !reduce){
+      heroTitle.classList.add('janus-secret-trigger');
+      heroTitle.setAttribute('tabindex','0');
+      heroTitle.setAttribute('aria-label','JANUS — discover a hidden detail');
+      let secretTimer=0,secretCooldown=false;
+      const revealSecret=()=>{
+        if(secretCooldown || heroTitle.classList.contains('janus-secret-found')) return;
+        heroTitle.classList.add('janus-secret-found');
+        secretCooldown=true;
+        window.setTimeout(()=>heroTitle.classList.remove('janus-secret-found'),4200);
+        window.setTimeout(()=>{secretCooldown=false;},12000);
+      };
+      const startSecret=()=>{
+        if(secretCooldown || heroTitle.classList.contains('janus-secret-found')) return;
+        window.clearTimeout(secretTimer);
+        secretTimer=window.setTimeout(revealSecret,2000);
+      };
+      const cancelSecret=()=>{
+        window.clearTimeout(secretTimer);
+      };
+      heroTitle.addEventListener('pointerenter',startSecret);
+      heroTitle.addEventListener('pointerleave',cancelSecret);
+      heroTitle.addEventListener('focus',startSecret);
+      heroTitle.addEventListener('blur',cancelSecret);
+    }
+
     // Gentle cursor aura and card tilt are desktop-only and never intercept input.
     if (finePointer && !reduce) {
       const aura=document.createElement('div');
